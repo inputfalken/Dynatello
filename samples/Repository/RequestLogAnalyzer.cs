@@ -2,9 +2,9 @@ using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using Amazon.DynamoDBv2.Model;
 using Amazon.Runtime;
-using Dynatello.Pipelines;
+using Dynatello;
 
-public class RequestLogAnalyzer : IRequestPipeLine
+public class RequestLogAnalyzer : IRequestPipeline
 {
     private static void WriteLine(string? input)
     {

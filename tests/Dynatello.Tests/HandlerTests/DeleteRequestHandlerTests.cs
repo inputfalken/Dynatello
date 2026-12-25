@@ -2,8 +2,6 @@ using Amazon.DynamoDBv2;
 using Amazon.DynamoDBv2.DocumentModel;
 using Amazon.DynamoDBv2.Model;
 using AutoFixture;
-using Dynatello.Builders;
-using Dynatello.Handlers;
 using NSubstitute;
 
 namespace Dynatello.Tests.HandlerTests;
@@ -26,12 +24,9 @@ public class DeleteRequestHandlerTests
                 }
             );
 
-        var actual = await Cat
-            .GetById.OnTable("TABLE")
-            .ToDeleteRequestHandler(
-                x => x.ToDeleteRequestBuilder() with { ReturnValues = ReturnValue.ALL_OLD },
-                x => x.AmazonDynamoDB = amazonDynamoDB
-            )
+        var actual = await new DynamoTable("TABLE", new HandlerOptions { AmazonDynamoDB = amazonDynamoDB })
+            .Delete(Cat.GetById, x => x)
+            .Configure(x => x with { ReturnValues = ReturnValue.ALL_OLD })
             .Send(expected.Id, CancellationToken.None);
 
         Assert.Equal(expected, actual);
@@ -47,12 +42,8 @@ public class DeleteRequestHandlerTests
             .DeleteItemAsync(Arg.Any<DeleteItemRequest>())
             .Returns(new DeleteItemResponse { });
 
-        var actual = await Cat
-            .GetById.OnTable("TABLE")
-            .ToDeleteRequestHandler(
-                x => x.ToDeleteRequestBuilder(),
-                x => x.AmazonDynamoDB = amazonDynamoDB
-            )
+        var actual = await new DynamoTable("TABLE", new HandlerOptions { AmazonDynamoDB = amazonDynamoDB })
+            .Delete(Cat.GetById, x => x)
             .Send(expected.Id, CancellationToken.None);
 
         Assert.Null(actual);

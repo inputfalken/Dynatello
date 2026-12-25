@@ -1,9 +1,6 @@
 using Amazon.DynamoDBv2;
 using Amazon.DynamoDBv2.Model;
 using AutoFixture;
-using Dynatello.Builders;
-using Dynatello.Builders.Types;
-using Dynatello.Handlers;
 using NSubstitute;
 
 namespace Dynatello.Tests.HandlerTests;
@@ -31,17 +28,9 @@ public class UpdateRequestHandlerTests
                 }
             );
 
-        var actual = await Cat
-            .UpdateHome.OnTable("TABLE")
-            .ToUpdateRequestHandler(
-                x =>
-                    x.WithUpdateExpression((db, arg) => $"{db.HomeId} = {arg}")
-                        .ToUpdateItemRequestBuilder((x, y) => x.PartitionKey(y.Id)) with
-                    {
-                        ReturnValues = new ReturnValue(returnValue),
-                    },
-                x => x.AmazonDynamoDB = amazonDynamoDB
-            )
+        var actual = await new DynamoTable("TABLE", new HandlerOptions { AmazonDynamoDB = amazonDynamoDB })
+            .Update(Cat.UpdateHome, (db, arg) => $"{db.HomeId} = {arg}", y => y.Id)
+            .Configure(x => x with { ReturnValues = new ReturnValue(returnValue) })
             .Send((expected.Id, expected.HomeId), CancellationToken.None);
 
         Assert.Equal(expected, actual);
@@ -59,19 +48,9 @@ public class UpdateRequestHandlerTests
             .UpdateItemAsync(Arg.Any<UpdateItemRequest>())
             .Returns(new UpdateItemResponse { HttpStatusCode = System.Net.HttpStatusCode.OK });
 
-        var actual = await Cat
-            .UpdateHome.OnTable("TABLE")
-            .ToUpdateRequestHandler(
-                x =>
-                    x.WithUpdateExpression((db, arg) => $"{db.HomeId} = {arg}")
-                        .ToUpdateItemRequestBuilder((x, y) => x.PartitionKey(y.Id)) with
-                    {
-                        ReturnValues = returnValue is not null
-                            ? new ReturnValue(returnValue)
-                            : null,
-                    },
-                x => x.AmazonDynamoDB = amazonDynamoDB
-            )
+        var actual = await new DynamoTable("TABLE", new HandlerOptions { AmazonDynamoDB = amazonDynamoDB })
+            .Update(Cat.UpdateHome, (db, arg) => $"{db.HomeId} = {arg}", y => y.Id)
+            .Configure(x => x with { ReturnValues = returnValue is not null ? new ReturnValue(returnValue) : null })
             .Send((Guid.NewGuid(), Guid.NewGuid()), CancellationToken.None);
 
         Assert.Equal(null, actual);

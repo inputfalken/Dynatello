@@ -2,16 +2,13 @@ using Amazon.DynamoDBv2;
 using Amazon.DynamoDBv2.Model;
 using Amazon.Runtime;
 using AutoFixture;
-using Dynatello.Builders;
-using Dynatello.Handlers;
-using Dynatello.Pipelines;
 using NSubstitute;
 
 namespace Dynatello.Tests.HandlerTests;
 
 public class GetRequestHandlerTests
 {
-    private class TestPipeLine : IRequestPipeLine
+    private class TestPipeLine : IRequestPipeline
     {
         public DateTime? TimeStamp;
 
@@ -56,20 +53,8 @@ public class GetRequestHandlerTests
         };
 
         Assert.All(pipelines, x => Assert.Null(x.TimeStamp));
-        var actual = await Cat
-            .GetById.OnTable("TABLE")
-            .ToGetRequestHandler(
-                x => x.ToGetRequestBuilder(),
-                x =>
-                {
-                    x.RequestsPipelines.Add(pipelines[0]);
-                    x.RequestsPipelines.Add(pipelines[1]);
-                    x.RequestsPipelines.Add(pipelines[2]);
-                    x.RequestsPipelines.Add(pipelines[3]);
-                    x.RequestsPipelines.Add(pipelines[4]);
-                    x.AmazonDynamoDB = amazonDynamoDB;
-                }
-            )
+        var actual = await new DynamoTable("TABLE", new HandlerOptions { RequestPipelines = pipelines, AmazonDynamoDB = amazonDynamoDB })
+            .Get(Cat.GetById, x => x)
             .Send(expected.Id, CancellationToken.None);
         Assert.Equal(expected, actual);
         Assert.All(pipelines, x => Assert.NotNull(x.TimeStamp));
@@ -102,12 +87,8 @@ public class GetRequestHandlerTests
                 }
             );
 
-        var actual = await Cat
-            .GetById.OnTable("TABLE")
-            .ToGetRequestHandler(
-                x => x.ToGetRequestBuilder(),
-                x => x.AmazonDynamoDB = amazonDynamoDB
-            )
+        var actual = await new DynamoTable("TABLE", new HandlerOptions { AmazonDynamoDB = amazonDynamoDB })
+            .Get(Cat.GetById, x => x)
             .Send(expected.Id, CancellationToken.None);
 
         Assert.Equal(expected, actual);
@@ -123,12 +104,8 @@ public class GetRequestHandlerTests
             .GetItemAsync(Arg.Any<GetItemRequest>())
             .Returns(new GetItemResponse { IsItemSet = false, Item = null });
 
-        var actual = await Cat
-            .GetById.OnTable("TABLE")
-            .ToGetRequestHandler(
-                x => x.ToGetRequestBuilder(),
-                x => x.AmazonDynamoDB = amazonDynamoDB
-            )
+        var actual = await new DynamoTable("TABLE", new HandlerOptions { AmazonDynamoDB = amazonDynamoDB })
+            .Get(Cat.GetById, x => x)
             .Send(expected.Id, CancellationToken.None);
 
         Assert.Equal(null!, actual);

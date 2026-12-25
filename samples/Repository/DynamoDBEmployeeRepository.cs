@@ -1,8 +1,5 @@
 using Amazon.DynamoDBv2;
 using Dynatello;
-using Dynatello.Builders;
-using Dynatello.Builders.Types;
-using Dynatello.Handlers;
 
 public partial class DynamoDBEmployeeRepository : IEmployeeRepository
 {
@@ -24,94 +21,39 @@ public partial class DynamoDBEmployeeRepository : IEmployeeRepository
     public DynamoDBEmployeeRepository(IAmazonDynamoDB dynamoDB)
     {
         _database = dynamoDB;
-        var middleware = new RequestLogAnalyzer();
-        _deleteEmployee = Employee
-            .GetEmployee.OnTable(TableName)
-            .ToDeleteRequestHandler(
-                x => x.ToDeleteRequestBuilder(y => y.department, y => y.email),
-                x =>
-                {
-                    x.AmazonDynamoDB = dynamoDB;
-                    x.RequestsPipelines.Add(middleware);
-                }
-            );
+        var employees = new DynamoTable(
+            TableName,
+            new() { AmazonDynamoDB = dynamoDB, RequestPipelines = [new RequestLogAnalyzer()] }
+        );
 
-        _getEmployee = Employee
-            .GetEmployee.OnTable(TableName)
-            .ToGetRequestHandler(
-                x => x.ToGetRequestBuilder(y => y.department, y => y.email),
-                x =>
-                {
-                    x.AmazonDynamoDB = dynamoDB;
-                    x.RequestsPipelines.Add(middleware);
-                }
-            );
+        _deleteEmployee = employees.Delete(Employee.GetEmployee, arg => arg.department, arg => arg.email);
 
-        _queryByEmail = Employee
-            .GetByEmail.OnTable(TableName)
-            .ToQueryRequestHandler(
-                x =>
-                    x.WithKeyConditionExpression((x, y) => $"{x.Email} = {y} ")
-                        .ToQueryRequestBuilder() with
-                    {
-                        IndexName = "EmailLookup",
-                    },
-                x =>
-                {
-                    x.AmazonDynamoDB = dynamoDB;
-                    x.RequestsPipelines.Add(middleware);
-                }
-            );
+        _getEmployee = employees.Get(Employee.GetEmployee, arg => arg.department, arg => arg.email);
 
-        _createEmployee = Employee
-            .Create.OnTable(TableName)
-            .ToPutRequestHandler(
-                x =>
-                    x.WithConditionExpression(
-                            (x, y) => $"{x.Department} <> {y.Department} AND {x.Email} <> {y.Email}"
-                        )
-                        .ToPutRequestBuilder(),
-                x =>
-                {
-                    x.AmazonDynamoDB = dynamoDB;
-                    x.RequestsPipelines.Add(middleware);
-                }
-            );
+        _queryByEmail = employees
+            .Query(Employee.GetByEmail, (db, arg) => $"{db.Email} = {arg}")
+            .OnIndex("EmailLookup");
 
-        _queryByDepartment = Employee
-            .Query.OnTable(TableName)
-            .ToQueryRequestHandler(
-                x =>
-                    x.WithKeyConditionExpression(
-                            (x, y) =>
-                                $"{x.Department} = {y.Department} and begins_with({x.Email}, {y.EmailPrefix})"
-                        )
-                        .WithFilterExpression(
-                            (x, y) => $"{x.Metadata.Timestamp} < {y.MustBeLessThan}"
-                        )
-                        .ToQueryRequestBuilder(),
-                x =>
-                {
-                    x.RequestsPipelines.Add(new RequestLogAnalyzer());
-                    x.AmazonDynamoDB = dynamoDB;
-                }
-            );
+        _createEmployee = employees
+            .Put(Employee.Create)
+            .Condition((db, arg) => $"{db.Department} <> {arg.Department} AND {db.Email} <> {arg.Email}");
 
-        _updateLastname = Employee
-            .UpdateLastname.OnTable(TableName)
-            .ToUpdateRequestHandler(
-                x =>
-                    x.WithUpdateExpression((x, y) => $"SET {x.LastName} = {y.NewLastname}")
-                        .ToUpdateItemRequestBuilder((x, y) => x.Keys(y.Department, y.Email)) with
-                    {
-                        ReturnValues = ReturnValue.ALL_NEW,
-                    },
-                x =>
-                {
-                    x.AmazonDynamoDB = dynamoDB;
-                    x.RequestsPipelines.Add(middleware);
-                }
-            );
+        _queryByDepartment = employees
+            .Query(
+                Employee.Query,
+                (db, arg) => $"{db.Department} = {arg.Department} and begins_with({db.Email}, {arg.EmailPrefix})"
+            )
+            .Filter((db, arg) => $"{db.Metadata.Timestamp} < {arg.MustBeLessThan}");
+
+        _updateLastname = employees
+            .Update(
+                Employee.UpdateLastname,
+                (db, arg) => $"SET {db.LastName} = {arg.NewLastname}",
+                partitionKey: arg => arg.Department,
+                rangeKey: arg => arg.Email
+            )
+            .Condition((db, _) => $"attribute_exists({db.Department})")
+            .Configure(x => x with { ReturnValues = ReturnValue.ALL_NEW });
     }
 
     public Task<Employee?> GetPersonById(
