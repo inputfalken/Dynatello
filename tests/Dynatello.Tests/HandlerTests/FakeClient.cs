@@ -31,7 +31,10 @@ internal sealed class FakeClient(params IEnumerable<Cat> pages)
                 HttpStatusCode = HttpStatusCode.OK,
                 Items = _pages.Length is 0 ? null : [Cat.Put.Marshall(_pages[page])],
                 LastEvaluatedKey =
-                    page + 1 < _pages.Length ? new() { ["Page"] = new() { N = $"{page + 1}" } } : null,
+                    _pages.Length is 0 ? null
+                    : page + 1 < _pages.Length
+                        ? new() { ["Page"] = new() { N = $"{page + 1}" }, ["Text"] = new() { S = "a" }, ["Binary"] = new() { B = new([1]) } }
+                    : [],
             }
         );
     }

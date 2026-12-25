@@ -148,7 +148,7 @@ public class HandlerBehaviourTests
     }
 
     [Fact]
-    public async Task SendPage_NextKeyOfThePreviousPage_ReturnsEveryPageOnce()
+    public async Task SendPage_NextKeyOfThePreviousPage_ReturnsEveryPageOnceWithoutSharingTheKey()
     {
         var cats = Cat.Fixture.CreateMany<Cat>(2).ToArray();
         var client = new FakeClient(cats);
@@ -162,6 +162,10 @@ public class HandlerBehaviourTests
         Assert.NotNull(first.NextKey);
         Assert.Null(second.NextKey);
         Assert.Equal([0, 1], client.RequestedPages);
+        var startKey = Assert.IsType<QueryRequest>(client.Requests[1]).ExclusiveStartKey;
+        Assert.NotSame(first.NextKey["Page"], startKey["Page"]);
+        Assert.Equal("a", startKey["Text"].S);
+        Assert.Equal([1], startKey["Binary"].B.ToArray());
     }
 
     [Fact]
