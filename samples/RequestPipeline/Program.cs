@@ -10,16 +10,14 @@ var cats = new DynamoTable(
 );
 IRequestHandler<string, Cat?> getById = cats.Get(Cat.FromId, arg => arg);
 
-if (args.Length == 1)
+if (args is not [var id])
 {
-    Cat? response = await getById.Send(args[0], CancellationToken.None);
+    Console.WriteLine("Pass the id of a cat, for example: dotnet run -- 1");
+    return;
+}
 
-    Console.WriteLine(response);
-}
-else
-{
-    throw new NotImplementedException();
-}
+Cat? cat = await getById.Send(id, CancellationToken.None);
+Console.WriteLine(cat);
 
 public class RequestDurationConsoleLogger : IRequestPipeline
 {

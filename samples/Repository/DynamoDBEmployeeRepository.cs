@@ -16,11 +16,8 @@ public partial class DynamoDBEmployeeRepository : IEmployeeRepository
         Employee?
     > _updateLastname;
 
-    private readonly IAmazonDynamoDB _database;
-
     public DynamoDBEmployeeRepository(IAmazonDynamoDB dynamoDB)
     {
-        _database = dynamoDB;
         var employees = new DynamoTable(
             TableName,
             new() { AmazonDynamoDB = dynamoDB, RequestPipelines = [new RequestLogAnalyzer()] }
@@ -36,7 +33,7 @@ public partial class DynamoDBEmployeeRepository : IEmployeeRepository
 
         _createEmployee = employees
             .Put(Employee.Create)
-            .Condition((db, arg) => $"{db.Department} <> {arg.Department} AND {db.Email} <> {arg.Email}");
+            .Condition((db, _) => $"attribute_not_exists({db.Department})");
 
         _queryByDepartment = employees
             .Query(
@@ -67,7 +64,7 @@ public partial class DynamoDBEmployeeRepository : IEmployeeRepository
         CancellationToken cancellationToken
     ) => _queryByEmail.Send(email, cancellationToken);
 
-    public Task<Employee?> CreateEmployee(Employee employee, CancellationToken cancellationToken) =>
+    public Task CreateEmployee(Employee employee, CancellationToken cancellationToken) =>
         _createEmployee.Send(employee, cancellationToken);
 
     public Task<IReadOnlyList<Employee>> QueryByDepartment(

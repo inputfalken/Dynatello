@@ -1,81 +1,47 @@
 ﻿using Amazon.DynamoDBv2;
 
-internal class Program
-{
-    public static async Task CreateDepartments(
-        DynamoDBEmployeeRepository repository,
-        CancellationToken cancellationToken
-    )
-    {
-        if (await repository.EnsureTableIsCreated(cancellationToken) is false)
-        {
-            await repository.GenerateEmployeesInDeparment("IT", 100, cancellationToken);
-            await repository.GenerateEmployeesInDeparment("Sales", 100, cancellationToken);
-        }
-    }
+using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30));
 
-    private static async Task Main(string[] args)
-    {
-        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+// DynamoDB Local needs credentials, but does not check them.
+using var client = new AmazonDynamoDBClient(
+    "local",
+    "local",
+    new AmazonDynamoDBConfig { ServiceURL = "http://localhost:8000" }
+);
 
-        var dynamoDb = new AmazonDynamoDBClient(
-            new AmazonDynamoDBConfig() { ServiceURL = "http://localhost:8000" }
-        );
-        var repository = new DynamoDBEmployeeRepository(dynamoDb);
-        await CreateDepartments(repository, cts.Token);
+await DynamoDBEmployeeRepository.EnsureTableIsCreated(client, cts.Token);
+IEmployeeRepository repository = new DynamoDBEmployeeRepository(client);
 
-        await UseRepository(repository, cts.Token);
-    }
+Employee[] employees =
+[
+    new("IT", "someEmail@test.com", "Andersson", ["Software Development"], new(DateTime.UtcNow)),
+    new("Sales", "erik@test.com", "Lind", ["Negotiation"], new(DateTime.UtcNow)),
+    new("Sales", "maria@test.com", "Berg", ["Customer Support"], new(DateTime.UtcNow)),
+];
 
-    private static async Task UseRepository(
-        IEmployeeRepository repository,
-        CancellationToken cancellationToken
-    )
-    {
-        Console.WriteLine("Querying employees");
-        var salesDepartment = await repository.QueryByDepartment(
-            "Sales",
-            "Email1",
-            DateTime.UtcNow,
-            cancellationToken
-        );
+Console.WriteLine("Deleting employees from an earlier run");
+foreach (var employee in employees)
+    await repository.DeleteEmployee(employee.Department, employee.Email, cts.Token);
 
-        Console.WriteLine("Creating employee");
-        await repository.CreateEmployee(
-            new Employee(
-                "IT",
-                "someEmail@test.com",
-                "Andersson",
-                new[] { "Software Development" },
-                new Metadata(DateTime.UtcNow)
-            ),
-            cancellationToken
-        );
+Console.WriteLine("Creating employees");
+foreach (var employee in employees)
+    await repository.CreateEmployee(employee, cts.Token);
 
-        Console.WriteLine("Getting employee");
-        var employee = await repository.GetPersonById(
-            "IT",
-            "someEmail@test.com",
-            cancellationToken
-        );
+Console.WriteLine("Querying employees");
+var queried = await repository.QueryByDepartment("Sales", "erik", DateTime.UtcNow, cts.Token);
 
-        var updatedEmployee = await repository.UpdateLastName(
-            employee!.Department,
-            employee.Email,
-            "Sparrow",
-            cancellationToken
-        );
+Console.WriteLine("Searching by email");
+var found = await repository.SearchByEmail("maria@test.com", cts.Token);
 
-        Console.WriteLine("Deleting employee");
-        await repository.DeleteEmployee(
-            updatedEmployee!.Department,
-            updatedEmployee.Email,
-            cancellationToken
-        );
+Console.WriteLine("Getting employee");
+var original = await repository.GetPersonById("IT", "someEmail@test.com", cts.Token);
 
-        Console.WriteLine($"Original: {employee}");
-        Console.WriteLine($"Updated: {updatedEmployee}");
-        foreach (var salesEmployee in salesDepartment)
-            Console.WriteLine($"Queried: {salesEmployee}");
-    }
-}
+Console.WriteLine("Updating employee");
+var updated = await repository.UpdateLastName("IT", "someEmail@test.com", "Sparrow", cts.Token);
+
+foreach (var employee in queried)
+    Console.WriteLine($"Queried: {employee}");
+foreach (var employee in found)
+    Console.WriteLine($"Found: {employee}");
+Console.WriteLine($"Original: {original}");
+Console.WriteLine($"Updated: {updated}");

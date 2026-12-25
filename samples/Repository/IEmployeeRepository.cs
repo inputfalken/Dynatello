@@ -11,7 +11,7 @@ public interface IEmployeeRepository
         CancellationToken cancellationToken
     );
 
-    public Task<Employee?> CreateEmployee(Employee employee, CancellationToken cancellationToken);
+    public Task CreateEmployee(Employee employee, CancellationToken cancellationToken);
 
     public Task<IReadOnlyList<Employee>> QueryByDepartment(
         string department,
