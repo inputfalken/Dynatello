@@ -86,7 +86,8 @@ public readonly record struct QueryRequestBuilder<T> : IRequestBuilder<T, QueryR
 
         if (Limit is { } limit)
             queryRequest.Limit = limit;
-        else if (IndexName is not null)
+
+        if (IndexName is not null)
             queryRequest.IndexName = IndexName;
 
         if (attributeExpression.Expressions.Count == 2)
