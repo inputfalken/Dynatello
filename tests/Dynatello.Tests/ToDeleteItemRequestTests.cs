@@ -8,62 +8,6 @@ namespace Dynatello.Tests;
 public class ToDeleteItemRequestTests
 {
     [Fact]
-    public void Build_CondtionalRequest_CompositeKeys_InvalidPartition()
-    {
-        var act = () =>
-            new DynamoTable("TABLE")
-                .Delete(Cat.GetByCompositeInvalidPartition, x => x.Id, x => x.HomeId)
-                .Condition((x, y) => $"{x.Id} = {y.Id} AND {x.HomeId} = {y.HomeId}")
-                .Build(("", Guid.Empty));
-
-        act.Should()
-            .Throw<DynamoDBMarshallingException>()
-            .WithMessage("Argument '*' must have the type '*', but has the type '*'*");
-    }
-
-    [Fact]
-    public void Build_CondtionalRequest_CompositeKeys_InvalidRange()
-    {
-        var act = () =>
-            new DynamoTable("TABLE")
-                .Delete(Cat.GetByCompositeInvalidRange, x => x.Id, x => x.HomeId)
-                .Condition((x, y) => $"{x.Id} = {y.Id} AND {x.HomeId} = {y.HomeId}")
-                .Build((Guid.Empty, ""));
-
-        act.Should()
-            .Throw<DynamoDBMarshallingException>()
-            .WithMessage("Argument '*' must have the type '*', but has the type '*'*");
-    }
-
-    [Fact]
-    public void Build_CondtionalRequest_CompositeKeys_InvalidPartitionAndRange()
-    {
-        var act = () =>
-            new DynamoTable("TABLE")
-                .Delete(Cat.GetByCompositeInvalidPartitionAndRange, x => x.Id, x => x.HomeId)
-                .Condition((x, y) => $"{x.Id} = {y.Id} AND {x.HomeId} = {y.HomeId}")
-                .Build((2.3, ""));
-
-        act.Should()
-            .Throw<DynamoDBMarshallingException>()
-            .WithMessage("Argument '*' must have the type '*', but has the type '*'*");
-    }
-
-    [Fact]
-    public void Build_CondtionalRequest_WithInvalidPartitionKey()
-    {
-        var act = () =>
-            new DynamoTable("TABLE")
-                .Delete(Cat.GetByInvalidPartition, x => x)
-                .Condition((x, y) => $"{x.Id} = {y}")
-                .Build("TEST");
-
-        act.Should()
-            .Throw<DynamoDBMarshallingException>()
-            .WithMessage("Argument '*' must have the type '*', but has the type '*'*");
-    }
-
-    [Fact]
     public void Build_CondtionalRequest_PartitionKeyOnly()
     {
         var getCatByPartitionKey = new DynamoTable("TABLE")

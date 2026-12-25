@@ -55,7 +55,6 @@ public class QueryRequestHandlerTests
                             };
                     return new
                     {
-                        LastId = lastId,
                         Key = key,
                         Elements = elements,
                     };
@@ -67,7 +66,6 @@ public class QueryRequestHandlerTests
             .QueryAsync(
                 Arg.Is<QueryRequest>(x =>
                     x.ExclusiveStartKey == null 
-                    || x.ExclusiveStartKey.Count == 0 
                     || x.ExclusiveStartKey[nameof(Cat.Id)] != null
                 ),
                 Arg.Any<CancellationToken>()

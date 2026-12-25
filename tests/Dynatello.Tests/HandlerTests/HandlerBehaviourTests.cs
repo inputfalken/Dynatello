@@ -271,6 +271,8 @@ public class HandlerBehaviourTests
             () => table.Put(Cat.Put).Send(Cat.Fixture.Create<Cat>(), cancelled),
             () => table.Delete(Cat.GetByCompositeKey, x => x.Id, x => x.HomeId).Send(Key, cancelled),
             () => table.Update(Cat.UpdateHome, (db, arg) => $"SET {db.HomeId} = {arg.HomeId}", x => x.Id).Send(Key, cancelled),
+            () => Query(new() { AmazonDynamoDB = client }).Send(QueryArgument, cancelled),
+            () => Query(new() { AmazonDynamoDB = client, RequestPipelines = [new Recorder("A", [])] }).SendPage(QueryArgument, null, cancelled),
         ];
 
         foreach (var send in sends)

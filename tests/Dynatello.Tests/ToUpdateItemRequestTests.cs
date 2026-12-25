@@ -1,3 +1,4 @@
+using Amazon.DynamoDBv2;
 using Amazon.DynamoDBv2.Model;
 using AutoFixture;
 using DynamoDBGenerator.Attributes;
@@ -28,10 +29,10 @@ public partial class ToUpdateItemRequestTests
 
         var conditionFirst = update
             .Condition((x, y) => $"{x.Id} = {y.UserId} AND {x.Email} <> {y.UserEmail}")
-            .Configure(x => x with { ReturnValues = null });
+            .Configure(x => x with { ReturnValues = ReturnValue.ALL_NEW });
 
         var conditionLast = update
-            .Configure(x => x with { ReturnValues = null })
+            .Configure(x => x with { ReturnValues = ReturnValue.ALL_NEW })
             .Condition((x, y) => $"{x.Id} = {y.UserId} AND {x.Email} <> {y.UserEmail}");
 
         _fixture.CreateMany<UpdateUserEmail>().Should().AllSatisfy(x => Expected(x, conditionLast.Build));
@@ -88,7 +89,7 @@ public partial class ToUpdateItemRequestTests
                         },
                         ReturnConsumedCapacity = null,
                         ReturnItemCollectionMetrics = null,
-                        ReturnValues = null,
+                        ReturnValues = ReturnValue.ALL_NEW,
                         ReturnValuesOnConditionCheckFailure = null,
                         TableName = "TABLE",
                         UpdateExpression = "SET #Email = :p1, #Metadata.#ModifiedAt = :p2",
