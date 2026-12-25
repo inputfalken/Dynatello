@@ -13,7 +13,6 @@ namespace Dynatello.Builders;
 public readonly record struct QueryRequestBuilder<T> : IRequestBuilder<T, QueryRequest>
 {
     private readonly Func<T, IAttributeExpression> _attributeExpressionSelector;
-    private readonly string _tableName;
 
     internal QueryRequestBuilder(
         Func<T, IAttributeExpression> attributeExpressionSelector,
@@ -21,14 +20,14 @@ public readonly record struct QueryRequestBuilder<T> : IRequestBuilder<T, QueryR
     )
     {
         _attributeExpressionSelector = attributeExpressionSelector;
-        _tableName = tableName;
+        TableName = tableName;
     }
 
     /// <inheritdoc cref="QueryRequest.TableName" />
     public string TableName
     {
-        get => _tableName;
-        init => _tableName = value ?? throw new ArgumentNullException(nameof(value));
+        get;
+        init => field = value ?? throw new ArgumentNullException(nameof(value));
     }
 
     /// <inheritdoc cref="QueryRequest.IndexName" />
