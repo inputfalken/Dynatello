@@ -18,6 +18,9 @@ public sealed class DynamoTable(string tableName, HandlerOptions? options = null
     /// <summary>
     /// Creates a handler that returns every item matching <paramref name="keyCondition"/>.
     /// </summary>
+    /// <remarks>
+    /// The argument is read again for each page, so it must stay the same until the last page is read.
+    /// </remarks>
     public QueryRequestHandler<T, TArg, TReferences, TArgumentReferences> Query<T, TArg, TReferences, TArgumentReferences>(
         IDynamoDBMarshaller<T, TArg, TReferences, TArgumentReferences> marshaller,
         Func<TReferences, TArgumentReferences, string> keyCondition
