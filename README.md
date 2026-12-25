@@ -94,11 +94,6 @@ The [wiki](https://github.com/inputfalken/Dynatello/wiki) has diagrams and more 
 | Get, save, update and delete items | [Items](https://github.com/inputfalken/Dynatello/wiki/Items) |
 | Find items, use an index and read large results | [Queries](https://github.com/inputfalken/Dynatello/wiki/Queries) |
 | Log, measure or change requests | [Pipelines](https://github.com/inputfalken/Dynatello/wiki/Pipelines) |
-| Set up the client, dependency injection, settings and tests | [Configuration](https://github.com/inputfalken/Dynatello/wiki/Configuration) |
-| Move to the new API | [Upgrade from 0.15](https://github.com/inputfalken/Dynatello/wiki/Upgrade-from-0.15) |
+| Set up the client, dependency injection and settings | [Configuration](https://github.com/inputfalken/Dynatello/wiki/Configuration) |
 
-There are also complete samples:
-
-- [Load an item](samples/ExtendDto)
-- [Measure requests with a pipeline](samples/RequestPipeline)
-- [A repository with all operations](samples/Repository)
+There are also complete [samples](samples).
