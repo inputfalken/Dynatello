@@ -147,6 +147,32 @@ public class HandlerBehaviourTests
         );
     }
 
+    [Fact]
+    public async Task SendPage_NextKeyOfThePreviousPage_ReturnsEveryPageOnce()
+    {
+        var cats = Cat.Fixture.CreateMany<Cat>(2).ToArray();
+        var client = new FakeClient(cats);
+        var handler = Query(new() { AmazonDynamoDB = client });
+
+        var first = await handler.SendPage(QueryArgument, null, CancellationToken.None);
+        var second = await handler.SendPage(QueryArgument, first.NextKey, CancellationToken.None);
+
+        Assert.Equal(cats[0], Assert.Single(first.Items));
+        Assert.Equal(cats[1], Assert.Single(second.Items));
+        Assert.NotNull(first.NextKey);
+        Assert.Null(second.NextKey);
+        Assert.Equal([0, 1], client.RequestedPages);
+    }
+
+    [Fact]
+    public async Task SendPage_NoItemsInResponse_ReturnsEmptyLastPage()
+    {
+        var page = await Query(new() { AmazonDynamoDB = new FakeClient() }).SendPage(QueryArgument, null, CancellationToken.None);
+
+        Assert.Empty(page.Items);
+        Assert.Null(page.NextKey);
+    }
+
     private sealed class TablePrefixer : IRequestPipeline
     {
         public Task<AmazonWebServiceResponse> Invoke(

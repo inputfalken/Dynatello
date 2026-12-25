@@ -98,6 +98,21 @@ public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferenc
             yield return _marshaller.Unmarshall(item);
     }
 
+    /// <inheritdoc />
+    public async Task<QueryPage<T>> SendPage(
+        TArg arg,
+        IReadOnlyDictionary<string, AttributeValue>? startKey,
+        CancellationToken cancellationToken
+    )
+    {
+        var response = await SendRequest(arg, startKey, cancellationToken).ConfigureAwait(false);
+
+        return new(
+            [.. (response.Items ?? []).Select(_marshaller.Unmarshall)],
+            response.LastEvaluatedKey is { Count: > 0 } key ? key : null
+        );
+    }
+
     private async IAsyncEnumerable<IEnumerable<Dictionary<string, AttributeValue>>> Pages(
         TArg arg,
         [EnumeratorCancellation] CancellationToken cancellationToken
@@ -106,14 +121,24 @@ public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferenc
         Dictionary<string, AttributeValue>? startKey = null;
         do
         {
-            // A pipeline can change the request, so it is never shared between pages.
-            var request = Build(arg);
-            request.ExclusiveStartKey = startKey;
-            var response = await _send(request, cancellationToken).ConfigureAwait(false);
+            var response = await SendRequest(arg, startKey, cancellationToken).ConfigureAwait(false);
 
             yield return response.Items ?? [];
 
             startKey = response.LastEvaluatedKey;
         } while (startKey is { Count: > 0 });
+    }
+
+    private Task<QueryResponse> SendRequest(
+        TArg arg,
+        IReadOnlyDictionary<string, AttributeValue>? startKey,
+        CancellationToken cancellationToken
+    )
+    {
+        // A pipeline can change the request, so nothing in it is shared with other pages or the caller.
+        var request = Build(arg);
+        request.ExclusiveStartKey = startKey is null ? null : new(startKey);
+
+        return _send(request, cancellationToken);
     }
 }
