@@ -31,6 +31,6 @@ Cat? cat = await getById.Send("1", CancellationToken.None);
 public partial record Cat([property: DynamoDBHashKey] string Id, string Name);
 ```
 
-See the [README](https://github.com/inputfalken/Dynatello#readme) for queries, streaming, middleware and samples.
+See the [wiki](https://github.com/inputfalken/Dynatello/wiki) for queries, streaming, pipelines and settings.
 
-Upgrading from 0.15? Call sites change, so read [Upgrading from 0.15](https://github.com/inputfalken/Dynatello#upgrading-from-015) first.
+Upgrading from 0.15? Call sites change, so read [Upgrade from 0.15](https://github.com/inputfalken/Dynatello/wiki/Upgrade-from-0.15) first.
