@@ -5,7 +5,7 @@ namespace Dynatello;
 
 internal sealed class RequestExpressions<TArg>(
     IReadOnlyList<string> expressions,
-    Dictionary<string, string> names,
+    IReadOnlyDictionary<string, string> names,
     IAttributeExpressionValueTracker<TArg> valueTracker
 )
 {

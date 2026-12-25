@@ -35,7 +35,7 @@ internal static class MarshallerExtensions
             // The trackers only know what is used after the expressions are built.
             string[] expressions = [.. builders.Select(x => x(names, values))];
 
-            return new(expressions, new(names.AccessedNames()), values);
+            return new(expressions, names.AccessedNames().ToDictionary(), values);
         }
     }
 
