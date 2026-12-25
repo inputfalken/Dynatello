@@ -65,6 +65,27 @@ public partial class DynamoDBEmployeeRepository
                             KeyType = KeyType.RANGE,
                         },
                     },
+                    GlobalSecondaryIndexes = new List<GlobalSecondaryIndex>()
+                    {
+                        new GlobalSecondaryIndex()
+                        {
+                            IndexName = "EmailLookup",
+                            KeySchema = new List<KeySchemaElement>()
+                            {
+                                new KeySchemaElement()
+                                {
+                                    AttributeName = nameof(Employee.Email),
+                                    KeyType = KeyType.HASH,
+                                },
+                            },
+                            Projection = new Projection() { ProjectionType = ProjectionType.ALL },
+                            ProvisionedThroughput = new ProvisionedThroughput()
+                            {
+                                ReadCapacityUnits = 5,
+                                WriteCapacityUnits = 5,
+                            },
+                        },
+                    },
                     ProvisionedThroughput = new ProvisionedThroughput()
                     {
                         ReadCapacityUnits = 5,
