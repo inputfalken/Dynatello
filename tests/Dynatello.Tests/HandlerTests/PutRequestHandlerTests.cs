@@ -1,8 +1,6 @@
 using Amazon.DynamoDBv2;
 using Amazon.DynamoDBv2.Model;
 using AutoFixture;
-using Dynatello.Builders;
-using Dynatello.Handlers;
 using NSubstitute;
 
 namespace Dynatello.Tests.HandlerTests;
@@ -29,12 +27,9 @@ public class PutRequestHandlerTests
                 }
             );
 
-        var actual = await Cat
-            .Put.OnTable("TABLE")
-            .ToPutRequestHandler(
-                x => x.ToPutRequestBuilder() with { ReturnValues = new ReturnValue(returnValue) },
-                x => x.AmazonDynamoDB = amazonDynamoDB
-            )
+        var actual = await new DynamoTable("TABLE", new HandlerOptions { AmazonDynamoDB = amazonDynamoDB })
+            .Put(Cat.Put)
+            .Configure(x => x with { ReturnValues = new ReturnValue(returnValue) })
             .Send(expected, CancellationToken.None);
 
         Assert.Equal(expected, actual);
@@ -52,18 +47,9 @@ public class PutRequestHandlerTests
             .PutItemAsync(Arg.Any<PutItemRequest>())
             .Returns(new PutItemResponse { HttpStatusCode = System.Net.HttpStatusCode.OK });
 
-        var actual = await Cat
-            .Put.OnTable("TABLE")
-            .ToPutRequestHandler(
-                x =>
-                    x.ToPutRequestBuilder() with
-                    {
-                        ReturnValues = returnValue is not null
-                            ? new ReturnValue(returnValue)
-                            : null,
-                    },
-                x => x.AmazonDynamoDB = amazonDynamoDB
-            )
+        var actual = await new DynamoTable("TABLE", new HandlerOptions { AmazonDynamoDB = amazonDynamoDB })
+            .Put(Cat.Put)
+            .Configure(x => x with { ReturnValues = returnValue is not null ? new ReturnValue(returnValue) : null })
             .Send(expected, CancellationToken.None);
 
         Assert.Equal(actual, null);

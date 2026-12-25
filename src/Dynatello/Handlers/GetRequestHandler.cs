@@ -1,54 +1,58 @@
-using Amazon;
-using Amazon.DynamoDBv2;
 using Amazon.DynamoDBv2.Model;
-using DynamoDBGenerator.Exceptions;
-using Dynatello.Pipelines;
 
-namespace Dynatello.Handlers;
+namespace Dynatello;
 
 /// <summary>
-/// A request handler for sending a <see cref="GetItemRequest"/> and recieving a <see cref="GetItemResponse"/> whose payload will be unmarshlled into <typeparamref name="T"/>
+/// Gets one item, or null when it does not exist. Each step returns a new handler.
 /// </summary>
-internal sealed class GetRequestHandler<TArg, T> : IRequestHandler<TArg, T?>
-    where T : notnull
-    where TArg : notnull
+public sealed record GetRequestHandler<T, TArg> : IRequestHandler<TArg, T?>
+    where T : class
 {
+    private readonly string _tableName;
     private readonly HandlerOptions _options;
-    private readonly Func<TArg, GetItemRequest> _createRequest;
-    private readonly Func<Dictionary<string, AttributeValue>, T> _createItem;
+    private readonly Func<TArg, Dictionary<string, AttributeValue>> _key;
+    private readonly Func<Dictionary<string, AttributeValue>, T> _unmarshall;
 
     internal GetRequestHandler(
+        string tableName,
         HandlerOptions options,
-        Func<TArg, GetItemRequest> createRequest,
-        Func<Dictionary<string, AttributeValue>, T> createItem
+        Func<TArg, Dictionary<string, AttributeValue>> key,
+        Func<Dictionary<string, AttributeValue>, T> unmarshall
     )
     {
+        _tableName = tableName;
         _options = options;
-        _createRequest = createRequest;
-        _createItem = createItem;
+        _key = key;
+        _unmarshall = unmarshall;
     }
 
+    private GetSettings Settings { get; init; } = new();
+
     /// <summary>
-    /// Sends a request towards DynamoDB and unmarshalls the response.
+    /// Changes optional settings, for example <c>x =&gt; x with { ConsistentRead = ... }</c>. Other settings are kept.
     /// </summary>
-    /// <exception cref="DynamoDBMarshallingException">
-    /// If the unmarshalling could not build the <typeparamref name="T"/> correctly due to missing required values.
-    /// </exception>
-    /// <remarks>
-    /// Will not do any exception handling when invoking <see cref="IAmazonDynamoDB.GetItemAsync(GetItemRequest, CancellationToken)"/>.
-    /// </remarks>
+    public GetRequestHandler<T, TArg> Configure(Func<GetSettings, GetSettings> configure) =>
+        this with { Settings = configure(Settings) };
+
+    /// <summary>
+    /// Builds the request without sending it.
+    /// </summary>
+    public GetItemRequest Build(TArg arg) =>
+        new()
+        {
+            TableName = _tableName,
+            Key = _key(arg),
+            ConsistentRead = Settings.ConsistentRead,
+            ReturnConsumedCapacity = Settings.ReturnConsumedCapacity,
+        };
+
+    /// <inheritdoc />
     public async Task<T?> Send(TArg arg, CancellationToken cancellationToken)
     {
-        var response = await _createRequest(arg)
-            .SendRequest(
-                _options.RequestsPipelines,
-                (x, y, z) => y.GetItemAsync(x, z),
-                _options.AmazonDynamoDB,
-                cancellationToken
-            );
+        var response = await _options
+            .SendRequest(Build(arg), static (x, y, z) => x.GetItemAsync(y, z), cancellationToken)
+            .ConfigureAwait(false);
 
-        return response.IsItemSet is false || response.Item is null || response.Item.Count is 0
-            ? default
-            : _createItem(response.Item);
+        return response.Item is { Count: > 0 } item ? _unmarshall(item) : null;
     }
 }

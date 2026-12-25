@@ -1,0 +1,190 @@
+using Amazon.DynamoDBv2;
+using AutoFixture;
+using FluentAssertions;
+
+namespace Dynatello.Tests;
+
+public class DynamoTableTests
+{
+    private static readonly (Guid Id, double MinimumCuteness) Argument = (Guid.Empty, 2);
+
+    private static readonly WriteSettings Write = new()
+    {
+        ReturnValues = ReturnValue.ALL_OLD,
+        ReturnValuesOnConditionCheckFailure = ReturnValuesOnConditionCheckFailure.ALL_OLD,
+        ReturnConsumedCapacity = ReturnConsumedCapacity.TOTAL,
+        ReturnItemCollectionMetrics = ReturnItemCollectionMetrics.SIZE,
+    };
+
+    [Fact]
+    public void Configure_EveryOperation_SetsAllSettingsOnTheRequest()
+    {
+        var table = new DynamoTable("TABLE");
+
+        table.Get(Cat.GetById, x => x)
+            .Configure(x => x with { ConsistentRead = true, ReturnConsumedCapacity = ReturnConsumedCapacity.TOTAL })
+            .Build(Guid.Empty)
+            .Should().BeEquivalentTo(new { ConsistentRead = true, ReturnConsumedCapacity = ReturnConsumedCapacity.TOTAL });
+        table.Query(Cat.QueryWithCuteness, (x, y) => $"{x.Id} = {y.Id}")
+            .Configure(x => x with
+            {
+                PageSize = 7,
+                ConsistentRead = true,
+                ScanIndexForward = false,
+                Select = Select.COUNT,
+                ReturnConsumedCapacity = ReturnConsumedCapacity.TOTAL,
+            })
+            .Build(Argument)
+            .Should().BeEquivalentTo(
+                new
+                {
+                    Limit = 7,
+                    ConsistentRead = true,
+                    ScanIndexForward = false,
+                    Select = Select.COUNT,
+                    ReturnConsumedCapacity = ReturnConsumedCapacity.TOTAL,
+                }
+            );
+        table.Put(Cat.Put).Configure(_ => Write).Build(Cat.Fixture.Create<Cat>())
+            .Should().BeEquivalentTo(Write);
+        table.Delete(Cat.GetById, x => x).Configure(_ => Write).Build(Guid.Empty)
+            .Should().BeEquivalentTo(Write);
+        table.Update(Cat.UpdateHome, (x, y) => $"SET {x.HomeId} = {y.HomeId}", y => y.Id).Configure(_ => Write).Build(default)
+            .Should().BeEquivalentTo(Write);
+    }
+
+    [Fact]
+    public void Configure_CalledTwice_KeepsEarlierSettingsWithoutChangingTheFirstHandler()
+    {
+        var table = new DynamoTable("TABLE");
+        var first = table
+            .Query(Cat.QueryWithCuteness, (x, y) => $"{x.Id} = {y.Id}")
+            .Configure(x => x with { PageSize = 1 });
+
+        first.Configure(x => x with { ConsistentRead = true }).Build(Argument)
+            .Should().BeEquivalentTo(new { Limit = 1, ConsistentRead = true });
+        first.Build(Argument).ConsistentRead.Should().BeNull();
+        table.Get(Cat.GetById, x => x)
+            .Configure(x => x with { ConsistentRead = true })
+            .Configure(x => x with { ReturnConsumedCapacity = ReturnConsumedCapacity.TOTAL })
+            .Build(Guid.Empty)
+            .ConsistentRead.Should().BeTrue();
+        table.Put(Cat.Put)
+            .Configure(_ => Write)
+            .Configure(x => x with { ReturnConsumedCapacity = null })
+            .Build(Cat.Fixture.Create<Cat>())
+            .ReturnValues.Should().Be(ReturnValue.ALL_OLD);
+        table.Delete(Cat.GetById, x => x)
+            .Configure(_ => Write)
+            .Configure(x => x with { ReturnConsumedCapacity = null })
+            .Build(Guid.Empty)
+            .ReturnValues.Should().Be(ReturnValue.ALL_OLD);
+        table.Update(Cat.UpdateHome, (x, y) => $"SET {x.HomeId} = {y.HomeId}", y => y.Id)
+            .Configure(_ => Write)
+            .Configure(x => x with { ReturnConsumedCapacity = null })
+            .Build(default)
+            .ReturnValues.Should().Be(ReturnValue.ALL_OLD);
+    }
+
+    [Fact]
+    public void OnIndex_SetsTheIndexName()
+    {
+        new DynamoTable("TABLE")
+            .Query(Cat.QueryWithCuteness, (x, y) => $"{x.Id} = {y.Id}")
+            .OnIndex("INDEX")
+            .Build(Argument)
+            .IndexName.Should().Be("INDEX");
+    }
+
+    [Fact]
+    public void Condition_CalledTwice_CombinesWithAnd()
+    {
+        const string expected = "(attribute_exists(#Id)) AND (attribute_exists(#Name))";
+        var table = new DynamoTable("TABLE");
+
+        table.Delete(Cat.GetById, x => x)
+            .Condition((x, _) => $"attribute_exists({x.Id})")
+            .Condition((x, _) => $"attribute_exists({x.Name})")
+            .Build(Guid.Empty)
+            .ConditionExpression.Should().Be(expected);
+        table.Put(Cat.Put)
+            .Condition((x, _) => $"attribute_exists({x.Id})")
+            .Condition((x, _) => $"attribute_exists({x.Name})")
+            .Build(Cat.Fixture.Create<Cat>())
+            .ConditionExpression.Should().Be(expected);
+        table.Update(Cat.UpdateHome, (x, y) => $"SET {x.HomeId} = {y.HomeId}", y => y.Id)
+            .Condition((x, _) => $"attribute_exists({x.Id})")
+            .Condition((x, _) => $"attribute_exists({x.Name})")
+            .Build(default)
+            .ConditionExpression.Should().Be(expected);
+    }
+
+    [Fact]
+    public void Build_ExpressionsWithoutNames_LeaveNamesNull()
+    {
+        var table = new DynamoTable("TABLE");
+
+        table.Query(Cat.QueryWithCuteness, (_, y) => $"Id = {y.Id}").Build(Argument)
+            .ExpressionAttributeNames.Should().BeNull();
+        table.Update(Cat.UpdateHome, (_, y) => $"SET HomeId = {y.HomeId}", y => y.Id).Build(default)
+            .ExpressionAttributeNames.Should().BeNull();
+        table.Delete(Cat.GetById, x => x).Condition((_, y) => $"Id = {y}").Build(Guid.Empty)
+            .ExpressionAttributeNames.Should().BeNull();
+        table.Put(Cat.Put).Condition((_, y) => $"Id <> {y.Id}").Build(Cat.Fixture.Create<Cat>())
+            .ExpressionAttributeNames.Should().BeNull();
+    }
+
+    [Fact]
+    public void Filter_CalledTwice_CombinesWithoutChangingTheFirstHandler()
+    {
+        var first = new DynamoTable("TABLE")
+            .Query(Cat.QueryWithCuteness, (x, y) => $"{x.Id} = {y.Id}")
+            .Filter((x, y) => $"{x.Cuteness} > {y.MinimumCuteness} OR {x.Cuteness} = {y.MinimumCuteness}");
+        var second = first.Filter((x, _) => $"attribute_exists({x.Name})");
+
+        first.Build(Argument).FilterExpression.Should().Be("#Cuteness > :p2 OR #Cuteness = :p2");
+        second.Build(Argument).FilterExpression
+            .Should().Be("(#Cuteness > :p2 OR #Cuteness = :p2) AND (attribute_exists(#Name))");
+    }
+
+    [Fact]
+    public void Build_ExpressionsWithoutValues_LeaveValuesNull()
+    {
+        var update = new DynamoTable("TABLE")
+            .Update(Cat.UpdateHome, (db, _) => $"REMOVE {db.Name}", x => x.Id)
+            .Condition((db, _) => $"attribute_exists({db.Id})")
+            .Build(default);
+        var delete = new DynamoTable("TABLE")
+            .Delete(Cat.GetById, x => x)
+            .Condition((db, _) => $"attribute_exists({db.Id})")
+            .Build(Guid.Empty);
+        var put = new DynamoTable("TABLE")
+            .Put(Cat.Put)
+            .Condition((db, _) => $"attribute_not_exists({db.Id})")
+            .Build(Cat.Fixture.Create<Cat>());
+        var query = new DynamoTable("TABLE")
+            .Query(Cat.QueryWithCuteness, (db, _) => $"{db.Id} = {db.HomeId}")
+            .Build(Argument);
+
+        update.ExpressionAttributeValues.Should().BeNull();
+        delete.ExpressionAttributeValues.Should().BeNull();
+        put.ExpressionAttributeValues.Should().BeNull();
+        query.ExpressionAttributeValues.Should().BeNull();
+        update.ExpressionAttributeNames.Should().HaveCount(2);
+        delete.ExpressionAttributeNames.Should().HaveCount(1);
+        put.ExpressionAttributeNames.Should().HaveCount(1);
+        query.ExpressionAttributeNames.Should().HaveCount(2);
+    }
+
+    [Fact]
+    public void Build_WithoutCondition_LeavesNamesAndValuesNull()
+    {
+        var delete = new DynamoTable("TABLE").Delete(Cat.GetById, x => x).Build(Guid.Empty);
+        var put = new DynamoTable("TABLE").Put(Cat.Put).Build(Cat.Fixture.Create<Cat>());
+
+        delete.ExpressionAttributeNames.Should().BeNull();
+        delete.ExpressionAttributeValues.Should().BeNull();
+        put.ExpressionAttributeNames.Should().BeNull();
+        put.ExpressionAttributeValues.Should().BeNull();
+    }
+}

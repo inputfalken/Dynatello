@@ -1,8 +1,6 @@
 using Amazon.DynamoDBv2.Model;
 using AutoFixture;
 using DynamoDBGenerator.Attributes;
-using Dynatello.Builders;
-using Dynatello.Builders.Types;
 using FluentAssertions;
 
 namespace Dynatello.Tests;
@@ -20,40 +18,33 @@ public partial class ToUpdateItemRequestTests
     [Fact]
     public void ArgumentTypeProvided_WithConditionExpression_ShouldIncludeUpdateAndConditionExpressionFields()
     {
-        var updateFirst = UpdateEmail
-            .OnTable("TABLE")
-            .ToRequestBuilderFactory()
-            .WithUpdateExpression(
-                (x, y) => $"SET {x.Email} = {y.UserEmail}, {x.Metadata.ModifiedAt} = {y.TimeStamp}"
-            )
-            .WithConditionExpression(
-                (x, y) => $"{x.Id} = {y.UserId} AND {x.Email} <> {y.UserEmail}"
-            )
-            .ToUpdateItemRequestBuilder((x, y) => x.Keys(y.UserId, y.UserEmail));
+        var update = new DynamoTable("TABLE")
+            .Update(
+                UpdateEmail,
+                (x, y) => $"SET {x.Email} = {y.UserEmail}, {x.Metadata.ModifiedAt} = {y.TimeStamp}",
+                y => y.UserId,
+                y => y.UserEmail
+            );
 
-        var conditionFirst = UpdateEmail
-            .OnTable("TABLE")
-            .ToRequestBuilderFactory()
-            .WithConditionExpression(
-                (x, y) => $"{x.Id} = {y.UserId} AND {x.Email} <> {y.UserEmail}"
-            )
-            .WithUpdateExpression(
-                (x, y) => $"SET {x.Email} = {y.UserEmail}, {x.Metadata.ModifiedAt} = {y.TimeStamp}"
-            )
-            .ToUpdateItemRequestBuilder((x, y) => x.Keys(y.UserId, y.UserEmail));
+        var conditionFirst = update
+            .Condition((x, y) => $"{x.Id} = {y.UserId} AND {x.Email} <> {y.UserEmail}")
+            .Configure(x => x with { ReturnValues = null });
 
-        _fixture.CreateMany<UpdateUserEmail>().Should().AllSatisfy(x => Expected(x, updateFirst));
+        var conditionLast = update
+            .Configure(x => x with { ReturnValues = null })
+            .Condition((x, y) => $"{x.Id} = {y.UserId} AND {x.Email} <> {y.UserEmail}");
+
+        _fixture.CreateMany<UpdateUserEmail>().Should().AllSatisfy(x => Expected(x, conditionLast.Build));
         _fixture
             .CreateMany<UpdateUserEmail>()
             .Should()
-            .AllSatisfy(x => Expected(x, conditionFirst));
+            .AllSatisfy(x => Expected(x, conditionFirst.Build));
 
         static void Expected(
             UpdateUserEmail updateUserEmail,
-            UpdateRequestBuilder<UpdateUserEmail> builder
+            Func<UpdateUserEmail, UpdateItemRequest> build
         ) =>
-            builder
-                .Build(updateUserEmail)
+            build(updateUserEmail)
                 .Should()
                 .BeEquivalentTo(
                     new UpdateItemRequest
@@ -108,13 +99,13 @@ public partial class ToUpdateItemRequestTests
     [Fact]
     public void ArgumentTypeProvided_WithoutConditionExpression_ShouldOnlyIncludeUpdateExpressionFields()
     {
-        var builder = UpdateEmail
-            .OnTable("TABLE")
-            .ToRequestBuilderFactory()
-            .WithUpdateExpression(
-                (x, y) => $"SET {x.Email} = {y.UserEmail}, {x.Metadata.ModifiedAt} = {y.TimeStamp}"
-            )
-            .ToUpdateItemRequestBuilder((x, y) => x.Keys(y.UserId, y.UserEmail));
+        var builder = new DynamoTable("TABLE")
+            .Update(
+                UpdateEmail,
+                (x, y) => $"SET {x.Email} = {y.UserEmail}, {x.Metadata.ModifiedAt} = {y.TimeStamp}",
+                y => y.UserId,
+                y => y.UserEmail
+            );
 
         _fixture
             .CreateMany<UpdateUserEmail>()
@@ -175,13 +166,13 @@ public partial class ToUpdateItemRequestTests
     [Fact]
     public void NoArgumentTypeProvided_WithoutConditionExpression_ShouldOnlyIncludeUpdateExpressionFields()
     {
-        var builder = UserMarshaller
-            .OnTable("TABLE")
-            .ToRequestBuilderFactory()
-            .WithUpdateExpression(
-                (x, y) => $"SET {x.Email} = {y.Email}, {x.Firstname} = {y.Firstname}"
-            )
-            .ToUpdateItemRequestBuilder((x, y) => x.Keys(y.Id, y.Email));
+        var builder = new DynamoTable("TABLE")
+            .Update(
+                UserMarshaller,
+                (x, y) => $"SET {x.Email} = {y.Email}, {x.Firstname} = {y.Firstname}",
+                y => y.Id,
+                y => y.Email
+            );
 
         _fixture
             .CreateMany<User>()
@@ -238,30 +229,22 @@ public partial class ToUpdateItemRequestTests
     [Fact]
     public void NoArgumentTypeProvided_WithConditionExpression_ShouldIncludeUpdateAndConditionExpressionFields()
     {
-        var updateFirst = UserMarshaller
-            .OnTable("TABLE")
-            .ToRequestBuilderFactory()
-            .WithUpdateExpression(
-                (x, y) => $"SET {x.Email} = {y.Email}, {x.Firstname} = {y.Firstname}"
-            )
-            .WithConditionExpression((x, y) => $"{x.Id} = {y.Id}")
-            .ToUpdateItemRequestBuilder((x, y) => x.Keys(y.Id, y.Email));
+        var update = new DynamoTable("TABLE")
+            .Update(
+                UserMarshaller,
+                (x, y) => $"SET {x.Email} = {y.Email}, {x.Firstname} = {y.Firstname}",
+                y => y.Id,
+                y => y.Email
+            );
 
-        var conditionFirst = UserMarshaller
-            .OnTable("TABLE")
-            .ToRequestBuilderFactory()
-            .WithUpdateExpression(
-                (x, y) => $"SET {x.Email} = {y.Email}, {x.Firstname} = {y.Firstname}"
-            )
-            .WithConditionExpression((x, y) => $"{x.Id} = {y.Id}")
-            .ToUpdateItemRequestBuilder((x, y) => x.Keys(y.Id, y.Email));
+        var conditionFirst = update.Condition((x, y) => $"{x.Id} = {y.Id}").Configure(x => x with { ReturnValues = null });
+        var conditionLast = update.Configure(x => x with { ReturnValues = null }).Condition((x, y) => $"{x.Id} = {y.Id}");
 
-        _fixture.CreateMany<User>().Should().AllSatisfy(x => Expected(x, conditionFirst));
-        _fixture.CreateMany<User>().Should().AllSatisfy(x => Expected(x, updateFirst));
+        _fixture.CreateMany<User>().Should().AllSatisfy(x => Expected(x, conditionFirst.Build));
+        _fixture.CreateMany<User>().Should().AllSatisfy(x => Expected(x, conditionLast.Build));
 
-        static void Expected(User x, UpdateRequestBuilder<User> builder) =>
-            builder
-                .Build(x)
+        static void Expected(User x, Func<User, UpdateItemRequest> build) =>
+            build(x)
                 .Should()
                 .BeEquivalentTo(
                     new UpdateItemRequest

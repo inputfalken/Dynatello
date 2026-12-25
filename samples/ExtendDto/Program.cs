@@ -1,11 +1,9 @@
-﻿using DynamoDBGenerator.Attributes;
+using Amazon.DynamoDBv2.DataModel;
+using DynamoDBGenerator.Attributes;
 using Dynatello;
-using Dynatello.Builders;
-using Dynatello.Handlers;
 
-IRequestHandler<string, Cat?> getById = Cat
-    .FromId.OnTable("TABLE")
-    .ToGetRequestHandler(x => x.ToGetRequestBuilder());
+var cats = new DynamoTable("TABLE");
+IRequestHandler<string, Cat?> getById = cats.Get(Cat.FromId, arg => arg);
 
 if (args.Length == 1)
 {
@@ -19,4 +17,4 @@ else
 }
 
 [DynamoDBMarshaller(AccessName = "FromId", ArgumentType = typeof(string))]
-public partial record Cat(string Id, string Name, double Cuteness);
+public partial record Cat([property: DynamoDBHashKey] string Id, string Name, double Cuteness);

@@ -1,20 +1,14 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
+using Amazon.DynamoDBv2.DataModel;
 using Amazon.Runtime;
 using DynamoDBGenerator.Attributes;
 using Dynatello;
-using Dynatello.Builders;
-using Dynatello.Handlers;
-using Dynatello.Pipelines;
 
-IRequestHandler<string, Cat?> getById = Cat
-    .FromId.OnTable("TABLE")
-    .ToGetRequestHandler(
-        x => x.ToGetRequestBuilder(),
-        x =>
-        {
-            x.RequestsPipelines.Add(new RequestDurationConsoleLogger());
-        }
-    );
+var cats = new DynamoTable(
+    "TABLE",
+    new() { RequestPipelines = [new RequestDurationConsoleLogger()] }
+);
+IRequestHandler<string, Cat?> getById = cats.Get(Cat.FromId, arg => arg);
 
 if (args.Length == 1)
 {
@@ -27,7 +21,7 @@ else
     throw new NotImplementedException();
 }
 
-public class RequestDurationConsoleLogger : IRequestPipeLine
+public class RequestDurationConsoleLogger : IRequestPipeline
 {
     public async Task<AmazonWebServiceResponse> Invoke(
         RequestContext requestContext,
@@ -44,4 +38,4 @@ public class RequestDurationConsoleLogger : IRequestPipeLine
 }
 
 [DynamoDBMarshaller(AccessName = "FromId", ArgumentType = typeof(string))]
-public partial record Cat(string Id, string Name, double Cuteness);
+public partial record Cat([property: DynamoDBHashKey] string Id, string Name, double Cuteness);

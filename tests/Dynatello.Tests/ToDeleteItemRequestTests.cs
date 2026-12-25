@@ -1,8 +1,6 @@
 using Amazon.DynamoDBv2.Model;
 using AutoFixture;
 using DynamoDBGenerator.Exceptions;
-using Dynatello.Builders;
-using Dynatello.Builders.Types;
 using FluentAssertions;
 
 namespace Dynatello.Tests;
@@ -13,11 +11,9 @@ public class ToDeleteItemRequestTests
     public void Build_CondtionalRequest_CompositeKeys_InvalidPartition()
     {
         var act = () =>
-            Cat
-                .GetByCompositeInvalidPartition.OnTable("TABLE")
-                .ToRequestBuilderFactory()
-                .WithConditionExpression((x, y) => $"{x.Id} = {y.Id} AND {x.HomeId} = {y.HomeId}")
-                .ToDeleteRequestBuilder(x => x.Id, x => x.HomeId)
+            new DynamoTable("TABLE")
+                .Delete(Cat.GetByCompositeInvalidPartition, x => x.Id, x => x.HomeId)
+                .Condition((x, y) => $"{x.Id} = {y.Id} AND {x.HomeId} = {y.HomeId}")
                 .Build(("", Guid.Empty));
 
         act.Should()
@@ -29,11 +25,9 @@ public class ToDeleteItemRequestTests
     public void Build_CondtionalRequest_CompositeKeys_InvalidRange()
     {
         var act = () =>
-            Cat
-                .GetByCompositeInvalidRange.OnTable("TABLE")
-                .ToRequestBuilderFactory()
-                .WithConditionExpression((x, y) => $"{x.Id} = {y.Id} AND {x.HomeId} = {y.HomeId}")
-                .ToDeleteRequestBuilder(x => x.Id, x => x.HomeId)
+            new DynamoTable("TABLE")
+                .Delete(Cat.GetByCompositeInvalidRange, x => x.Id, x => x.HomeId)
+                .Condition((x, y) => $"{x.Id} = {y.Id} AND {x.HomeId} = {y.HomeId}")
                 .Build((Guid.Empty, ""));
 
         act.Should()
@@ -45,11 +39,9 @@ public class ToDeleteItemRequestTests
     public void Build_CondtionalRequest_CompositeKeys_InvalidPartitionAndRange()
     {
         var act = () =>
-            Cat
-                .GetByCompositeInvalidPartitionAndRange.OnTable("TABLE")
-                .ToRequestBuilderFactory()
-                .WithConditionExpression((x, y) => $"{x.Id} = {y.Id} AND {x.HomeId} = {y.HomeId}")
-                .ToDeleteRequestBuilder(x => x.Id, x => x.HomeId)
+            new DynamoTable("TABLE")
+                .Delete(Cat.GetByCompositeInvalidPartitionAndRange, x => x.Id, x => x.HomeId)
+                .Condition((x, y) => $"{x.Id} = {y.Id} AND {x.HomeId} = {y.HomeId}")
                 .Build((2.3, ""));
 
         act.Should()
@@ -61,11 +53,9 @@ public class ToDeleteItemRequestTests
     public void Build_CondtionalRequest_WithInvalidPartitionKey()
     {
         var act = () =>
-            Cat
-                .GetByInvalidPartition.OnTable("TABLE")
-                .ToRequestBuilderFactory()
-                .WithConditionExpression((x, y) => $"{x.Id} = {y}")
-                .ToDeleteRequestBuilder(x => x)
+            new DynamoTable("TABLE")
+                .Delete(Cat.GetByInvalidPartition, x => x)
+                .Condition((x, y) => $"{x.Id} = {y}")
                 .Build("TEST");
 
         act.Should()
@@ -76,11 +66,9 @@ public class ToDeleteItemRequestTests
     [Fact]
     public void Build_CondtionalRequest_PartitionKeyOnly()
     {
-        var getCatByPartitionKey = Cat
-            .GetById.OnTable("TABLE")
-            .ToRequestBuilderFactory()
-            .WithConditionExpression((x, y) => $"{x.Id} = {y}")
-            .ToDeleteRequestBuilder(x => x);
+        var getCatByPartitionKey = new DynamoTable("TABLE")
+            .Delete(Cat.GetById, x => x)
+            .Condition((x, y) => $"{x.Id} = {y}");
 
         Cat.Fixture.CreateMany<Guid>()
             .Should()
@@ -119,11 +107,9 @@ public class ToDeleteItemRequestTests
     [Fact]
     public void Build_CondtionalRequest_CompositeKeys()
     {
-        var getCatByCompositeKeys = Cat
-            .GetByCompositeKey.OnTable("TABLE")
-            .ToRequestBuilderFactory()
-            .WithConditionExpression((x, y) => $"{x.Id} = {y.Id} AND {x.HomeId} = {y.HomeId}")
-            .ToDeleteRequestBuilder(x => x.Id, x => x.HomeId);
+        var getCatByCompositeKeys = new DynamoTable("TABLE")
+            .Delete(Cat.GetByCompositeKey, x => x.Id, x => x.HomeId)
+            .Condition((x, y) => $"{x.Id} = {y.Id} AND {x.HomeId} = {y.HomeId}");
 
         Cat.Fixture.CreateMany<(Guid PartitionKey, Guid RangeKey)>()
             .Should()
@@ -173,10 +159,8 @@ public class ToDeleteItemRequestTests
     public void Build_Request_CompositeKeys_InvalidPartition()
     {
         var act = () =>
-            Cat
-                .GetByCompositeInvalidPartition.OnTable("TABLE")
-                .ToRequestBuilderFactory()
-                .ToDeleteRequestBuilder(x => x.Id, x => x.HomeId)
+            new DynamoTable("TABLE")
+                .Delete(Cat.GetByCompositeInvalidPartition, x => x.Id, x => x.HomeId)
                 .Build(("", Guid.Empty));
 
         act.Should()
@@ -188,10 +172,8 @@ public class ToDeleteItemRequestTests
     public void Build_Request_CompositeKeys_InvalidRange()
     {
         var act = () =>
-            Cat
-                .GetByCompositeInvalidRange.OnTable("TABLE")
-                .ToRequestBuilderFactory()
-                .ToDeleteRequestBuilder(x => x.Id, x => x.HomeId)
+            new DynamoTable("TABLE")
+                .Delete(Cat.GetByCompositeInvalidRange, x => x.Id, x => x.HomeId)
                 .Build((Guid.Empty, ""));
 
         act.Should()
@@ -203,10 +185,8 @@ public class ToDeleteItemRequestTests
     public void Build_Request_CompositeKeys_InvalidPartitionAndRange()
     {
         var act = () =>
-            Cat
-                .GetByCompositeInvalidPartitionAndRange.OnTable("TABLE")
-                .ToRequestBuilderFactory()
-                .ToDeleteRequestBuilder(x => x.Id, x => x.HomeId)
+            new DynamoTable("TABLE")
+                .Delete(Cat.GetByCompositeInvalidPartitionAndRange, x => x.Id, x => x.HomeId)
                 .Build((2.3, ""));
 
         act.Should()
@@ -218,10 +198,8 @@ public class ToDeleteItemRequestTests
     public void Build_Request_WithInvalidPartitionKey()
     {
         var act = () =>
-            Cat
-                .GetByInvalidPartition.OnTable("TABLE")
-                .ToRequestBuilderFactory()
-                .ToDeleteRequestBuilder(x => x)
+            new DynamoTable("TABLE")
+                .Delete(Cat.GetByInvalidPartition, x => x)
                 .Build("TEST");
 
         act.Should()
@@ -232,10 +210,8 @@ public class ToDeleteItemRequestTests
     [Fact]
     public void Build_Request_PartitionKeyOnly()
     {
-        var getCatByPartitionKey = Cat
-            .GetById.OnTable("TABLE")
-            .ToRequestBuilderFactory()
-            .ToDeleteRequestBuilder(x => x);
+        var getCatByPartitionKey = new DynamoTable("TABLE")
+            .Delete(Cat.GetById, x => x);
 
         Cat.Fixture.CreateMany<Guid>()
             .Should()
@@ -264,10 +240,8 @@ public class ToDeleteItemRequestTests
     [Fact]
     public void Build_Request_CompositeKeys()
     {
-        var getCatByCompositeKeys = Cat
-            .GetByCompositeKey.OnTable("TABLE")
-            .ToRequestBuilderFactory()
-            .ToDeleteRequestBuilder(x => x.Id, x => x.HomeId);
+        var getCatByCompositeKeys = new DynamoTable("TABLE")
+            .Delete(Cat.GetByCompositeKey, x => x.Id, x => x.HomeId);
 
         Cat.Fixture.CreateMany<(Guid PartitionKey, Guid RangeKey)>()
             .Should()

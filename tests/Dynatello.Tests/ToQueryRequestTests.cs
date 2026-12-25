@@ -1,8 +1,6 @@
 using System.Globalization;
 using Amazon.DynamoDBv2.Model;
 using AutoFixture;
-using Dynatello.Builders;
-using Dynatello.Builders.Types;
 using FluentAssertions;
 
 namespace Dynatello.Tests;
@@ -12,11 +10,8 @@ public class ToQueryRequestTests
     [Fact]
     public void Build_Request()
     {
-        var builder = Cat
-            .QueryWithCuteness.OnTable("TABLE")
-            .ToRequestBuilderFactory()
-            .WithKeyConditionExpression((x, y) => $"{x.Id} = {y.Id}")
-            .ToQueryRequestBuilder();
+        var builder = new DynamoTable("TABLE")
+            .Query(Cat.QueryWithCuteness, (x, y) => $"{x.Id} = {y.Id}");
         Cat.Fixture.CreateMany<(Guid Id, double MinimumCuteness)>(10)
             .Should()
             .AllSatisfy(tuple =>
@@ -63,12 +58,9 @@ public class ToQueryRequestTests
     [Fact]
     public void Build_Request_FilterExpression()
     {
-        var builder = Cat
-            .QueryWithCuteness.OnTable("TABLE")
-            .ToRequestBuilderFactory()
-            .WithKeyConditionExpression((x, y) => $"{x.Id} = {y.Id}")
-            .WithFilterExpression((x, y) => $"{x.Cuteness} > {y.MinimumCuteness}")
-            .ToQueryRequestBuilder();
+        var builder = new DynamoTable("TABLE")
+            .Query(Cat.QueryWithCuteness, (x, y) => $"{x.Id} = {y.Id}")
+            .Filter((x, y) => $"{x.Cuteness} > {y.MinimumCuteness}");
         Cat.Fixture.CreateMany<(Guid Id, double MinimumCuteness)>(10)
             .Should()
             .AllSatisfy(tuple =>

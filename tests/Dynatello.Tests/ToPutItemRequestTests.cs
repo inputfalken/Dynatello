@@ -2,8 +2,6 @@ using Amazon.DynamoDBv2.DataModel;
 using Amazon.DynamoDBv2.Model;
 using AutoFixture;
 using DynamoDBGenerator.Attributes;
-using Dynatello.Builders;
-using Dynatello.Builders.Types;
 using FluentAssertions;
 
 namespace Dynatello.Tests;
@@ -16,10 +14,8 @@ public partial class ToPutItemRequestTests
     [Fact]
     public void Without_ConditionExpression_ShouldNotIncludeExpressionFields()
     {
-        var builder = UserMarshaller
-            .OnTable("TABLE")
-            .ToRequestBuilderFactory()
-            .ToPutRequestBuilder();
+        var builder = new DynamoTable("TABLE")
+            .Put(UserMarshaller);
         _fixture
             .CreateMany<User>()
             .Should()
@@ -84,13 +80,9 @@ public partial class ToPutItemRequestTests
     [Fact]
     public void With_ConditionExpression_ShouldIncludeExpressionFields()
     {
-        var builder = UserMarshaller
-            .OnTable("TABLE")
-            .ToRequestBuilderFactory()
-            .WithConditionExpression(
-                (x, y) => $"{x.Email} <> {y.Email} AND {x.Firstname} = {y.Firstname}"
-            )
-            .ToPutRequestBuilder();
+        var builder = new DynamoTable("TABLE")
+            .Put(UserMarshaller)
+            .Condition((x, y) => $"{x.Email} <> {y.Email} AND {x.Firstname} = {y.Firstname}");
 
         _fixture
             .CreateMany<User>()

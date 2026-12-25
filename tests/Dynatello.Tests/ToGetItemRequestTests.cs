@@ -1,7 +1,6 @@
 using Amazon.DynamoDBv2.Model;
 using AutoFixture;
 using DynamoDBGenerator.Exceptions;
-using Dynatello.Builders;
 using FluentAssertions;
 
 namespace Dynatello.Tests;
@@ -12,10 +11,8 @@ public class ToGetItemRequestTests
     public void Build_Request_CompositeKeys_InvalidPartition()
     {
         var act = () =>
-            Cat
-                .GetByCompositeInvalidPartition.OnTable("TABLE")
-                .ToRequestBuilderFactory()
-                .ToGetRequestBuilder(x => x.Id, x => x.HomeId)
+            new DynamoTable("TABLE")
+                .Get(Cat.GetByCompositeInvalidPartition, x => x.Id, x => x.HomeId)
                 .Build(("", Guid.Empty));
 
         act.Should()
@@ -27,10 +24,8 @@ public class ToGetItemRequestTests
     public void Build_Request_CompositeKeys_InvalidRange()
     {
         var act = () =>
-            Cat
-                .GetByCompositeInvalidRange.OnTable("TABLE")
-                .ToRequestBuilderFactory()
-                .ToGetRequestBuilder(x => x.Id, x => x.HomeId)
+            new DynamoTable("TABLE")
+                .Get(Cat.GetByCompositeInvalidRange, x => x.Id, x => x.HomeId)
                 .Build((Guid.Empty, ""));
 
         act.Should()
@@ -42,10 +37,8 @@ public class ToGetItemRequestTests
     public void Build_Request_CompositeKeys_InvalidPartitionAndRange()
     {
         var act = () =>
-            Cat
-                .GetByCompositeInvalidPartitionAndRange.OnTable("TABLE")
-                .ToRequestBuilderFactory()
-                .ToGetRequestBuilder(x => x.Id, x => x.HomeId)
+            new DynamoTable("TABLE")
+                .Get(Cat.GetByCompositeInvalidPartitionAndRange, x => x.Id, x => x.HomeId)
                 .Build((2.3, ""));
 
         act.Should()
@@ -57,10 +50,8 @@ public class ToGetItemRequestTests
     public void Build_Request_WithInvalidPartitionKey()
     {
         var act = () =>
-            Cat
-                .GetByInvalidPartition.OnTable("TABLE")
-                .ToRequestBuilderFactory()
-                .ToGetRequestBuilder(x => x)
+            new DynamoTable("TABLE")
+                .Get(Cat.GetByInvalidPartition, x => x)
                 .Build("TEST");
 
         act.Should()
@@ -71,10 +62,8 @@ public class ToGetItemRequestTests
     [Fact]
     public void Build_Request_PartitionKeyOnly()
     {
-        var getCatByPartitionKey = Cat
-            .GetById.OnTable("TABLE")
-            .ToRequestBuilderFactory()
-            .ToGetRequestBuilder(x => x);
+        var getCatByPartitionKey = new DynamoTable("TABLE")
+            .Get(Cat.GetById, x => x);
 
         Cat.Fixture.CreateMany<Guid>()
             .Should()
@@ -106,10 +95,8 @@ public class ToGetItemRequestTests
     [Fact]
     public void Build_Request_CompositeKeys()
     {
-        var getCatByCompositeKeys = Cat
-            .GetByCompositeKey.OnTable("TABLE")
-            .ToRequestBuilderFactory()
-            .ToGetRequestBuilder(x => x.Id, x => x.HomeId);
+        var getCatByCompositeKeys = new DynamoTable("TABLE")
+            .Get(Cat.GetByCompositeKey, x => x.Id, x => x.HomeId);
 
         Cat.Fixture.CreateMany<(Guid PartitionKey, Guid RangeKey)>()
             .Should()

@@ -1,9 +1,6 @@
 using Amazon.DynamoDBv2;
 using Amazon.DynamoDBv2.Model;
 using AutoFixture;
-using Dynatello.Builders;
-using Dynatello.Builders.Types;
-using Dynatello.Handlers;
 using NSubstitute;
 
 namespace Dynatello.Tests.HandlerTests;
@@ -26,17 +23,9 @@ public class QueryRequestHandlerTests
                 }
             );
 
-        var actual = await Cat
-            .QueryWithCuteness.OnTable("TABLE")
-            .ToQueryRequestHandler(
-                x =>
-                    x.WithKeyConditionExpression((x, y) => $"{x.Id} = {y.Id}")
-                            .ToQueryRequestBuilder() with
-                        {
-                            IndexName = "INDEX",
-                        },
-                x => x.AmazonDynamoDB = amazonDynamoDB
-            )
+        var actual = await new DynamoTable("TABLE", new HandlerOptions { AmazonDynamoDB = amazonDynamoDB })
+            .Query(Cat.QueryWithCuteness, (x, y) => $"{x.Id} = {y.Id}")
+            .OnIndex("INDEX")
             .Send((Guid.NewGuid(), 2), CancellationToken.None);
 
         Assert.Equal(expected, actual);
@@ -104,17 +93,9 @@ public class QueryRequestHandlerTests
                     .ToArray()
             );
 
-        var actual = await Cat
-            .QueryWithCuteness.OnTable("TABLE")
-            .ToQueryRequestHandler(
-                x =>
-                    x.WithKeyConditionExpression(static (x, y) => $"{x.Id} = {y.Id}")
-                            .ToQueryRequestBuilder() with
-                        {
-                            IndexName = "INDEX"
-                        },
-                x => x.AmazonDynamoDB = amazonDynamoDB
-            )
+        var actual = await new DynamoTable("TABLE", new HandlerOptions { AmazonDynamoDB = amazonDynamoDB })
+            .Query(Cat.QueryWithCuteness, static (x, y) => $"{x.Id} = {y.Id}")
+            .OnIndex("INDEX")
             .Send((Guid.NewGuid(), 2), CancellationToken.None);
 
         Assert.Equal(chunks.SelectMany(x => x.Elements).ToArray(), actual);
