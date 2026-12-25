@@ -103,14 +103,17 @@ public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferenc
         [EnumeratorCancellation] CancellationToken cancellationToken
     )
     {
-        var request = Build(arg);
+        Dictionary<string, AttributeValue>? startKey = null;
         do
         {
+            // A pipeline can change the request, so it is never shared between pages.
+            var request = Build(arg);
+            request.ExclusiveStartKey = startKey;
             var response = await _send(request, cancellationToken).ConfigureAwait(false);
 
             yield return response.Items ?? [];
 
-            request.ExclusiveStartKey = response.LastEvaluatedKey;
-        } while (request.ExclusiveStartKey is { Count: > 0 });
+            startKey = response.LastEvaluatedKey;
+        } while (startKey is { Count: > 0 });
     }
 }

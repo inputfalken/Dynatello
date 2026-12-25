@@ -147,6 +147,30 @@ public class HandlerBehaviourTests
         );
     }
 
+    private sealed class TablePrefixer : IRequestPipeline
+    {
+        public Task<AmazonWebServiceResponse> Invoke(
+            RequestContext requestContext,
+            Func<RequestContext, Task<AmazonWebServiceResponse>> continuation
+        )
+        {
+            var request = (QueryRequest)requestContext.Request;
+            request.TableName = $"DEV_{request.TableName}";
+            return continuation(requestContext);
+        }
+    }
+
+    [Fact]
+    public async Task Pipeline_ChangesQueryRequest_ChangesEveryPageOnce()
+    {
+        var client = new FakeClient(Cat.Fixture.CreateMany<Cat>(3));
+
+        await Query(new() { AmazonDynamoDB = client, RequestPipelines = [new TablePrefixer()] })
+            .Send(QueryArgument, CancellationToken.None);
+
+        Assert.Equal(["DEV_TABLE", "DEV_TABLE", "DEV_TABLE"], client.Requests.Cast<QueryRequest>().Select(x => x.TableName));
+    }
+
     private sealed class Canceller : IRequestPipeline
     {
         public Task<AmazonWebServiceResponse> Invoke(
