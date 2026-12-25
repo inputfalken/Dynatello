@@ -20,7 +20,7 @@ public class ToGetItemRequestTests
 
         act.Should()
             .Throw<DynamoDBMarshallingException>()
-            .WithMessage("Value '*' from argument '*' is not convertable*");
+            .WithMessage("Argument '*' must have the type '*', but has the type '*'*");
     }
 
     [Fact]
@@ -35,7 +35,7 @@ public class ToGetItemRequestTests
 
         act.Should()
             .Throw<DynamoDBMarshallingException>()
-            .WithMessage("Value '*' from argument '*' is not convertable*");
+            .WithMessage("Argument '*' must have the type '*', but has the type '*'*");
     }
 
     [Fact]
@@ -50,7 +50,7 @@ public class ToGetItemRequestTests
 
         act.Should()
             .Throw<DynamoDBMarshallingException>()
-            .WithMessage("Value '*' from argument '*' is not convertable*");
+            .WithMessage("Argument '*' must have the type '*', but has the type '*'*");
     }
 
     [Fact]
@@ -65,7 +65,7 @@ public class ToGetItemRequestTests
 
         act.Should()
             .Throw<DynamoDBMarshallingException>()
-            .WithMessage("Value '*' from argument '*' is not convertable*");
+            .WithMessage("Argument '*' must have the type '*', but has the type '*'*");
     }
 
     [Fact]

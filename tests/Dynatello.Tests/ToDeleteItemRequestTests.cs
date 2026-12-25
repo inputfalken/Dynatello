@@ -22,7 +22,7 @@ public class ToDeleteItemRequestTests
 
         act.Should()
             .Throw<DynamoDBMarshallingException>()
-            .WithMessage("Value '*' from argument '*' is not convertable*");
+            .WithMessage("Argument '*' must have the type '*', but has the type '*'*");
     }
 
     [Fact]
@@ -38,7 +38,7 @@ public class ToDeleteItemRequestTests
 
         act.Should()
             .Throw<DynamoDBMarshallingException>()
-            .WithMessage("Value '*' from argument '*' is not convertable*");
+            .WithMessage("Argument '*' must have the type '*', but has the type '*'*");
     }
 
     [Fact]
@@ -54,7 +54,7 @@ public class ToDeleteItemRequestTests
 
         act.Should()
             .Throw<DynamoDBMarshallingException>()
-            .WithMessage("Value '*' from argument '*' is not convertable*");
+            .WithMessage("Argument '*' must have the type '*', but has the type '*'*");
     }
 
     [Fact]
@@ -70,7 +70,7 @@ public class ToDeleteItemRequestTests
 
         act.Should()
             .Throw<DynamoDBMarshallingException>()
-            .WithMessage("Value '*' from argument '*' is not convertable*");
+            .WithMessage("Argument '*' must have the type '*', but has the type '*'*");
     }
 
     [Fact]
@@ -181,7 +181,7 @@ public class ToDeleteItemRequestTests
 
         act.Should()
             .Throw<DynamoDBMarshallingException>()
-            .WithMessage("Value '*' from argument '*' is not convertable*");
+            .WithMessage("Argument '*' must have the type '*', but has the type '*'*");
     }
 
     [Fact]
@@ -196,7 +196,7 @@ public class ToDeleteItemRequestTests
 
         act.Should()
             .Throw<DynamoDBMarshallingException>()
-            .WithMessage("Value '*' from argument '*' is not convertable*");
+            .WithMessage("Argument '*' must have the type '*', but has the type '*'*");
     }
 
     [Fact]
@@ -211,7 +211,7 @@ public class ToDeleteItemRequestTests
 
         act.Should()
             .Throw<DynamoDBMarshallingException>()
-            .WithMessage("Value '*' from argument '*' is not convertable*");
+            .WithMessage("Argument '*' must have the type '*', but has the type '*'*");
     }
 
     [Fact]
@@ -226,7 +226,7 @@ public class ToDeleteItemRequestTests
 
         act.Should()
             .Throw<DynamoDBMarshallingException>()
-            .WithMessage("Value '*' from argument '*' is not convertable*");
+            .WithMessage("Argument '*' must have the type '*', but has the type '*'*");
     }
 
     [Fact]

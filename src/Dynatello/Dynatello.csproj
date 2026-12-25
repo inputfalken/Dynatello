@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net8.0</TargetFramework>
+        <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <IsPackable>true</IsPackable>
         <Nullable>enable</Nullable>
@@ -21,8 +21,7 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="DynamoDBGenerator" Version="2.1.6"/>
-        <PackageReference Include="DynamoDBGenerator.SourceGenerator" Version="2.1.6"/>
+        <PackageReference Include="DynamoDBGenerator" Version="3.0.0"/>
     </ItemGroup>
 
 </Project>
