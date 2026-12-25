@@ -14,7 +14,6 @@ public readonly record struct DeleteRequestBuilder<T> : IRequestBuilder<T, Delet
 {
     private readonly Func<T, IAttributeExpression>? _attributeExpressionSelector;
     private readonly Func<T, Dictionary<string, AttributeValue>> _keySelector;
-    private readonly string _tableName;
 
     internal DeleteRequestBuilder(
         string tableName,
@@ -23,15 +22,15 @@ public readonly record struct DeleteRequestBuilder<T> : IRequestBuilder<T, Delet
     )
     {
         _attributeExpressionSelector = attributeExpressionSelector;
-        _tableName = tableName;
+        TableName = tableName;
         _keySelector = keySelector;
     }
 
     /// <inheritdoc cref="DeleteItemRequest.TableName" />
     public string TableName
     {
-        get => _tableName;
-        init => _tableName = value ?? throw new ArgumentNullException(nameof(value));
+        get;
+        init => field = value ?? throw new ArgumentNullException(nameof(value));
     }
 
     /// <inheritdoc cref="DeleteItemRequest.ReturnConsumedCapacity" />

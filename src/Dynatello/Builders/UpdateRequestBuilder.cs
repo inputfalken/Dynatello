@@ -14,12 +14,6 @@ public readonly record struct UpdateRequestBuilder<T> : IRequestBuilder<T, Updat
 {
     private readonly Func<T, IAttributeExpression> _attributeExpressionSelector;
     private readonly IDynamoDBKeyMarshaller _keyMarshaller;
-    private readonly Func<
-        IDynamoDBKeyMarshaller,
-        T,
-        Dictionary<string, AttributeValue>
-    > _keySelector;
-    private readonly string _tableName;
 
     internal UpdateRequestBuilder(
         Func<T, IAttributeExpression> attributeExpressionSelector,
@@ -29,16 +23,16 @@ public readonly record struct UpdateRequestBuilder<T> : IRequestBuilder<T, Updat
     )
     {
         _attributeExpressionSelector = attributeExpressionSelector;
-        _tableName = tableName;
-        _keySelector = keySelector;
+        TableName = tableName;
+        KeySelector = keySelector;
         _keyMarshaller = keyMarshaller;
     }
 
     /// <inheritdoc cref="PutItemRequest.TableName" />
     public string TableName
     {
-        get => _tableName;
-        init => _tableName = value ?? throw new ArgumentNullException(nameof(value));
+        get;
+        init => field = value ?? throw new ArgumentNullException(nameof(value));
     }
 
     /// <summary>
@@ -46,8 +40,8 @@ public readonly record struct UpdateRequestBuilder<T> : IRequestBuilder<T, Updat
     /// </summary>
     public Func<IDynamoDBKeyMarshaller, T, Dictionary<string, AttributeValue>> KeySelector
     {
-        get => _keySelector;
-        init => _keySelector = value ?? throw new ArgumentNullException(nameof(value));
+        get;
+        init => field = value ?? throw new ArgumentNullException(nameof(value));
     }
 
     /// <inheritdoc cref="UpdateItemRequest.ReturnConsumedCapacity" />

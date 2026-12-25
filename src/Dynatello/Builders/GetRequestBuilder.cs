@@ -12,7 +12,6 @@ namespace Dynatello.Builders;
 public readonly record struct GetRequestBuilder<T> : IRequestBuilder<T, GetItemRequest>
 {
     private readonly Func<T, Dictionary<string, AttributeValue>> _keysSelector;
-    private readonly string _tableName;
 
     internal GetRequestBuilder(
         string tableName,
@@ -20,14 +19,14 @@ public readonly record struct GetRequestBuilder<T> : IRequestBuilder<T, GetItemR
     )
     {
         _keysSelector = keysSelector;
-        _tableName = tableName;
+        TableName = tableName;
     }
 
     /// <inheritdoc cref="GetItemRequest.TableName" />
     public string TableName
     {
-        get => _tableName;
-        init => _tableName = value ?? throw new ArgumentNullException(nameof(value));
+        get;
+        init => field = value ?? throw new ArgumentNullException(nameof(value));
     }
 
     /// <inheritdoc cref="GetItemRequest.ConsistentRead" />

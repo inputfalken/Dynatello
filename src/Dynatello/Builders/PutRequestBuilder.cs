@@ -15,8 +15,6 @@ public readonly record struct PutRequestBuilder<T> : IRequestBuilder<T, PutItemR
     private readonly Func<T, IAttributeExpression>? _attributeExpressionSelector;
     private readonly Func<T, Dictionary<string, AttributeValue>> _marshall;
 
-    private readonly string _tableName;
-
     internal PutRequestBuilder(
         Func<T, IAttributeExpression>? attributeExpressionSelector,
         Func<T, Dictionary<string, AttributeValue>> marshall,
@@ -25,14 +23,14 @@ public readonly record struct PutRequestBuilder<T> : IRequestBuilder<T, PutItemR
     {
         _attributeExpressionSelector = attributeExpressionSelector;
         _marshall = marshall;
-        _tableName = tableName;
+        TableName = tableName;
     }
 
     /// <inheritdoc cref="PutItemRequest.TableName" />
     public string TableName
     {
-        get => _tableName;
-        init => _tableName = value ?? throw new ArgumentNullException(nameof(value));
+        get;
+        init => field = value ?? throw new ArgumentNullException(nameof(value));
     }
 
     /// <inheritdoc cref="PutItemRequest.ReturnValues" />
