@@ -1,251 +1,104 @@
 # Dynatello
 
-## What does the library do?
+[![NuGet version](https://img.shields.io/nuget/v/Dynatello?label=NuGet)](https://www.nuget.org/packages/Dynatello)
+[![NuGet downloads](https://img.shields.io/nuget/dt/Dynatello?label=downloads)](https://www.nuget.org/packages/Dynatello)
+[![Build status](https://img.shields.io/github/actions/workflow/status/inputfalken/Dynatello/dotnet.yml?branch=main&label=build)](https://github.com/inputfalken/Dynatello/actions/workflows/dotnet.yml)
+[![License](https://img.shields.io/github/license/inputfalken/Dynatello)](LICENSE)
 
-Offers a unified API based on the source generated low-level API provided from [DynamoDB.SourceGenerator](https://github.com/inputfalken/DynamoDB.SourceGenerator). 
+**Send DynamoDB requests through typed handlers that read from top to bottom.** Create a handler from a table, add
+optional steps, and send it with your own types:
 
-## Features
+```mermaid
+flowchart LR
+    table["DynamoTable"] --> operation["Get, Query, Put,<br>Update or Delete"]
+    operation --> steps["Filter, Condition,<br>OnIndex, Configure"]
+    steps --> use["Send, Stream<br>or Build"]
+```
 
-* Reads from top to bottom: required parts are arguments, optional parts are steps after them.
-* Request handlers that send the request and convert the response.
-* Streaming of large queries, one page at a time.
-* Middleware support through `IRequestPipeline`.
+Dynatello is built on [DynamoDBGenerator](https://github.com/inputfalken/DynamoDB.SourceGenerator), which writes the
+mapping code for your types at compile time.
 
 ## Installation
 
-Add the following NuGet package as a dependency to your project.
+Requires .NET 10. Install the package, which includes the source generator:
 
-[![DynamoDBGenerator][1]][2]
-
-[1]: https://img.shields.io/nuget/v/Dynatello.svg?label=Dynatello
-[2]: https://www.nuget.org/packages/Dynatello
-
-## Overview
-
-```csharp
-var employees = new DynamoTable("Employees", new() { AmazonDynamoDB = client });
-
-IQueryRequestHandler<Search, Employee> search = employees
-    .Query(Employee.Search, (db, arg) => $"{db.Department} = {arg.Department}")
-    .Filter((db, arg) => $"{db.LastName} = {arg.LastName}")
-    .OnIndex("DepartmentLookup")
-    .Configure(x => x with { PageSize = 25 });
-
-IReadOnlyList<Employee> all = await search.Send(arg, cancellationToken);
-
-await foreach (Employee employee in search.Stream(arg, cancellationToken))
-    Console.WriteLine(employee);
+```shell
+dotnet add package Dynatello
 ```
 
+Upgrading from 0.15? Call sites change, so read
+[Upgrade from 0.15](https://github.com/inputfalken/Dynatello/wiki/Upgrade-from-0.15) first.
+
+## Example
+
+```csharp
+using Amazon.DynamoDBv2.DataModel;
+using DynamoDBGenerator.Attributes;
+
+[DynamoDBMarshaller(AccessName = "Save")]
+[DynamoDBMarshaller(AccessName = "ById", ArgumentType = typeof(string))]
+[DynamoDBMarshaller(AccessName = "FindByCustomer", ArgumentType = typeof((string CustomerId, decimal MinTotal)))]
+public partial record Order(
+    [property: DynamoDBHashKey] string Id,
+    [property: DynamoDBGlobalSecondaryIndexHashKey("ByCustomer")] string CustomerId,
+    decimal Total
+);
+```
+
+```csharp
+using Amazon.DynamoDBv2;
+using Dynatello;
+
+var orders = new DynamoTable("Orders", new() { AmazonDynamoDB = new AmazonDynamoDBClient() });
+
+// Save, but only new items
+var create = orders
+    .Put(Order.Save)
+    .Condition((db, _) => $"attribute_not_exists({db.Id})");
+
+await create.Send(new Order("1", "c1", 50m), cancellationToken);
+
+// Load
+var get = orders.Get(Order.ById, id => id);
+
+Order? order = await get.Send("1", cancellationToken);
+
+// Query: db has the names in the table, arg has your values
+var byCustomer = orders
+    .Query(Order.FindByCustomer, (db, arg) => $"{db.CustomerId} = {arg.CustomerId}")
+    .Filter((db, arg) => $"{db.Total} >= {arg.MinTotal}")
+    .OnIndex("ByCustomer");
+
+await foreach (Order found in byCustomer.Stream(("c1", 10m), cancellationToken))
+    Console.WriteLine(found);
+```
+
+## Operations
+
 | Operation | Required | Steps |
-| --- | --- | --- |
+|---|---|---|
 | `Get` | key | `Configure` |
 | `Query` | key condition | `Filter`, `OnIndex`, `Configure` |
 | `Put` | | `Condition`, `Configure` |
 | `Update` | update expression, key | `Condition`, `Configure` |
 | `Delete` | key | `Condition`, `Configure` |
 
-* `Configure` is optional and changes settings such as `ReturnValues`, `PageSize` and `ConsistentRead`. It cannot change the table, key or expressions.
-* An `IRequestPipeline` can change anything else on the AWS SDK request.
-* Every step returns a new handler, so use the returned value.
-* `PageSize` is called `Limit` in DynamoDB. `Send` reads all pages, so use `Stream` to stop early.
-* `Build` returns the request without sending it.
+Create handlers once and reuse them. Every step returns a new handler, so use the returned value.
 
-## Example
-All examples can be found through the links.
+## Documentation
 
-### Extend DTO's
-[Extend a DTO to contain the marshaller functionality:](samples/ExtendDto)
+The [wiki](https://github.com/inputfalken/Dynatello/wiki) has diagrams and more examples:
 
-```csharp
-using Amazon.DynamoDBv2.DataModel;
-using DynamoDBGenerator.Attributes;
-using Dynatello;
+| You want to | Read |
+|---|---|
+| Get, save, update and delete items | [Items](https://github.com/inputfalken/Dynatello/wiki/Items) |
+| Find items, use an index and read large results | [Queries](https://github.com/inputfalken/Dynatello/wiki/Queries) |
+| Log, measure or change requests | [Pipelines](https://github.com/inputfalken/Dynatello/wiki/Pipelines) |
+| Set up the client, dependency injection, settings and tests | [Configuration](https://github.com/inputfalken/Dynatello/wiki/Configuration) |
+| Move to the new API | [Upgrade from 0.15](https://github.com/inputfalken/Dynatello/wiki/Upgrade-from-0.15) |
 
-var cats = new DynamoTable("TABLE");
-IRequestHandler<string, Cat?> getById = cats.Get(Cat.FromId, arg => arg);
+There are also complete samples:
 
-if (args.Length == 1)
-{
-    Cat? response = await getById.Send(args[0], CancellationToken.None);
-
-    Console.WriteLine(response);
-}
-else
-{
-    throw new NotImplementedException();
-}
-
-[DynamoDBMarshaller(AccessName = "FromId", ArgumentType = typeof(string))]
-public partial record Cat([property: DynamoDBHashKey] string Id, string Name, double Cuteness);
-```
-
-
-### Request middleware
-[Every `IRequestHandler<TArg, TResponse>` supports middlewares:](samples/RequestPipeline)
-
-```csharp
-using System.Diagnostics;
-using Amazon.DynamoDBv2.DataModel;
-using Amazon.Runtime;
-using DynamoDBGenerator.Attributes;
-using Dynatello;
-
-var cats = new DynamoTable(
-    "TABLE",
-    new() { RequestPipelines = [new RequestDurationConsoleLogger()] }
-);
-IRequestHandler<string, Cat?> getById = cats.Get(Cat.FromId, arg => arg);
-
-if (args.Length == 1)
-{
-    Cat? response = await getById.Send(args[0], CancellationToken.None);
-
-    Console.WriteLine(response);
-}
-else
-{
-    throw new NotImplementedException();
-}
-
-public class RequestDurationConsoleLogger : IRequestPipeline
-{
-    public async Task<AmazonWebServiceResponse> Invoke(
-        RequestContext requestContext,
-        Func<RequestContext, Task<AmazonWebServiceResponse>> continuation
-    )
-    {
-        var stopwatch = Stopwatch.StartNew();
-
-        var result = await continuation(requestContext);
-        Console.WriteLine($"Duration: {stopwatch.Elapsed}");
-
-        return result;
-    }
-}
-
-[DynamoDBMarshaller(AccessName = "FromId", ArgumentType = typeof(string))]
-public partial record Cat([property: DynamoDBHashKey] string Id, string Name, double Cuteness);
-```
-
-
-### Repository
-[Through a repository pattern:](samples/Repository)
-
-```csharp
-using Amazon.DynamoDBv2;
-using Dynatello;
-
-public partial class DynamoDBEmployeeRepository : IEmployeeRepository
-{
-    private readonly IRequestHandler<(string department, string email), Employee?> _getEmployee;
-    private readonly IRequestHandler<(string department, string email), Employee?> _deleteEmployee;
-    private readonly IRequestHandler<string, IReadOnlyList<Employee>> _queryByEmail;
-    private readonly IRequestHandler<Employee, Employee?> _createEmployee;
-    private readonly IRequestHandler<
-        (string Department, string EmailPrefix, DateTime MustBeLessThan),
-        IReadOnlyList<Employee>
-    > _queryByDepartment;
-    private readonly IRequestHandler<
-        (string Department, string Email, string NewLastname),
-        Employee?
-    > _updateLastname;
-
-    private readonly IAmazonDynamoDB _database;
-
-    public DynamoDBEmployeeRepository(IAmazonDynamoDB dynamoDB)
-    {
-        _database = dynamoDB;
-        var employees = new DynamoTable(
-            TableName,
-            new() { AmazonDynamoDB = dynamoDB, RequestPipelines = [new RequestLogAnalyzer()] }
-        );
-
-        _deleteEmployee = employees.Delete(Employee.GetEmployee, arg => arg.department, arg => arg.email);
-
-        _getEmployee = employees.Get(Employee.GetEmployee, arg => arg.department, arg => arg.email);
-
-        _queryByEmail = employees
-            .Query(Employee.GetByEmail, (db, arg) => $"{db.Email} = {arg}")
-            .OnIndex("EmailLookup");
-
-        _createEmployee = employees
-            .Put(Employee.Create)
-            .Condition((db, arg) => $"{db.Department} <> {arg.Department} AND {db.Email} <> {arg.Email}");
-
-        _queryByDepartment = employees
-            .Query(
-                Employee.Query,
-                (db, arg) => $"{db.Department} = {arg.Department} and begins_with({db.Email}, {arg.EmailPrefix})"
-            )
-            .Filter((db, arg) => $"{db.Metadata.Timestamp} < {arg.MustBeLessThan}");
-
-        _updateLastname = employees
-            .Update(
-                Employee.UpdateLastname,
-                (db, arg) => $"SET {db.LastName} = {arg.NewLastname}",
-                partitionKey: arg => arg.Department,
-                rangeKey: arg => arg.Email
-            )
-            .Condition((db, _) => $"attribute_exists({db.Department})")
-            .Configure(x => x with { ReturnValues = ReturnValue.ALL_NEW });
-    }
-
-    public Task<Employee?> GetPersonById(
-        string department,
-        string email,
-        CancellationToken cancellationToken
-    ) => _getEmployee.Send((department, email), cancellationToken);
-
-    public Task<IReadOnlyList<Employee>> SearchByEmail(
-        string email,
-        CancellationToken cancellationToken
-    ) => _queryByEmail.Send(email, cancellationToken);
-
-    public Task<Employee?> CreateEmployee(Employee employee, CancellationToken cancellationToken) =>
-        _createEmployee.Send(employee, cancellationToken);
-
-    public Task<IReadOnlyList<Employee>> QueryByDepartment(
-        string department,
-        string emailStartsWith,
-        DateTime updatedBefore,
-        CancellationToken cancellationToken
-    ) => _queryByDepartment.Send((department, emailStartsWith, updatedBefore), cancellationToken);
-
-    public Task<Employee?> UpdateLastName(
-        string department,
-        string email,
-        string lastname,
-        CancellationToken cancellationToken
-    ) => _updateLastname.Send((department, email, lastname), cancellationToken);
-
-    public Task DeleteEmployee(
-        string department,
-        string email,
-        CancellationToken cancellationToken
-    ) => _deleteEmployee.Send((department, email), cancellationToken);
-}
-```
-
-## Upgrading from 0.15
-
-| Before | Now |
-| --- | --- |
-| `Cat.GetById.OnTable("TABLE").ToGetRequestHandler(x => x.ToGetRequestBuilder())` | `new DynamoTable("TABLE").Get(Cat.GetById, arg => arg)` |
-| `WithKeyConditionExpression` and `WithUpdateExpression` | Argument of `Query` and `Update` |
-| `WithFilterExpression` | `Filter` |
-| `WithConditionExpression` | `Condition` |
-| `with { IndexName = "INDEX" }` | `OnIndex("INDEX")` |
-| `with { ReturnValues = ReturnValue.ALL_OLD }` | `Configure(x => x with { ReturnValues = ReturnValue.ALL_OLD })` |
-| `with { Limit = 10 }` | `Configure(x => x with { PageSize = 10 })` |
-| `ToUpdateItemRequestBuilder((x, y) => x.Keys(y.Id, y.Email))` | Key arguments of `Update`: `y => y.Id, y => y.Email` |
-| `ToRequestBuilderFactory()...Build(arg)` | `Build(arg)` on the handler |
-| `x => x.RequestsPipelines.Add(...)` | `RequestPipelines = [...]` in `HandlerOptions` |
-| Custom `IRequestBuilder` | `handler.Configure(x => x with { PageSize = size }).Send(arg, token)` for each call |
-| `IRequestPipeLine` | `IRequestPipeline` |
-| `context is RequestContext<QueryRequest>` | `context.Request is QueryRequest` |
-
-* Everything is in the namespace `Dynatello`.
-* Get, put, update and delete require the item to be a class.
-* Key selectors return `object`, so wrap a stored selector for a value type: `arg => selector(arg)`.
-* DynamoDBGenerator 3.0.0 can change how items are stored, so read [Migrate to 3.0.0](https://github.com/inputfalken/DynamoDB.SourceGenerator/wiki/Migrate-to-3.0.0) first.
+- [Load an item](samples/ExtendDto)
+- [Measure requests with a pipeline](samples/RequestPipeline)
+- [A repository with all operations](samples/Repository)
