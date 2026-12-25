@@ -10,18 +10,24 @@
         <LangVersion>12</LangVersion>
         <Title>Dynatello</Title>
         <Authors>Robert Andersson</Authors>
-        <Description>Exends DynamoDB.SourceGenerator to be combined with unified handlers and request builders.</Description>
-        <Copyright>Robert Anderson</Copyright>
+        <Description>Extends DynamoDB.SourceGenerator with unified request handlers.</Description>
+        <Copyright>Robert Andersson</Copyright>
         <PackageProjectUrl>https://github.com/inputfalken/Dynatello</PackageProjectUrl>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
         <RepositoryUrl>https://github.com/inputfalken/Dynatello</RepositoryUrl>
         <RepositoryType>git</RepositoryType>
         <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
+        <PackageReadmeFile>PACKAGE.md</PackageReadmeFile>
+        <PackageTags>dynamodb;aws;source-generator;request-handler</PackageTags>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="DynamoDBGenerator" Version="3.0.0"/>
+        <PackageReference Include="DynamoDBGenerator" Version="3.0.0" PrivateAssets="none"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Include="PACKAGE.md" Pack="true" PackagePath="\"/>
     </ItemGroup>
 
 </Project>
