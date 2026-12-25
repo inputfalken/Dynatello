@@ -148,6 +148,21 @@ public class DynamoTableTests
     }
 
     [Fact]
+    public void Build_ReusedHandler_DoesNotShareNamesOrValuesBetweenRequests()
+    {
+        var other = (Id: Guid.NewGuid(), MinimumCuteness: 3d);
+        var handler = new DynamoTable("TABLE").Query(Cat.QueryWithCuteness, (x, y) => $"{x.Id} = {y.Id}");
+
+        var first = handler.Build(Argument);
+        first.ExpressionAttributeNames.Clear();
+        var second = handler.Build(other);
+
+        first.ExpressionAttributeValues[":p1"].S.Should().Be($"{Argument.Id}");
+        second.ExpressionAttributeValues[":p1"].S.Should().Be($"{other.Id}");
+        second.ExpressionAttributeNames.Should().ContainKey("#Id");
+    }
+
+    [Fact]
     public void Build_ExpressionsWithoutValues_LeaveValuesNull()
     {
         var update = new DynamoTable("TABLE")

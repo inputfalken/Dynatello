@@ -1,7 +1,6 @@
 using System.Runtime.CompilerServices;
 using Amazon.DynamoDBv2.Model;
 using DynamoDBGenerator;
-using DynamoDBGenerator.Extensions;
 
 namespace Dynatello;
 
@@ -13,7 +12,7 @@ public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferenc
     where TArgumentReferences : IAttributeExpressionValueTracker<TArg>
 {
     private readonly string _tableName;
-    private readonly HandlerOptions _options;
+    private readonly Func<QueryRequest, CancellationToken, Task<QueryResponse>> _send;
     private readonly IDynamoDBMarshaller<T, TArg, TReferences, TArgumentReferences> _marshaller;
     private readonly Func<TReferences, TArgumentReferences, string> _keyCondition;
 
@@ -27,12 +26,15 @@ public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferenc
         ArgumentNullException.ThrowIfNull(marshaller);
         ArgumentNullException.ThrowIfNull(keyCondition);
         _tableName = tableName;
-        _options = options;
+        _send = options.Sender<QueryRequest, QueryResponse>(static (x, y, z) => x.QueryAsync(y, z));
         _marshaller = marshaller;
         _keyCondition = keyCondition;
+        Expressions = marshaller.BuildExpressions([keyCondition]);
     }
 
-    private Func<TReferences, TArgumentReferences, string>? FilterExpression { get; init; }
+    private Func<TReferences, TArgumentReferences, string>? FilterBuilder { get; init; }
+
+    private RequestExpressions<TArg> Expressions { get; init; }
 
     private string? IndexName { get; init; }
 
@@ -43,7 +45,11 @@ public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferenc
     /// </summary>
     public QueryRequestHandler<T, TArg, TReferences, TArgumentReferences> Filter(
         Func<TReferences, TArgumentReferences, string> filter
-    ) => this with { FilterExpression = FilterExpression.And(filter) };
+    )
+    {
+        var combined = FilterBuilder.And(filter);
+        return this with { FilterBuilder = combined, Expressions = _marshaller.BuildExpressions([_keyCondition, combined]) };
+    }
 
     /// <inheritdoc cref="QueryRequest.IndexName" />
     public QueryRequestHandler<T, TArg, TReferences, TArgumentReferences> OnIndex(string indexName) =>
@@ -58,27 +64,21 @@ public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferenc
     /// <summary>
     /// Builds the request for the first page without sending it.
     /// </summary>
-    public QueryRequest Build(TArg arg)
-    {
-        var expression = FilterExpression is null
-            ? _marshaller.ToAttributeExpression(arg, _keyCondition)
-            : _marshaller.ToAttributeExpression(arg, _keyCondition, FilterExpression);
-
-        return new()
+    public QueryRequest Build(TArg arg) =>
+        new()
         {
             TableName = _tableName,
             IndexName = IndexName,
-            KeyConditionExpression = expression.Expressions[0],
-            FilterExpression = FilterExpression is null ? null : expression.Expressions[1],
-            ExpressionAttributeNames = expression.Names.NullIfEmpty(),
-            ExpressionAttributeValues = expression.Values.NullIfEmpty(),
+            KeyConditionExpression = Expressions[0],
+            FilterExpression = FilterBuilder is null ? null : Expressions[1],
+            ExpressionAttributeNames = Expressions.Names(),
+            ExpressionAttributeValues = Expressions.Values(arg),
             Limit = Settings.PageSize,
             ConsistentRead = Settings.ConsistentRead,
             ScanIndexForward = Settings.ScanIndexForward,
             Select = Settings.Select,
             ReturnConsumedCapacity = Settings.ReturnConsumedCapacity,
         };
-    }
 
     /// <inheritdoc />
     public async Task<IReadOnlyList<T>> Send(TArg arg, CancellationToken cancellationToken)
@@ -106,9 +106,7 @@ public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferenc
         var request = Build(arg);
         do
         {
-            var response = await _options
-                .SendRequest(request, static (x, y, z) => x.QueryAsync(y, z), cancellationToken)
-                .ConfigureAwait(false);
+            var response = await _send(request, cancellationToken).ConfigureAwait(false);
 
             yield return response.Items ?? [];
 
