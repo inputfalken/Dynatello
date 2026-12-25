@@ -47,7 +47,24 @@ internal static class MarshallerExtensions
         {
             ArgumentNullException.ThrowIfNull(second);
 
-            return first is null ? second : (x, y) => $"({first(x, y)}) AND ({second(x, y)})";
+            return first is null ? second : (x, y) => $"{Group(first(x, y))} AND {Group(second(x, y))}";
+
+            // DynamoDB rejects redundant parentheses.
+            static string Group(string expression) =>
+                IsGroup(expression.AsSpan().Trim()) ? expression : $"({expression})";
+
+            static bool IsGroup(ReadOnlySpan<char> expression)
+            {
+                var depth = 0;
+                for (var i = 0; i < expression.Length; i++)
+                {
+                    depth += expression[i] switch { '(' => 1, ')' => -1, _ => 0 };
+                    if (depth is 0)
+                        return i == expression.Length - 1;
+                }
+
+                return false;
+            }
         }
     }
 }

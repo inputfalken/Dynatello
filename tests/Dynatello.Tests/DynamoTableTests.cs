@@ -147,6 +147,20 @@ public class DynamoTableTests
             .Should().Be("(#Cuteness > :p2 OR #Cuteness = :p2) AND (attribute_exists(#Name))");
     }
 
+    [Theory]
+    [InlineData("(a = b OR c = d)", "(a = b OR c = d) AND (e = f)")]
+    [InlineData("(a = b) OR (c = d)", "((a = b) OR (c = d)) AND (e = f)")]
+    [InlineData(" (a = b OR (c = d)) ", " (a = b OR (c = d))  AND (e = f)")]
+    public void Filter_WithParentheses_AddsOnlyTheMissing(string first, string expected)
+    {
+        new DynamoTable("TABLE")
+            .Query(Cat.QueryWithCuteness, (x, y) => $"{x.Id} = {y.Id}")
+            .Filter((_, _) => first)
+            .Filter((_, _) => "e = f")
+            .Build(Argument)
+            .FilterExpression.Should().Be(expected);
+    }
+
     [Fact]
     public void Build_ReusedHandler_DoesNotShareNamesOrValuesBetweenRequests()
     {
