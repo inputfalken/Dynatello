@@ -64,11 +64,11 @@ public sealed record UpdateRequestHandler<T, TArg, TReferences, TArgumentReferen
         new()
         {
             TableName = _tableName,
-            Key = _key(arg),
             UpdateExpression = Expressions[0],
             ConditionExpression = ConditionBuilder is null ? null : Expressions[1],
             ExpressionAttributeNames = Expressions.Names(),
             ExpressionAttributeValues = Expressions.Values(arg),
+            Key = _key(arg),
             ReturnValues = Settings.ReturnValues,
             ReturnValuesOnConditionCheckFailure = Settings.ReturnValuesOnConditionCheckFailure,
             ReturnConsumedCapacity = Settings.ReturnConsumedCapacity,

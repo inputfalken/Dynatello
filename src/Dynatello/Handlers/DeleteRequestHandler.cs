@@ -59,10 +59,10 @@ public sealed record DeleteRequestHandler<T, TArg, TReferences, TArgumentReferen
         new()
         {
             TableName = _tableName,
-            Key = _key(arg),
             ConditionExpression = Expressions?[0],
             ExpressionAttributeNames = Expressions?.Names(),
             ExpressionAttributeValues = Expressions?.Values(arg),
+            Key = _key(arg),
             ReturnValues = Settings.ReturnValues,
             ReturnValuesOnConditionCheckFailure = Settings.ReturnValuesOnConditionCheckFailure,
             ReturnConsumedCapacity = Settings.ReturnConsumedCapacity,
