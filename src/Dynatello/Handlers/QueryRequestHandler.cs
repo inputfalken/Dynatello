@@ -135,12 +135,12 @@ public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferenc
         CancellationToken cancellationToken
     )
     {
-        // A pipeline can change the request, so nothing in it is shared with other pages or the caller.
+        // A pipeline can change the request, so every page gets its own, with its own start key.
         var request = Build(arg);
         request.ExclusiveStartKey = startKey?.ToDictionary(
             x => x.Key,
             // DynamoDB only allows these types in a key.
-            x => new AttributeValue { S = x.Value.S, N = x.Value.N, B = x.Value.B }
+            x => new AttributeValue { S = x.Value.S, N = x.Value.N, B = x.Value.B is { } bytes ? new(bytes.ToArray()) : null }
         );
 
         return _send(request, cancellationToken);

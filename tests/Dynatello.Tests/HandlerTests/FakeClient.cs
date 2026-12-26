@@ -1,17 +1,16 @@
-using System.Net;
 using Amazon.DynamoDBv2;
 using Amazon.DynamoDBv2.Model;
 using Amazon.Runtime;
 
 namespace Dynatello.Tests.HandlerTests;
 
-internal sealed class FakeClient(params IEnumerable<Cat> pages)
+internal sealed class FakeClient(params IEnumerable<Cat?> pages)
     : AmazonDynamoDBClient(
         new BasicAWSCredentials("fake", "fake"),
         new AmazonDynamoDBConfig { ServiceURL = "http://localhost:1" }
     )
 {
-    private readonly Cat[] _pages = [.. pages];
+    private readonly Cat?[] _pages = [.. pages];
 
     public List<AmazonDynamoDBRequest> Requests { get; } = [];
 
@@ -28,8 +27,7 @@ internal sealed class FakeClient(params IEnumerable<Cat> pages)
         return Task.FromResult(
             new QueryResponse
             {
-                HttpStatusCode = HttpStatusCode.OK,
-                Items = _pages.Length is 0 ? null : [Cat.Put.Marshall(_pages[page])],
+                Items = _pages.Length is 0 ? null : _pages[page] is { } cat ? [Cat.Put.Marshall(cat)] : [],
                 LastEvaluatedKey =
                     _pages.Length is 0 ? null
                     : page + 1 < _pages.Length
