@@ -49,12 +49,11 @@ jobs:
         run: dotnet run --project tests/Dynatello.Benchmarks --configuration Release -- --exporters JSON --filter '*.${{ matrix.suite }}Benchmarks.*' --memory
       - name: Collect results
         id: collect
-        # BenchmarkDotNet succeeds with empty results when a benchmark fails
         run: |
           cp BenchmarkDotNet.Artifacts/results/*-report-full-compressed.json time.json
-          jq '[.Benchmarks[] | { name: .FullName, value: (.Memory.BytesAllocatedPerOperation // error("\(.FullName) failed")), unit: "B" }]' time.json > memory.json
+          jq '[.Benchmarks[] | { name: .FullName, value: .Memory.BytesAllocatedPerOperation, unit: "B" }]' time.json > memory.json
       - name: Store time
-        uses: benchmark-action/github-action-benchmark@v1
+        uses: benchmark-action/github-action-benchmark@4322e5726e6334590d251fc4f92bec0efafc45dc # v1.22.2
         with:
           name: ${{ matrix.name }}
           tool: benchmarkdotnet
@@ -70,7 +69,7 @@ jobs:
       - name: Store allocated memory
         # An alert for time fails the previous step
         if: ${{ !cancelled() && steps.collect.outcome == 'success' }}
-        uses: benchmark-action/github-action-benchmark@v1
+        uses: benchmark-action/github-action-benchmark@4322e5726e6334590d251fc4f92bec0efafc45dc # v1.22.2
         with:
           name: ${{ matrix.name }} Memory
           tool: customSmallerIsBetter

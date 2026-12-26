@@ -97,4 +97,5 @@ The [wiki](https://github.com/inputfalken/Dynatello/wiki) has diagrams and more 
 | Log, measure or change requests | [Pipelines](https://github.com/inputfalken/Dynatello/wiki/Pipelines) |
 | Set up the client, dependency injection and settings | [Configuration](https://github.com/inputfalken/Dynatello/wiki/Configuration) |
 
-There are also complete [samples](samples).
+There are also complete [samples](samples), and [benchmarks](https://inputfalken.github.io/Dynatello/) that show the
+speed and memory use over time.
