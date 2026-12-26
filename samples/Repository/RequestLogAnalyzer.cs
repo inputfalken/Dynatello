@@ -22,6 +22,7 @@ public sealed class RequestLogAnalyzer : IRequestPipeline
     {
         var type = requestContext.Request.GetType();
         Console.WriteLine($"===== {type.Name} started =====");
+        // Throws for binary attributes.
         Console.WriteLine(JsonSerializer.Serialize(requestContext.Request, type, JsonOptions));
 
         var stopwatch = Stopwatch.StartNew();

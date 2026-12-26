@@ -12,7 +12,7 @@ IRequestHandler<string, Cat?> getById = cats.Get(Cat.FromId, arg => arg);
 
 if (args is not [var id])
 {
-    Console.WriteLine("Pass the id of a cat, for example: dotnet run -- 1");
+    Console.WriteLine("Reads a cat from the table TABLE in your AWS account. Pass its id, for example: dotnet run -- 1");
     return;
 }
 

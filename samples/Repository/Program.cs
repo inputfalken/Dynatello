@@ -1,4 +1,5 @@
-﻿using Amazon.DynamoDBv2;
+﻿using System.Text.Json;
+using Amazon.DynamoDBv2;
 
 using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30));
 
@@ -40,8 +41,8 @@ Console.WriteLine("Updating employee");
 var updated = await repository.UpdateLastName("IT", "someEmail@test.com", "Sparrow", cts.Token);
 
 foreach (var employee in queried)
-    Console.WriteLine($"Queried: {employee}");
+    Console.WriteLine($"Queried: {JsonSerializer.Serialize(employee)}");
 foreach (var employee in found)
-    Console.WriteLine($"Found: {employee}");
-Console.WriteLine($"Original: {original}");
-Console.WriteLine($"Updated: {updated}");
+    Console.WriteLine($"Found: {JsonSerializer.Serialize(employee)}");
+Console.WriteLine($"Original: {JsonSerializer.Serialize(original)}");
+Console.WriteLine($"Updated: {JsonSerializer.Serialize(updated)}");

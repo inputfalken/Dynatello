@@ -9,10 +9,6 @@ public partial class DynamoDBEmployeeRepository
     {
         try
         {
-            await dynamoDB.DescribeTableAsync(TableName, cancellationToken);
-        }
-        catch (ResourceNotFoundException)
-        {
             await dynamoDB.CreateTableAsync(
                 new CreateTableRequest
                 {
@@ -40,6 +36,10 @@ public partial class DynamoDBEmployeeRepository
                 },
                 cancellationToken
             );
+        }
+        catch (ResourceInUseException)
+        {
+            // An earlier run created the table.
         }
     }
 }
