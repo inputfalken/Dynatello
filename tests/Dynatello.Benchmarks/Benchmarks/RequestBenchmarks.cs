@@ -1,10 +1,12 @@
 using System.Globalization;
 using Amazon.DynamoDBv2.Model;
 using BenchmarkDotNet.Attributes;
+using BenchmarkDotNet.Configs;
 using Dynatello.Benchmarks.Models;
 
 namespace Dynatello.Benchmarks.Benchmarks;
 
+[GroupBenchmarksBy(BenchmarkLogicalGroupRule.ByCategory)]
 public class RequestBenchmarks
 {
     private static readonly Order Order = Orders.Create();
@@ -39,20 +41,20 @@ public class RequestBenchmarks
         .Filter((db, arg) => $"{db.Total} >= {arg.MinTotal}")
         .OnIndex(Order.CustomerIndex);
 
-    [Benchmark]
+    [Benchmark, BenchmarkCategory("Get")]
     public GetItemRequest Get() => _get.Build(Order.Id);
 
-    [Benchmark]
+    [Benchmark(Baseline = true), BenchmarkCategory("Get")]
     public GetItemRequest HandWritten_Get() => new()
     {
         TableName = Order.TableName,
         Key = new() { ["Id"] = new() { S = Order.Id } },
     };
 
-    [Benchmark]
+    [Benchmark, BenchmarkCategory("Put")]
     public PutItemRequest Put() => _put.Build(Order);
 
-    [Benchmark]
+    [Benchmark(Baseline = true), BenchmarkCategory("Put")]
     public PutItemRequest HandWritten_Put() => new()
     {
         TableName = Order.TableName,
@@ -61,10 +63,10 @@ public class RequestBenchmarks
         ExpressionAttributeNames = new() { ["#Id"] = "Id" },
     };
 
-    [Benchmark]
+    [Benchmark, BenchmarkCategory("Update")]
     public UpdateItemRequest Update() => _update.Build((Order.Id, "Shipped", "Paid"));
 
-    [Benchmark]
+    [Benchmark(Baseline = true), BenchmarkCategory("Update")]
     public UpdateItemRequest HandWritten_Update() => new()
     {
         TableName = Order.TableName,
@@ -75,20 +77,20 @@ public class RequestBenchmarks
         ExpressionAttributeValues = new() { [":status"] = new() { S = "Shipped" }, [":expected"] = new() { S = "Paid" } },
     };
 
-    [Benchmark]
+    [Benchmark, BenchmarkCategory("Delete")]
     public DeleteItemRequest Delete() => _delete.Build(Order.Id);
 
-    [Benchmark]
+    [Benchmark(Baseline = true), BenchmarkCategory("Delete")]
     public DeleteItemRequest HandWritten_Delete() => new()
     {
         TableName = Order.TableName,
         Key = new() { ["Id"] = new() { S = Order.Id } },
     };
 
-    [Benchmark]
+    [Benchmark, BenchmarkCategory("Query")]
     public QueryRequest Query() => _query.Build((Order.CustomerId, 100m));
 
-    [Benchmark]
+    [Benchmark(Baseline = true), BenchmarkCategory("Query")]
     public QueryRequest HandWritten_Query() => new()
     {
         TableName = Order.TableName,
