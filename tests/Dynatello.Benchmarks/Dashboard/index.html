@@ -283,7 +283,6 @@ function table(subjects, format) {
       results[key] = { compared: await load(`${folder}/comparison`), suites: [] };
       for (const { directory, title, note } of SUITES) results[key].suites.push({ title, note, runs: await load(`${folder}/${directory}`) });
     }
-    if (results.time.compared.length === 0) throw new Error('No results');
 
     const select = (id, options) => el('select', { id }, ...options.map(([value, textContent]) => el('option', { value, textContent })));
     const range = select('range', [[Infinity, 'All runs'], [60, 'Last 60 runs'], [30, 'Last 30 runs']]);
