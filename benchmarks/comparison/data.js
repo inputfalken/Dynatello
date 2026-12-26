@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798290019191,
+  "lastUpdate": 1798291350543,
   "repoUrl": "https://github.com/inputfalken/Dynatello",
   "entries": {
     "Comparison": [
@@ -96,6 +96,102 @@ window.BENCHMARK_DATA = {
             "value": 26473.039655412947,
             "unit": "ns",
             "range": "± 335.3068727482823"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "inputfalken@gmail.com",
+            "name": "Robert Andersson",
+            "username": "inputfalken"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "93c4166c66ce21c4de9b525dfcc4d867bdfa48e8",
+          "message": "Check the benchmarks on pull requests (#67)\n\n* Run every benchmark once on pull requests\n\n* Pin the benchmark action and rely on the exit code\n\n* Link to the benchmarks from the README",
+          "timestamp": "2026-12-26T14:20:40+01:00",
+          "tree_id": "a19c68b2b5db6cd09e6c97c02bb81370ec1cae95",
+          "url": "https://github.com/inputfalken/Dynatello/commit/93c4166c66ce21c4de9b525dfcc4d867bdfa48e8"
+        },
+        "date": 1798291350197,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Delete",
+            "value": 10832.069002278646,
+            "unit": "ns",
+            "range": "± 79.36526681569103"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Delete",
+            "value": 10818.197029622395,
+            "unit": "ns",
+            "range": "± 87.09310800384122"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Delete",
+            "value": 11810.628021240234,
+            "unit": "ns",
+            "range": "± 71.93864069386952"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Get",
+            "value": 16293.620661808895,
+            "unit": "ns",
+            "range": "± 57.74157691700818"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Get",
+            "value": 16185.031775841346,
+            "unit": "ns",
+            "range": "± 88.309996561666"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Get",
+            "value": 26135.63859675481,
+            "unit": "ns",
+            "range": "± 245.48743644323127"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Query",
+            "value": 125421.76990685097,
+            "unit": "ns",
+            "range": "± 729.6712739678543"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Query",
+            "value": 127235.39167668269,
+            "unit": "ns",
+            "range": "± 1589.0779189947295"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Query",
+            "value": 271266.88434709824,
+            "unit": "ns",
+            "range": "± 2709.433261300734"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Save",
+            "value": 13171.380934495191,
+            "unit": "ns",
+            "range": "± 57.715291098299566"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Save",
+            "value": 12793.023990885416,
+            "unit": "ns",
+            "range": "± 46.8859153518021"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Save",
+            "value": 24544.242506760816,
+            "unit": "ns",
+            "range": "± 90.77863354703501"
           }
         ]
       }
