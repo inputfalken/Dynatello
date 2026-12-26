@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798289616231,
+  "lastUpdate": 1798290158863,
   "repoUrl": "https://github.com/inputfalken/Dynatello",
   "entries": {
     "Creating a Request": [
@@ -168,6 +168,90 @@ window.BENCHMARK_DATA = {
             "value": 201.23159322738647,
             "unit": "ns",
             "range": "± 2.1374414016586956"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "inputfalken@gmail.com",
+            "name": "Robert Andersson",
+            "username": "inputfalken"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "099b0e9834188ac6c9b503024cdd53571a7b3296",
+          "message": "Include the AWS client in the benchmark comparison (#66)\n\n* Run the real AWS client in the comparison\n\n* Show the other results when the comparison is missing\n\n* Show how requests compare with hand-written code\n\n* Keep every waiting benchmark run",
+          "timestamp": "2026-12-26T13:58:31+01:00",
+          "tree_id": "03d1936b9826064ec4f0230cee2dcd8684a42c56",
+          "url": "https://github.com/inputfalken/Dynatello/commit/099b0e9834188ac6c9b503024cdd53571a7b3296"
+        },
+        "date": 1798290158574,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Delete",
+            "value": 111.5484906077385,
+            "unit": "ns",
+            "range": "± 1.0923876946189335"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.HandWritten_Delete",
+            "value": 104.59804824682382,
+            "unit": "ns",
+            "range": "± 0.7174395131978237"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Get",
+            "value": 106.4693216910729,
+            "unit": "ns",
+            "range": "± 1.822904278068051"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.HandWritten_Get",
+            "value": 103.9397212545077,
+            "unit": "ns",
+            "range": "± 1.349560520689525"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Put",
+            "value": 1081.9729438781737,
+            "unit": "ns",
+            "range": "± 11.516439032473071"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.HandWritten_Put",
+            "value": 988.9078127997262,
+            "unit": "ns",
+            "range": "± 13.948297792423258"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Query",
+            "value": 308.8243838628133,
+            "unit": "ns",
+            "range": "± 2.596035631888282"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.HandWritten_Query",
+            "value": 248.23157075246175,
+            "unit": "ns",
+            "range": "± 3.1533792583016225"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Update",
+            "value": 320.02464495386397,
+            "unit": "ns",
+            "range": "± 4.635416026169919"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.HandWritten_Update",
+            "value": 244.8304989496867,
+            "unit": "ns",
+            "range": "± 2.0491666229045564"
           }
         ]
       }
