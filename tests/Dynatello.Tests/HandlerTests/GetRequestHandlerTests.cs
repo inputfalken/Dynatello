@@ -18,8 +18,6 @@ public class GetRequestHandlerTests
             .Returns(
                 new GetItemResponse
                 {
-                    HttpStatusCode = System.Net.HttpStatusCode.OK,
-                    IsItemSet = true,
                     Item = Cat.GetById.Marshall(expected),
                 }
             );
@@ -39,7 +37,7 @@ public class GetRequestHandlerTests
 
         amazonDynamoDB
             .GetItemAsync(Arg.Any<GetItemRequest>())
-            .Returns(new GetItemResponse { IsItemSet = false, Item = null });
+            .Returns(new GetItemResponse());
 
         var actual = await new DynamoTable("TABLE", new HandlerOptions { AmazonDynamoDB = amazonDynamoDB })
             .Get(Cat.GetById, x => x)

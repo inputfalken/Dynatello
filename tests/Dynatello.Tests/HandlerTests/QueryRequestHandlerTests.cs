@@ -18,7 +18,6 @@ public class QueryRequestHandlerTests
             .Returns(
                 new QueryResponse
                 {
-                    HttpStatusCode = System.Net.HttpStatusCode.OK,
                     Items = expected.Select(x => Cat.QueryWithCuteness.Marshall(x)).ToList(),
                 }
             );
@@ -73,7 +72,6 @@ public class QueryRequestHandlerTests
             .Returns(
                 new QueryResponse
                 {
-                    HttpStatusCode = System.Net.HttpStatusCode.OK,
                     Items = chunks
                         .First()
                         .Elements.Select(x => Cat.QueryWithCuteness.Marshall(x))
@@ -84,7 +82,6 @@ public class QueryRequestHandlerTests
                     .Skip(1)
                     .Select(x => new QueryResponse
                     {
-                        HttpStatusCode = System.Net.HttpStatusCode.OK,
                         Items = x.Elements.Select(static x => Cat.QueryWithCuteness.Marshall(x)).ToList(),
                         LastEvaluatedKey = x.Key
                     })

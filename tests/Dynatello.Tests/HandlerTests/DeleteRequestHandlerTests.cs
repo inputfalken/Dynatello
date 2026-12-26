@@ -18,7 +18,6 @@ public class DeleteRequestHandlerTests
             .Returns(
                 new DeleteItemResponse
                 {
-                    HttpStatusCode = System.Net.HttpStatusCode.OK,
                     Attributes = Cat.GetById.Marshall(expected),
                 }
             );

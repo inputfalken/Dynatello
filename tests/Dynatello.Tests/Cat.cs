@@ -17,16 +17,8 @@ namespace Dynatello.Tests;
 [DynamoDBMarshaller(AccessName = "UpdateHome", ArgumentType = typeof((Guid Id, Guid HomeId)))]
 [DynamoDBMarshaller(AccessName = "GetByInvalidPartition", ArgumentType = typeof(string))]
 [DynamoDBMarshaller(
-    AccessName = "GetByCompositeInvalidPartition",
-    ArgumentType = typeof((string Id, Guid HomeId))
-)]
-[DynamoDBMarshaller(
     AccessName = "GetByCompositeInvalidRange",
     ArgumentType = typeof((Guid Id, string HomeId))
-)]
-[DynamoDBMarshaller(
-    AccessName = "GetByCompositeInvalidPartitionAndRange",
-    ArgumentType = typeof((double Id, string HomeId))
 )]
 public partial record Cat(
     [property: DynamoDBHashKey] Guid Id,

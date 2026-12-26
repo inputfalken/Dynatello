@@ -1,5 +1,6 @@
 using Amazon.DynamoDBv2;
 using AutoFixture;
+using DynamoDBGenerator.Exceptions;
 using FluentAssertions;
 
 namespace Dynatello.Tests;
@@ -187,6 +188,17 @@ public class DynamoTableTests
         update.Build(default).UpdateExpression.Should().Be("a");
         delete.Build(Guid.Empty).ConditionExpression.Should().Be("a");
         put.Build(Cat.Fixture.Create<Cat>()).ConditionExpression.Should().Be("a");
+    }
+
+    [Fact]
+    public void Build_NullArgument_ThrowsBeforeTheKeyIsRead()
+    {
+        var table = new DynamoTable("TABLE");
+        var update = table.Update(Cat.GetByInvalidPartition, (db, arg) => $"SET {db.Name} = {arg}", x => x.ToString());
+        var delete = table.Delete(Cat.GetByInvalidPartition, x => x.ToString()).Condition((db, arg) => $"{db.Name} = {arg}");
+
+        Assert.Throws<DynamoDBMarshallingException>(() => update.Build(null!));
+        Assert.Throws<DynamoDBMarshallingException>(() => delete.Build(null!));
     }
 
     [Fact]

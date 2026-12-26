@@ -18,7 +18,6 @@ public class PutRequestHandlerTests
             .Returns(
                 new PutItemResponse
                 {
-                    HttpStatusCode = System.Net.HttpStatusCode.OK,
                     Attributes = Cat.Put.Marshall(expected),
                 }
             );

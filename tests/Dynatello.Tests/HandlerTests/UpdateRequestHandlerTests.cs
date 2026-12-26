@@ -17,7 +17,6 @@ public class UpdateRequestHandlerTests
             .Returns(
                 new UpdateItemResponse
                 {
-                    HttpStatusCode = System.Net.HttpStatusCode.OK,
                     Attributes = Cat.UpdateHome.Marshall(expected),
                 }
             );

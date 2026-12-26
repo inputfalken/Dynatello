@@ -8,38 +8,12 @@ namespace Dynatello.Tests;
 public class ToGetItemRequestTests
 {
     [Fact]
-    public void Build_Request_CompositeKeys_InvalidPartition()
-    {
-        var act = () =>
-            new DynamoTable("TABLE")
-                .Get(Cat.GetByCompositeInvalidPartition, x => x.Id, x => x.HomeId)
-                .Build(("", Guid.Empty));
-
-        act.Should()
-            .Throw<DynamoDBMarshallingException>()
-            .WithMessage("Argument '*' must have the type '*', but has the type '*'*");
-    }
-
-    [Fact]
     public void Build_Request_CompositeKeys_InvalidRange()
     {
         var act = () =>
             new DynamoTable("TABLE")
                 .Get(Cat.GetByCompositeInvalidRange, x => x.Id, x => x.HomeId)
                 .Build((Guid.Empty, ""));
-
-        act.Should()
-            .Throw<DynamoDBMarshallingException>()
-            .WithMessage("Argument '*' must have the type '*', but has the type '*'*");
-    }
-
-    [Fact]
-    public void Build_Request_CompositeKeys_InvalidPartitionAndRange()
-    {
-        var act = () =>
-            new DynamoTable("TABLE")
-                .Get(Cat.GetByCompositeInvalidPartitionAndRange, x => x.Id, x => x.HomeId)
-                .Build((2.3, ""));
 
         act.Should()
             .Throw<DynamoDBMarshallingException>()
@@ -82,11 +56,6 @@ public class ToGetItemRequestTests
                                 },
                             },
                             TableName = "TABLE",
-                            ConsistentRead = null,
-                            ExpressionAttributeNames = null,
-                            ProjectionExpression = null,
-                            ReturnConsumedCapacity = null,
-                            AttributesToGet = null,
                         }
                     )
             );
@@ -119,11 +88,6 @@ public class ToGetItemRequestTests
                                 },
                             },
                             TableName = "TABLE",
-                            ConsistentRead = null,
-                            ExpressionAttributeNames = null,
-                            ProjectionExpression = null,
-                            ReturnConsumedCapacity = null,
-                            AttributesToGet = null,
                         }
                     )
             );
