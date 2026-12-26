@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dynatello benchmarks</title>
-<meta name="description" content="Speed and memory use of Dynatello over time, compared with hand-written code and the AWS SDK.">
+<meta name="description" content="Speed and memory use of Dynatello over time, compared with hand-written code and DynamoDBContext from the AWS SDK.">
 <style>
   :root {
     color-scheme: light;
@@ -79,11 +79,11 @@
 <script>
 const SUITES = [
   { directory: 'requests', title: 'Creating a request', note: 'Turns the argument into a request object, without sending it.' },
-  { directory: 'sending', title: 'Sending a request', note: 'Creates the request, passes it through the pipelines and converts the response.' },
+  { directory: 'sending', title: 'Sending a request', note: 'Creates the request, passes it through the pipelines and converts the response, without the work of the AWS client.' },
   { directory: 'creation', title: 'Creating a handler', note: 'Done once, because handlers are reused.' },
 ];
 const COLORS = { Dynatello: 'var(--dynatello)', 'Hand-written': 'var(--other)' };
-const SOURCES = { Amazon: 'AWS SDK', HandWritten: 'Hand-written' };
+const SOURCES = { Amazon: 'DynamoDBContext', HandWritten: 'Hand-written' };
 const NAMES = {
   Put: 'Put with a condition', Update: 'Update with a condition', Query: 'Query with a filter',
   Get_NoPipeline: 'Get', Get_OnePipeline: 'Get through one pipeline', Get_ThreePipelines: 'Get through three pipelines',
@@ -98,9 +98,9 @@ const memory = bytes => bytes >= 1e6 ? `${(bytes / 1e6).toFixed(2)} MB` : bytes 
 const times = ratio => `${(Math.floor(ratio * 10) / 10).toFixed(1)}×`;
 const METRICS = {
   time: { label: 'Time', folder: 'benchmarks', format: time, note: 'Lower is better. Shared build machines vary, so look for lasting shifts, not single spikes.',
-    hero: 'the speed of the object persistence model in the AWS SDK, at minimum, for the same operation.', gain: 'as fast as the AWS SDK' },
+    hero: 'the speed of DynamoDBContext from the AWS SDK, depending on the operation.', gain: 'as fast as DynamoDBContext' },
   memory: { label: 'Allocated memory', folder: 'benchmarks/memory', format: memory, note: 'Lower is better.',
-    hero: 'as much memory is allocated by the object persistence model in the AWS SDK, at minimum, for the same operation.', gain: 'as much memory with the AWS SDK' },
+    hero: 'as much memory is allocated by DynamoDBContext from the AWS SDK, depending on the operation.', gain: 'as much memory with DynamoDBContext' },
 };
 const day = ms => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 const median = xs => { const s = [...xs].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
@@ -160,10 +160,10 @@ function compared(run) {
   return values;
 }
 
-const smallestGain = run => Math.min(...[...compared(run).values()].map(v => v['AWS SDK'] / v.Dynatello));
+const gain = values => values.DynamoDBContext / values.Dynatello;
 
 function comparison(runs, metric) {
-  const latest = runs.at(-1);
+  const latest = runs.at(-1), gains = [...compared(latest).values()].map(gain);
   const bar = (source, value, max) => {
     const fill = el('div', { className: 'fill' });
     fill.style.cssText = `width:${value / max * 70}%;background:${COLORS[source] ?? 'var(--other)'}`;
@@ -172,20 +172,20 @@ function comparison(runs, metric) {
   };
   return el('section', { className: 'card compare' },
     el('div', {},
-      el('div', { className: 'hero', textContent: times(smallestGain(latest)) }),
+      el('div', { className: 'hero', textContent: `${times(Math.min(...gains)).slice(0, -1)}–${times(Math.max(...gains))}` }),
       el('p', { textContent: metric.hero }),
-      el('p', { className: 'muted', textContent: 'Responses come from memory, so the network and the work of the AWS client are not included.' }),
+      el('p', { className: 'muted', textContent: 'Includes the work of the AWS client, but not the network or DynamoDB. DynamoDBContext saves with an update, where Dynatello uses a put.' }),
       el('p', { className: 'muted' }, 'Latest run, ', el('a', { href: latest.commit.url, textContent: day(latest.date) }))),
     el('div', { className: 'bars' }, ...[...compared(latest)].map(([subject, v]) => {
       const max = Math.max(...Object.values(v));
-      return el('div', {}, el('h3', { textContent: COMPARED[subject] ?? subject }), el('div', { className: 'muted', textContent: `${times(v['AWS SDK'] / v.Dynatello)} ${metric.gain}` }),
-        ...['Dynatello', 'Hand-written', 'AWS SDK'].map(source => bar(source, v[source], max)));
+      return el('div', {}, el('h3', { textContent: COMPARED[subject] ?? subject }), el('div', { className: 'muted', textContent: `${times(gain(v))} ${metric.gain}` }),
+        ...['Dynatello', 'Hand-written', 'DynamoDBContext'].map(source => bar(source, v[source], max)));
     })));
 }
 
 // Both sides of a ratio come from the same machine, so it varies less than the values.
 function trend(runs, metric) {
-  const card = chart(`At least this many times ${metric.gain} (higher is better)`, { Dynatello: runs.map((run, i) => ({ i, value: smallestGain(run) })) }, runs, times);
+  const card = chart(`Get an item: how many times ${metric.gain} (higher is better)`, { Dynatello: runs.map((run, i) => ({ i, value: gain(compared(run).get('Get')) })) }, runs, times);
   card.classList.add('trend');
   return card;
 }
@@ -283,7 +283,6 @@ function table(subjects, format) {
       results[key] = { compared: await load(`${folder}/comparison`), suites: [] };
       for (const { directory, title, note } of SUITES) results[key].suites.push({ title, note, runs: await load(`${folder}/${directory}`) });
     }
-    if (results.time.compared.length === 0) throw new Error('No results');
 
     const select = (id, options) => el('select', { id }, ...options.map(([value, textContent]) => el('option', { value, textContent })));
     const range = select('range', [[Infinity, 'All runs'], [60, 'Last 60 runs'], [30, 'Last 30 runs']]);
