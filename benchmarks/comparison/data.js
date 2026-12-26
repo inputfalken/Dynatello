@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798289342671,
+  "lastUpdate": 1798289640942,
   "repoUrl": "https://github.com/inputfalken/Dynatello",
   "entries": {
     "Comparison": [
@@ -96,6 +96,102 @@ window.BENCHMARK_DATA = {
             "value": 145575.7147391183,
             "unit": "ns",
             "range": "± 636.9447047955072"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "inputfalken@gmail.com",
+            "name": "Robert Andersson",
+            "username": "inputfalken"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "6964e7ba8865dfd4eae6d006f3be394d08b2df3e",
+          "message": "Improve the API documentation and check null arguments (#65)\n\n* Throw ArgumentNullException for every null argument\n\nExceptions name the argument of the called method. OnIndex no longer accepts null.\n\n* Improve the XML documentation of the public API",
+          "timestamp": "2026-12-26T13:47:36+01:00",
+          "tree_id": "845b13ac4cc87a289a85274e6285e68c0140030a",
+          "url": "https://github.com/inputfalken/Dynatello/commit/6964e7ba8865dfd4eae6d006f3be394d08b2df3e"
+        },
+        "date": 1798289640203,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Get",
+            "value": 627.4571860177176,
+            "unit": "ns",
+            "range": "± 1.868944892823904"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Get",
+            "value": 618.8343134562175,
+            "unit": "ns",
+            "range": "± 6.74586689425493"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Get",
+            "value": 6635.527926237687,
+            "unit": "ns",
+            "range": "± 166.86029174101938"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Save",
+            "value": 715.0059340737083,
+            "unit": "ns",
+            "range": "± 30.264394612487237"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Save",
+            "value": 683.2422507831028,
+            "unit": "ns",
+            "range": "± 5.9443652094929975"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Save",
+            "value": 8249.684411621094,
+            "unit": "ns",
+            "range": "± 111.29985631464356"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Delete",
+            "value": 122.1951597481966,
+            "unit": "ns",
+            "range": "± 2.4029423837648474"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Delete",
+            "value": 105.90943501790365,
+            "unit": "ns",
+            "range": "± 0.6072396138763638"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Delete",
+            "value": 571.2177231652396,
+            "unit": "ns",
+            "range": "± 8.280181128404726"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Query",
+            "value": 12277.99592030843,
+            "unit": "ns",
+            "range": "± 53.213820590670736"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Query",
+            "value": 13633.521142323812,
+            "unit": "ns",
+            "range": "± 45.61444184634893"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Query",
+            "value": 139894.11153738838,
+            "unit": "ns",
+            "range": "± 3845.99852395481"
           }
         ]
       }
