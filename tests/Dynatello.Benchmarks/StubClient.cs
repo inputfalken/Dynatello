@@ -15,15 +15,6 @@ internal sealed class StubClient(Dictionary<string, AttributeValue> item, int pa
     public override Task<GetItemResponse> GetItemAsync(GetItemRequest request, CancellationToken cancellationToken = default) =>
         Task.FromResult(new GetItemResponse { Item = item });
 
-    public override Task<PutItemResponse> PutItemAsync(PutItemRequest request, CancellationToken cancellationToken = default) =>
-        Task.FromResult(new PutItemResponse());
-
-    public override Task<UpdateItemResponse> UpdateItemAsync(UpdateItemRequest request, CancellationToken cancellationToken = default) =>
-        Task.FromResult(new UpdateItemResponse { Attributes = request.ReturnValues == ReturnValue.ALL_NEW ? item : null });
-
-    public override Task<DeleteItemResponse> DeleteItemAsync(DeleteItemRequest request, CancellationToken cancellationToken = default) =>
-        Task.FromResult(new DeleteItemResponse());
-
     public override Task<QueryResponse> QueryAsync(QueryRequest request, CancellationToken cancellationToken = default)
     {
         var next = request.ExclusiveStartKey is { Count: > 0 } key ? int.Parse(key[PageKey].N, CultureInfo.InvariantCulture) + 1 : 1;
