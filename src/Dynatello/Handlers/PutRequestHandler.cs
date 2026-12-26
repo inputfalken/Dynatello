@@ -6,6 +6,9 @@ namespace Dynatello;
 /// <summary>
 /// Saves one item. Each step returns a new handler.
 /// </summary>
+/// <typeparam name="T">The type of the item.</typeparam>
+/// <typeparam name="TReferences">The generated type with the attribute names of <typeparamref name="T"/>.</typeparam>
+/// <typeparam name="TArgumentReferences">The generated type with the values of <typeparamref name="T"/>.</typeparam>
 public sealed record PutRequestHandler<T, TReferences, TArgumentReferences> : IRequestHandler<T, T?>
     where T : class
     where TReferences : IAttributeExpressionNameTracker
@@ -36,6 +39,11 @@ public sealed record PutRequestHandler<T, TReferences, TArgumentReferences> : IR
     /// <summary>
     /// Requires <paramref name="condition"/> to be true for the existing item. Several conditions are combined with AND.
     /// </summary>
+    /// <remarks>
+    /// The condition is also checked when no item exists. Sending throws a <see cref="ConditionalCheckFailedException"/> when the condition is false.
+    /// </remarks>
+    /// <param name="condition">A function that builds the condition from the attribute names and the values of the argument.</param>
+    /// <returns>A new handler with the condition.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="condition"/> is <see langword="null"/>.</exception>
     public PutRequestHandler<T, TReferences, TArgumentReferences> Condition(
         Func<TReferences, TArgumentReferences, string> condition
@@ -48,8 +56,10 @@ public sealed record PutRequestHandler<T, TReferences, TArgumentReferences> : IR
     }
 
     /// <summary>
-    /// Changes optional settings, for example <c>x =&gt; x with { ReturnValues = ... }</c>. Other settings are kept.
+    /// Changes optional settings, for example <c>x => x with { ReturnValues = ReturnValue.ALL_OLD }</c>. Other settings are kept.
     /// </summary>
+    /// <param name="configure">A function that returns the changed settings.</param>
+    /// <returns>A new handler with the changed settings.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="configure"/> is <see langword="null"/>.</exception>
     public PutRequestHandler<T, TReferences, TArgumentReferences> Configure(Func<WriteSettings, WriteSettings> configure)
     {
@@ -61,7 +71,10 @@ public sealed record PutRequestHandler<T, TReferences, TArgumentReferences> : IR
     /// <summary>
     /// Builds the request without sending it.
     /// </summary>
+    /// <param name="arg">The argument that the request is built from.</param>
+    /// <returns>The request, before any pipeline runs.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="arg"/> is <see langword="null"/>.</exception>
+    /// <exception cref="DynamoDBGenerator.Exceptions.DynamoDBMarshallingException">The argument cannot be converted.</exception>
     public PutItemRequest Build(T arg) =>
         new()
         {
@@ -77,6 +90,7 @@ public sealed record PutRequestHandler<T, TReferences, TArgumentReferences> : IR
         };
 
     /// <inheritdoc />
+    /// <returns>A task that, when awaited, produces the item selected by <see cref="WriteSettings.ReturnValues"/>, or <see langword="null"/> when there is none.</returns>
     public async Task<T?> Send(T arg, CancellationToken cancellationToken)
     {
         var response = await _send(Build(arg), cancellationToken).ConfigureAwait(false);

@@ -4,29 +4,40 @@ using Amazon.DynamoDBv2.Model;
 namespace Dynatello;
 
 /// <summary>
-/// Optional settings for saving, updating or deleting an item. DynamoDB decides the settings that are left out.
+/// Provides optional settings for saving, updating or deleting an item. DynamoDB decides the settings that are left out.
 /// </summary>
 public sealed record WriteSettings
 {
     /// <summary>
-    /// Selects the item to return. Sending returns null when this is left out or when there is no item to return.
+    /// Gets or initializes which item to return. Sending returns <see langword="null"/> when this is left out or when there is no item to return.
     /// </summary>
     /// <remarks>
-    /// Put and delete support only <c>NONE</c> and <c>ALL_OLD</c>. <c>UPDATED_OLD</c> and <c>UPDATED_NEW</c> return only the
-    /// updated attributes, so sending throws after the update when another member is not nullable.
+    /// <list type="bullet">
+    /// <item><term><c>ALL_OLD</c></term><description>The item before the request.</description></item>
+    /// <item><term><c>ALL_NEW</c></term><description>The item after the update. Not supported by put and delete.</description></item>
+    /// <item>
+    /// <term><c>UPDATED_OLD</c>, <c>UPDATED_NEW</c></term>
+    /// <description>
+    /// The updated attributes. Not supported by put and delete. Sending throws after the update when another member is not nullable.
+    /// </description>
+    /// </item>
+    /// </list>
     /// </remarks>
     public ReturnValue? ReturnValues { get; init; }
 
-    /// <inheritdoc cref="PutItemRequest.ReturnValuesOnConditionCheckFailure" />
+    /// <summary>
+    /// Gets or initializes whether a failed condition returns the existing item in <see cref="ConditionalCheckFailedException.Item"/>.
+    /// Set to <c>ALL_OLD</c> to return it.
+    /// </summary>
     public ReturnValuesOnConditionCheckFailure? ReturnValuesOnConditionCheckFailure { get; init; }
 
     /// <summary>
-    /// Requests the consumed capacity, which a pipeline can read from the response.
+    /// Gets or initializes the level of detail for the consumed capacity, which a pipeline can read from the response.
     /// </summary>
     public ReturnConsumedCapacity? ReturnConsumedCapacity { get; init; }
 
     /// <summary>
-    /// Requests item collection metrics, which a pipeline can read from the response.
+    /// Gets or initializes whether to request item collection metrics, which a pipeline can read from the response.
     /// </summary>
     public ReturnItemCollectionMetrics? ReturnItemCollectionMetrics { get; init; }
 }

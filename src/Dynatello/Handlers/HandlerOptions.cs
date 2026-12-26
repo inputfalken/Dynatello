@@ -3,7 +3,7 @@ using Amazon.DynamoDBv2;
 namespace Dynatello;
 
 /// <summary>
-/// The client and pipelines that request handlers use. Can be shared between tables.
+/// Provides the client and pipelines that request handlers use. Can be shared between tables.
 /// </summary>
 public sealed class HandlerOptions
 {
@@ -14,7 +14,7 @@ public sealed class HandlerOptions
     );
 
     /// <summary>
-    /// The client that sends the requests. Defaults to a shared <see cref="AmazonDynamoDBClient"/> created on first use.
+    /// Gets or initializes the client that sends the requests. Defaults to a shared <see cref="AmazonDynamoDBClient"/> created on first use.
     /// </summary>
     /// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
     public IAmazonDynamoDB AmazonDynamoDB
@@ -24,7 +24,7 @@ public sealed class HandlerOptions
     }
 
     /// <summary>
-    /// The pipelines around every request, where the first is the outermost.
+    /// Gets or initializes the pipelines around every request, where the first is the outermost.
     /// </summary>
     /// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
     public IReadOnlyList<IRequestPipeline> RequestPipelines

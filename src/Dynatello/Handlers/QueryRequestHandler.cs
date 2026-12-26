@@ -7,6 +7,10 @@ namespace Dynatello;
 /// <summary>
 /// Queries items by key. Each step returns a new handler.
 /// </summary>
+/// <typeparam name="T">The type of the items.</typeparam>
+/// <typeparam name="TArg">The type of the argument that the request is built from.</typeparam>
+/// <typeparam name="TReferences">The generated type with the attribute names of <typeparamref name="T"/>.</typeparam>
+/// <typeparam name="TArgumentReferences">The generated type with the values of <typeparamref name="TArg"/>.</typeparam>
 public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferences> : IQueryRequestHandler<TArg, T>
     where TReferences : IAttributeExpressionNameTracker
     where TArgumentReferences : IAttributeExpressionValueTracker<TArg>
@@ -43,6 +47,11 @@ public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferenc
     /// <summary>
     /// Leaves out items that do not match, after they are read. Several filters are combined with AND.
     /// </summary>
+    /// <remarks>
+    /// Items that are left out still consume capacity and count towards <see cref="QuerySettings.PageSize"/>.
+    /// </remarks>
+    /// <param name="filter">A function that builds the filter from the attribute names and the values of the argument.</param>
+    /// <returns>A new handler with the filter.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="filter"/> is <see langword="null"/>.</exception>
     public QueryRequestHandler<T, TArg, TReferences, TArgumentReferences> Filter(
         Func<TReferences, TArgumentReferences, string> filter
@@ -54,7 +63,15 @@ public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferenc
         return this with { FilterBuilder = combined, Expressions = _marshaller.BuildExpressions([_keyCondition, combined]) };
     }
 
-    /// <inheritdoc cref="QueryRequest.IndexName" />
+    /// <summary>
+    /// Queries a local or global secondary index instead of the table.
+    /// </summary>
+    /// <remarks>
+    /// The index must include every member that is not nullable, otherwise the items cannot be converted.
+    /// A local index can also return the whole item when <see cref="QuerySettings.Select"/> is <c>ALL_ATTRIBUTES</c>.
+    /// </remarks>
+    /// <param name="indexName">The name of the index.</param>
+    /// <returns>A new handler that queries the index.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="indexName"/> is <see langword="null"/>.</exception>
     public QueryRequestHandler<T, TArg, TReferences, TArgumentReferences> OnIndex(string indexName)
     {
@@ -64,8 +81,10 @@ public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferenc
     }
 
     /// <summary>
-    /// Changes optional settings, for example <c>x =&gt; x with { ConsistentRead = ... }</c>. Other settings are kept.
+    /// Changes optional settings, for example <c>x => x with { ScanIndexForward = false }</c>. Other settings are kept.
     /// </summary>
+    /// <param name="configure">A function that returns the changed settings.</param>
+    /// <returns>A new handler with the changed settings.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="configure"/> is <see langword="null"/>.</exception>
     public QueryRequestHandler<T, TArg, TReferences, TArgumentReferences> Configure(Func<QuerySettings, QuerySettings> configure)
     {
@@ -77,6 +96,9 @@ public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferenc
     /// <summary>
     /// Builds the request for the first page without sending it.
     /// </summary>
+    /// <param name="arg">The argument that the request is built from.</param>
+    /// <returns>The request for the first page, before any pipeline runs.</returns>
+    /// <exception cref="DynamoDBGenerator.Exceptions.DynamoDBMarshallingException">The argument cannot be converted.</exception>
     public QueryRequest Build(TArg arg) =>
         new()
         {
@@ -94,6 +116,7 @@ public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferenc
         };
 
     /// <inheritdoc />
+    /// <returns>A task that, when awaited, produces the matching items from every page, or an empty list when there are none.</returns>
     public async Task<IReadOnlyList<T>> Send(TArg arg, CancellationToken cancellationToken)
     {
         var list = new List<T>();
