@@ -1,0 +1,107 @@
+name: Benchmarker
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "src/**"
+      - "tests/Dynatello.Benchmarks/**"
+      - ".github/workflows/benchmark.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}
+
+jobs:
+  benchmark:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: Comparison
+            name: Comparison
+            directory: comparison
+            alert: false
+          - suite: Request
+            name: Creating a Request
+            directory: requests
+            alert: true
+          - suite: Send
+            name: Sending a Request
+            directory: sending
+            alert: true
+          - suite: Creation
+            name: Creating a Handler
+            directory: creation
+            alert: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Run
+        run: dotnet run --project tests/Dynatello.Benchmarks --configuration Release -- --exporters JSON --filter '*.${{ matrix.suite }}Benchmarks.*' --memory
+      - name: Collect results
+        id: collect
+        # BenchmarkDotNet succeeds with empty results when a benchmark fails
+        run: |
+          cp BenchmarkDotNet.Artifacts/results/*-report-full-compressed.json time.json
+          jq '[.Benchmarks[] | { name: .FullName, value: (.Memory.BytesAllocatedPerOperation // error("\(.FullName) failed")), unit: "B" }]' time.json > memory.json
+      - name: Store time
+        uses: benchmark-action/github-action-benchmark@v1
+        with:
+          name: ${{ matrix.name }}
+          tool: benchmarkdotnet
+          output-file-path: time.json
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          auto-push: ${{ github.ref == 'refs/heads/main' }}
+          benchmark-data-dir-path: benchmarks/${{ matrix.directory }}
+          # Shared runners vary by up to 3x between runs
+          alert-threshold: '300%'
+          comment-on-alert: ${{ matrix.alert }}
+          fail-on-alert: ${{ matrix.alert }}
+          alert-comment-cc-users: '@inputfalken'
+      - name: Store allocated memory
+        # An alert for time fails the previous step
+        if: ${{ !cancelled() && steps.collect.outcome == 'success' }}
+        uses: benchmark-action/github-action-benchmark@v1
+        with:
+          name: ${{ matrix.name }} Memory
+          tool: customSmallerIsBetter
+          output-file-path: memory.json
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          auto-push: ${{ github.ref == 'refs/heads/main' }}
+          benchmark-data-dir-path: benchmarks/memory/${{ matrix.directory }}
+          # Other branches keep the commit from the previous step, and fetching over it fails
+          skip-fetch-gh-pages: ${{ github.ref != 'refs/heads/main' }}
+          # Allocations barely vary between runs
+          alert-threshold: '110%'
+          comment-on-alert: ${{ matrix.alert }}
+          fail-on-alert: ${{ matrix.alert }}
+          alert-comment-cc-users: '@inputfalken'
+  dashboard:
+    name: Dashboard
+    needs: benchmark
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          ref: gh-pages
+          path: gh-pages
+      - name: Publish
+        run: |
+          cp tests/Dynatello.Benchmarks/Dashboard/index.html gh-pages/index.html
+          cd gh-pages
+          git add index.html
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update benchmark dashboard'
+          git push
