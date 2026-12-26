@@ -4,64 +4,59 @@ using Amazon.Runtime;
 
 namespace Dynatello.Tests.HandlerTests;
 
-internal sealed class FakeClient(params IEnumerable<Cat?> pages)
+internal sealed class FakeClient(IEnumerable<Cat[]>? pages = null)
     : AmazonDynamoDBClient(
         new BasicAWSCredentials("fake", "fake"),
         new AmazonDynamoDBConfig { ServiceURL = "http://localhost:1" }
     )
 {
-    private readonly Cat?[] _pages = [.. pages];
+    private readonly Cat[][] _pages = [.. pages ?? []];
 
     public List<AmazonDynamoDBRequest> Requests { get; } = [];
 
-    public List<int> RequestedPages { get; } = [];
+    public IEnumerable<int> RequestedPages => Requests.OfType<QueryRequest>().Select(PageOf);
 
     public Dictionary<string, AttributeValue>? Attributes { get; init; }
 
+    public Dictionary<string, AttributeValue>? KeyAfterLastPage { get; init; }
+
+    public Exception? Error { get; init; }
+
     public override Task<QueryResponse> QueryAsync(QueryRequest request, CancellationToken cancellationToken = default)
     {
-        cancellationToken.ThrowIfCancellationRequested();
-        var page = request.ExclusiveStartKey is { } key ? int.Parse(key["Page"].N) : 0;
-        Requests.Add(request);
-        RequestedPages.Add(page);
-        return Task.FromResult(
+        var page = PageOf(request);
+        return Respond(
+            request,
             new QueryResponse
             {
-                Items = _pages.Length is 0 ? null : _pages[page] is { } cat ? [Cat.Put.Marshall(cat)] : [],
-                LastEvaluatedKey =
-                    _pages.Length is 0 ? null
-                    : page + 1 < _pages.Length
-                        ? new() { ["Page"] = new() { N = $"{page + 1}" }, ["Text"] = new() { S = "a" }, ["Binary"] = new() { B = new([1]) } }
-                    : [],
-            }
+                Items = _pages.Length is 0 ? null : [.. _pages[page].Select(Cat.Put.Marshall)],
+                LastEvaluatedKey = page + 1 < _pages.Length
+                    ? new() { ["Page"] = new() { N = $"{page + 1}" } }
+                    : KeyAfterLastPage,
+            },
+            cancellationToken
         );
     }
 
-    public override Task<GetItemResponse> GetItemAsync(GetItemRequest request, CancellationToken cancellationToken = default)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-        Requests.Add(request);
-        return Task.FromResult(new GetItemResponse { Item = Attributes });
-    }
+    public override Task<GetItemResponse> GetItemAsync(GetItemRequest request, CancellationToken cancellationToken = default) =>
+        Respond(request, new GetItemResponse { Item = Attributes }, cancellationToken);
 
-    public override Task<PutItemResponse> PutItemAsync(PutItemRequest request, CancellationToken cancellationToken = default)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-        Requests.Add(request);
-        return Task.FromResult(new PutItemResponse { Attributes = Attributes });
-    }
+    public override Task<PutItemResponse> PutItemAsync(PutItemRequest request, CancellationToken cancellationToken = default) =>
+        Respond(request, new PutItemResponse { Attributes = Attributes }, cancellationToken);
 
-    public override Task<DeleteItemResponse> DeleteItemAsync(DeleteItemRequest request, CancellationToken cancellationToken = default)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-        Requests.Add(request);
-        return Task.FromResult(new DeleteItemResponse { Attributes = Attributes });
-    }
+    public override Task<DeleteItemResponse> DeleteItemAsync(DeleteItemRequest request, CancellationToken cancellationToken = default) =>
+        Respond(request, new DeleteItemResponse { Attributes = Attributes }, cancellationToken);
 
-    public override Task<UpdateItemResponse> UpdateItemAsync(UpdateItemRequest request, CancellationToken cancellationToken = default)
+    public override Task<UpdateItemResponse> UpdateItemAsync(UpdateItemRequest request, CancellationToken cancellationToken = default) =>
+        Respond(request, new UpdateItemResponse { Attributes = Attributes }, cancellationToken);
+
+    private static int PageOf(QueryRequest request) =>
+        request.ExclusiveStartKey is { } key ? int.Parse(key["Page"].N) : 0;
+
+    private Task<TResponse> Respond<TResponse>(AmazonDynamoDBRequest request, TResponse response, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         Requests.Add(request);
-        return Task.FromResult(new UpdateItemResponse { Attributes = Attributes });
+        return Error is null ? Task.FromResult(response) : Task.FromException<TResponse>(Error);
     }
 }
