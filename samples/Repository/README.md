@@ -1,3 +1,9 @@
-Works with DynamoDB through docker with the url `http://localhost:8000`.
+A repository that stores employees in DynamoDB. The sample prints the requests that the repository sends, and the employees that it gets back.
 
-Running this program will print how the requests are being built towards DynamoDB and what's returned.
+Start [DynamoDB Local](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DynamoDBLocal.DownloadingAndRunning.html), for example with Docker:
+
+```sh
+docker run -p 8000:8000 amazon/dynamodb-local
+```
+
+Then start the sample with `dotnet run`. You don't need an AWS account.

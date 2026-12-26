@@ -93,12 +93,11 @@ public class HandlerBehaviourTests
     }
 
     [Fact]
-    public async Task Stream_NotEnumerated_SendsNothing()
+    public void Stream_NotEnumerated_SendsNothing()
     {
         var client = new FakeClient(Cat.Fixture.CreateMany<Cat>(1));
 
         _ = Query(new() { AmazonDynamoDB = client }).Stream(QueryArgument, CancellationToken.None);
-        await Task.Yield();
 
         Assert.Empty(client.Requests);
     }
@@ -122,8 +121,8 @@ public class HandlerBehaviourTests
     [Fact]
     public async Task Query_ManyPages_KeepsSettingsAndCallsEveryPipelineInOrderPerPage()
     {
-        var cats = Cat.Fixture.CreateMany<Cat>(3).ToArray();
-        var client = new FakeClient(cats);
+        var cats = Cat.Fixture.CreateMany<Cat>(2).ToArray();
+        var client = new FakeClient(cats[0], null, cats[1]);
         var log = new List<(string Name, AmazonDynamoDBRequest Request)>();
 
         var actual = await Query(new() { AmazonDynamoDB = client, RequestPipelines = [new Recorder("A", log), new Recorder("B", log)] })
@@ -145,6 +144,62 @@ public class HandlerBehaviourTests
                 Assert.Equal("#Cuteness > :p2", x.FilterExpression);
             }
         );
+    }
+
+    [Fact]
+    public async Task SendPage_NextKeyOfThePreviousPage_ReturnsEveryPageOnceWithoutSharingTheKey()
+    {
+        var cat = Cat.Fixture.Create<Cat>();
+        var client = new FakeClient(null, cat);
+        var handler = Query(new() { AmazonDynamoDB = client });
+
+        var first = await handler.SendPage(QueryArgument, null, CancellationToken.None);
+        var second = await handler.SendPage(QueryArgument, first.NextKey, CancellationToken.None);
+
+        Assert.Empty(first.Items);
+        Assert.Equal(cat, Assert.Single(second.Items));
+        Assert.NotNull(first.NextKey);
+        Assert.Null(second.NextKey);
+        Assert.Equal([0, 1], client.RequestedPages);
+        var startKey = Assert.IsType<QueryRequest>(client.Requests[1]).ExclusiveStartKey;
+        Assert.NotSame(first.NextKey["Page"], startKey["Page"]);
+        Assert.NotSame(first.NextKey["Binary"].B, startKey["Binary"].B);
+        Assert.Equivalent(new AttributeValue { N = "1" }, startKey["Page"]);
+        Assert.Equivalent(new AttributeValue { S = "a" }, startKey["Text"]);
+        Assert.Equal([1], startKey["Binary"].B.ToArray());
+    }
+
+    [Fact]
+    public async Task SendPage_NoItemsInResponse_ReturnsEmptyLastPage()
+    {
+        var page = await Query(new() { AmazonDynamoDB = new FakeClient() }).SendPage(QueryArgument, null, CancellationToken.None);
+
+        Assert.Empty(page.Items);
+        Assert.Null(page.NextKey);
+    }
+
+    private sealed class TablePrefixer : IRequestPipeline
+    {
+        public Task<AmazonWebServiceResponse> Invoke(
+            RequestContext requestContext,
+            Func<RequestContext, Task<AmazonWebServiceResponse>> continuation
+        )
+        {
+            var request = (QueryRequest)requestContext.Request;
+            request.TableName = $"DEV_{request.TableName}";
+            return continuation(requestContext);
+        }
+    }
+
+    [Fact]
+    public async Task Pipeline_ChangesQueryRequest_ChangesEveryPageOnce()
+    {
+        var client = new FakeClient(Cat.Fixture.CreateMany<Cat>(3));
+
+        await Query(new() { AmazonDynamoDB = client, RequestPipelines = [new TablePrefixer()] })
+            .Send(QueryArgument, CancellationToken.None);
+
+        Assert.Equal(["DEV_TABLE", "DEV_TABLE", "DEV_TABLE"], client.Requests.Cast<QueryRequest>().Select(x => x.TableName));
     }
 
     private sealed class Canceller : IRequestPipeline
@@ -217,6 +272,8 @@ public class HandlerBehaviourTests
             () => table.Put(Cat.Put).Send(Cat.Fixture.Create<Cat>(), cancelled),
             () => table.Delete(Cat.GetByCompositeKey, x => x.Id, x => x.HomeId).Send(Key, cancelled),
             () => table.Update(Cat.UpdateHome, (db, arg) => $"SET {db.HomeId} = {arg.HomeId}", x => x.Id).Send(Key, cancelled),
+            () => Query(new() { AmazonDynamoDB = client }).Send(QueryArgument, cancelled),
+            () => Query(new() { AmazonDynamoDB = client, RequestPipelines = [new Recorder("A", [])] }).SendPage(QueryArgument, null, cancelled),
         ];
 
         foreach (var send in sends)

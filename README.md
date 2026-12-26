@@ -12,7 +12,7 @@ optional steps, and send it with your own types:
 flowchart LR
     table["DynamoTable"] --> operation["Get, Query, Put,<br>Update or Delete"]
     operation --> steps["Filter, Condition,<br>OnIndex, Configure"]
-    steps --> use["Send, Stream<br>or Build"]
+    steps --> use["Send, Stream,<br>SendPage or Build"]
 ```
 
 Dynatello is built on [DynamoDBGenerator](https://github.com/inputfalken/DynamoDB.SourceGenerator), which writes the
@@ -83,7 +83,8 @@ await foreach (Order found in byCustomer.Stream(("c1", 10m), cancellationToken))
 | `Update` | update expression, key | `Condition`, `Configure` |
 | `Delete` | key | `Condition`, `Configure` |
 
-Create handlers once and reuse them. Every step returns a new handler, so use the returned value.
+Create handlers once and reuse them. Every step returns a new handler, so use the returned value. Expressions are built
+when the handler is created, so use `arg` for values that change between requests.
 
 ## Documentation
 

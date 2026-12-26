@@ -5,30 +5,66 @@ namespace Dynatello;
 
 internal static class MarshallerExtensions
 {
-    internal static Func<TArg, Dictionary<string, AttributeValue>> ComposeKeys<TArg>(
-        this IDynamoDBKeyMarshaller source,
-        Func<TArg, object> partitionKey,
-        Func<TArg, object>? rangeKey
-    )
+    extension(IDynamoDBKeyMarshaller source)
     {
-        ArgumentNullException.ThrowIfNull(partitionKey);
+        internal Func<TArg, Dictionary<string, AttributeValue>> ComposeKeys<TArg>(
+            Func<TArg, object> partitionKey,
+            Func<TArg, object>? rangeKey
+        )
+        {
+            ArgumentNullException.ThrowIfNull(partitionKey);
 
-        return rangeKey is null
-            ? x => source.PartitionKey(partitionKey(x))
-            : x => source.Keys(partitionKey(x), rangeKey(x));
+            return rangeKey is null
+                ? x => source.PartitionKey(partitionKey(x))
+                : x => source.Keys(partitionKey(x), rangeKey(x));
+        }
     }
 
-    internal static Func<TReferences, TArgumentReferences, string> And<TReferences, TArgumentReferences>(
-        this Func<TReferences, TArgumentReferences, string>? first,
-        Func<TReferences, TArgumentReferences, string> second
+    extension<T, TArg, TReferences, TArgumentReferences>(
+        IDynamoDBMarshaller<T, TArg, TReferences, TArgumentReferences> source
     )
+        where TReferences : IAttributeExpressionNameTracker
+        where TArgumentReferences : IAttributeExpressionValueTracker<TArg>
     {
-        ArgumentNullException.ThrowIfNull(second);
+        internal RequestExpressions<TArg> BuildExpressions(
+            IEnumerable<Func<TReferences, TArgumentReferences, string>> builders
+        )
+        {
+            var names = source.AttributeExpressionNameTracker();
+            var values = source.AttributeExpressionValueTracker();
+            // The trackers only know what is used after the expressions are built.
+            string[] expressions = [.. builders.Select(x => x(names, values))];
 
-        return first is null ? second : (x, y) => $"({first(x, y)}) AND ({second(x, y)})";
+            return new(expressions, names.AccessedNames().ToDictionary(), values);
+        }
     }
 
-    // DynamoDB rejects empty expression attribute names and values.
-    internal static Dictionary<string, TValue>? NullIfEmpty<TValue>(this Dictionary<string, TValue> source) =>
-        source.Count is 0 ? null : source;
+    extension<TReferences, TArgumentReferences>(Func<TReferences, TArgumentReferences, string>? first)
+    {
+        internal Func<TReferences, TArgumentReferences, string> And(
+            Func<TReferences, TArgumentReferences, string> second
+        )
+        {
+            ArgumentNullException.ThrowIfNull(second);
+
+            return first is null ? second : (x, y) => $"{Group(first(x, y))} AND {Group(second(x, y))}";
+
+            // DynamoDB rejects redundant parentheses.
+            static string Group(string expression) =>
+                IsGroup(expression.AsSpan().Trim()) ? expression : $"({expression})";
+
+            static bool IsGroup(ReadOnlySpan<char> expression)
+            {
+                var depth = 0;
+                for (var i = 0; i < expression.Length; i++)
+                {
+                    depth += expression[i] switch { '(' => 1, ')' => -1, _ => 0 };
+                    if (depth is 0)
+                        return i == expression.Length - 1;
+                }
+
+                return false;
+            }
+        }
+    }
 }

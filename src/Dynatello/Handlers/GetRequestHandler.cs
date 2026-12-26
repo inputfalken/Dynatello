@@ -9,7 +9,7 @@ public sealed record GetRequestHandler<T, TArg> : IRequestHandler<TArg, T?>
     where T : class
 {
     private readonly string _tableName;
-    private readonly HandlerOptions _options;
+    private readonly Func<GetItemRequest, CancellationToken, Task<GetItemResponse>> _send;
     private readonly Func<TArg, Dictionary<string, AttributeValue>> _key;
     private readonly Func<Dictionary<string, AttributeValue>, T> _unmarshall;
 
@@ -21,7 +21,7 @@ public sealed record GetRequestHandler<T, TArg> : IRequestHandler<TArg, T?>
     )
     {
         _tableName = tableName;
-        _options = options;
+        _send = options.Sender<GetItemRequest, GetItemResponse>(static (x, y, z) => x.GetItemAsync(y, z));
         _key = key;
         _unmarshall = unmarshall;
     }
@@ -49,9 +49,7 @@ public sealed record GetRequestHandler<T, TArg> : IRequestHandler<TArg, T?>
     /// <inheritdoc />
     public async Task<T?> Send(TArg arg, CancellationToken cancellationToken)
     {
-        var response = await _options
-            .SendRequest(Build(arg), static (x, y, z) => x.GetItemAsync(y, z), cancellationToken)
-            .ConfigureAwait(false);
+        var response = await _send(Build(arg), cancellationToken).ConfigureAwait(false);
 
         return response.Item is { Count: > 0 } item ? _unmarshall(item) : null;
     }

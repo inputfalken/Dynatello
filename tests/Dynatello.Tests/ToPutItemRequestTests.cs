@@ -27,9 +27,6 @@ public partial class ToPutItemRequestTests
                     .BeEquivalentTo(
                         new PutItemRequest
                         {
-                            ConditionExpression = null,
-                            ExpressionAttributeNames = null,
-                            ExpressionAttributeValues = null,
                             Item = new Dictionary<string, AttributeValue>
                             {
                                 {
@@ -65,13 +62,7 @@ public partial class ToPutItemRequestTests
                                     }
                                 },
                             },
-                            ReturnValues = null,
                             TableName = "TABLE",
-                            Expected = null,
-                            ReturnConsumedCapacity = null,
-                            ConditionalOperator = null,
-                            ReturnItemCollectionMetrics = null,
-                            ReturnValuesOnConditionCheckFailure = null,
                         }
                     );
             });
@@ -112,48 +103,8 @@ public partial class ToPutItemRequestTests
                                     new AttributeValue { S = user.Firstname }
                                 },
                             },
-                            Item = new Dictionary<string, AttributeValue>
-                            {
-                                {
-                                    nameof(user.Email),
-                                    new AttributeValue { S = user.Email }
-                                },
-                                {
-                                    nameof(user.Firstname),
-                                    new AttributeValue { S = user.Firstname }
-                                },
-                                {
-                                    nameof(user.Lastname),
-                                    new AttributeValue { S = user.Lastname }
-                                },
-                                {
-                                    nameof(user.Id),
-                                    new AttributeValue { S = user.Id }
-                                },
-                                {
-                                    nameof(user.Metadata),
-                                    new AttributeValue
-                                    {
-                                        M = new Dictionary<string, AttributeValue>
-                                        {
-                                            {
-                                                nameof(user.Metadata.ModifiedAt),
-                                                new AttributeValue
-                                                {
-                                                    S = user.Metadata.ModifiedAt.ToString("O"),
-                                                }
-                                            },
-                                        },
-                                    }
-                                },
-                            },
-                            ReturnValues = null,
+                            Item = UserMarshaller.Marshall(user),
                             TableName = "TABLE",
-                            Expected = null,
-                            ReturnConsumedCapacity = null,
-                            ConditionalOperator = null,
-                            ReturnItemCollectionMetrics = null,
-                            ReturnValuesOnConditionCheckFailure = null,
                         }
                     );
             });

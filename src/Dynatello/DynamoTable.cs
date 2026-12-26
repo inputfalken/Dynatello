@@ -5,6 +5,9 @@ namespace Dynatello;
 /// <summary>
 /// Creates request handlers for one table. Handlers are immutable and meant to be created once and reused.
 /// </summary>
+/// <remarks>
+/// Expressions are built when the handler is created, so use the argument for values that change between requests.
+/// </remarks>
 /// <param name="tableName">The name of the table.</param>
 /// <param name="options">The client and pipelines for every handler of the table. A default client is used when left out.</param>
 public sealed class DynamoTable(string tableName, HandlerOptions? options = null)
@@ -15,6 +18,9 @@ public sealed class DynamoTable(string tableName, HandlerOptions? options = null
     /// <summary>
     /// Creates a handler that returns every item matching <paramref name="keyCondition"/>.
     /// </summary>
+    /// <remarks>
+    /// The argument is read again for each page, so it must stay the same until the last page is read.
+    /// </remarks>
     public QueryRequestHandler<T, TArg, TReferences, TArgumentReferences> Query<T, TArg, TReferences, TArgumentReferences>(
         IDynamoDBMarshaller<T, TArg, TReferences, TArgumentReferences> marshaller,
         Func<TReferences, TArgumentReferences, string> keyCondition
@@ -53,6 +59,7 @@ public sealed class DynamoTable(string tableName, HandlerOptions? options = null
     /// </summary>
     /// <remarks>
     /// Requires a marshaller without a separate argument type.
+    /// Sending returns null unless <see cref="WriteSettings.ReturnValues"/> is set to <c>ALL_OLD</c>.
     /// </remarks>
     public PutRequestHandler<T, TReferences, TArgumentReferences> Put<T, TReferences, TArgumentReferences>(
         IDynamoDBMarshaller<T, T, TReferences, TArgumentReferences> marshaller
@@ -68,6 +75,7 @@ public sealed class DynamoTable(string tableName, HandlerOptions? options = null
     /// Creates a handler that updates the item with the key.
     /// </summary>
     /// <remarks>
+    /// Sending returns null unless <see cref="WriteSettings.ReturnValues"/> is set, for example to <c>ALL_NEW</c>.
     /// DynamoDB creates the item when it does not exist, unless a condition such as <c>attribute_exists</c> prevents it.
     /// <paramref name="rangeKey"/> is required when the table has a range key.
     /// </remarks>
@@ -94,6 +102,7 @@ public sealed class DynamoTable(string tableName, HandlerOptions? options = null
     /// Creates a handler that deletes the item with the key.
     /// </summary>
     /// <remarks>
+    /// Sending returns null unless <see cref="WriteSettings.ReturnValues"/> is set to <c>ALL_OLD</c>.
     /// <paramref name="rangeKey"/> is required when the table has a range key.
     /// </remarks>
     public DeleteRequestHandler<T, TArg, TReferences, TArgumentReferences> Delete<T, TArg, TReferences, TArgumentReferences>(

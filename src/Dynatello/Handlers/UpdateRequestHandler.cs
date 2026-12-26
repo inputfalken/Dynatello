@@ -1,6 +1,5 @@
 using Amazon.DynamoDBv2.Model;
 using DynamoDBGenerator;
-using DynamoDBGenerator.Extensions;
 
 namespace Dynatello;
 
@@ -13,7 +12,7 @@ public sealed record UpdateRequestHandler<T, TArg, TReferences, TArgumentReferen
     where TArgumentReferences : IAttributeExpressionValueTracker<TArg>
 {
     private readonly string _tableName;
-    private readonly HandlerOptions _options;
+    private readonly Func<UpdateItemRequest, CancellationToken, Task<UpdateItemResponse>> _send;
     private readonly IDynamoDBMarshaller<T, TArg, TReferences, TArgumentReferences> _marshaller;
     private readonly Func<TReferences, TArgumentReferences, string> _update;
     private readonly Func<TArg, Dictionary<string, AttributeValue>> _key;
@@ -28,13 +27,16 @@ public sealed record UpdateRequestHandler<T, TArg, TReferences, TArgumentReferen
     {
         ArgumentNullException.ThrowIfNull(update);
         _tableName = tableName;
-        _options = options;
+        _send = options.Sender<UpdateItemRequest, UpdateItemResponse>(static (x, y, z) => x.UpdateItemAsync(y, z));
         _marshaller = marshaller;
         _update = update;
         _key = key;
+        Expressions = marshaller.BuildExpressions([update]);
     }
 
-    private Func<TReferences, TArgumentReferences, string>? ConditionExpression { get; init; }
+    private Func<TReferences, TArgumentReferences, string>? ConditionBuilder { get; init; }
+
+    private RequestExpressions<TArg> Expressions { get; init; }
 
     private WriteSettings Settings { get; init; } = new();
 
@@ -43,7 +45,11 @@ public sealed record UpdateRequestHandler<T, TArg, TReferences, TArgumentReferen
     /// </summary>
     public UpdateRequestHandler<T, TArg, TReferences, TArgumentReferences> Condition(
         Func<TReferences, TArgumentReferences, string> condition
-    ) => this with { ConditionExpression = ConditionExpression.And(condition) };
+    )
+    {
+        var combined = ConditionBuilder.And(condition);
+        return this with { ConditionBuilder = combined, Expressions = _marshaller.BuildExpressions([_update, combined]) };
+    }
 
     /// <summary>
     /// Changes optional settings, for example <c>x =&gt; x with { ReturnValues = ... }</c>. Other settings are kept.
@@ -54,33 +60,25 @@ public sealed record UpdateRequestHandler<T, TArg, TReferences, TArgumentReferen
     /// <summary>
     /// Builds the request without sending it.
     /// </summary>
-    public UpdateItemRequest Build(TArg arg)
-    {
-        var expression = ConditionExpression is null
-            ? _marshaller.ToAttributeExpression(arg, _update)
-            : _marshaller.ToAttributeExpression(arg, _update, ConditionExpression);
-
-        return new()
+    public UpdateItemRequest Build(TArg arg) =>
+        new()
         {
             TableName = _tableName,
+            UpdateExpression = Expressions[0],
+            ConditionExpression = ConditionBuilder is null ? null : Expressions[1],
+            ExpressionAttributeNames = Expressions.Names(),
+            ExpressionAttributeValues = Expressions.Values(arg),
             Key = _key(arg),
-            UpdateExpression = expression.Expressions[0],
-            ConditionExpression = ConditionExpression is null ? null : expression.Expressions[1],
-            ExpressionAttributeNames = expression.Names.NullIfEmpty(),
-            ExpressionAttributeValues = expression.Values.NullIfEmpty(),
             ReturnValues = Settings.ReturnValues,
             ReturnValuesOnConditionCheckFailure = Settings.ReturnValuesOnConditionCheckFailure,
             ReturnConsumedCapacity = Settings.ReturnConsumedCapacity,
             ReturnItemCollectionMetrics = Settings.ReturnItemCollectionMetrics,
         };
-    }
 
     /// <inheritdoc />
     public async Task<T?> Send(TArg arg, CancellationToken cancellationToken)
     {
-        var response = await _options
-            .SendRequest(Build(arg), static (x, y, z) => x.UpdateItemAsync(y, z), cancellationToken)
-            .ConfigureAwait(false);
+        var response = await _send(Build(arg), cancellationToken).ConfigureAwait(false);
 
         return response.Attributes is { Count: > 0 } attributes ? _marshaller.Unmarshall(attributes) : null;
     }

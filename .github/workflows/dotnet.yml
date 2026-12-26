@@ -37,11 +37,11 @@ jobs:
     - name: Restore dependencies
       run: dotnet restore
     - name: Build
-      run: dotnet build --configuration Release --no-restore --verbosity normal /p:Version=$VERSION
+      run: dotnet build --configuration Release --no-restore --verbosity normal /p:Version=$VERSION /p:ContinuousIntegrationBuild=true
     - name: Test
       run: dotnet test --configuration Release --no-build --verbosity normal
     - name: pack nuget packages
-      run: dotnet pack --configuration Release --output nupkgs --no-restore --no-build --verbosity normal /p:PackageVersion=$VERSION
+      run: dotnet pack --configuration Release --output nupkgs --no-build --verbosity normal /p:PackageVersion=$VERSION
     - name: upload packages
       if: github.ref_type == 'tag'
       uses: actions/upload-artifact@v7

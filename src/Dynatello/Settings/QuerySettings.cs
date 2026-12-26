@@ -9,7 +9,8 @@ namespace Dynatello;
 public sealed record QuerySettings
 {
     /// <summary>
-    /// The maximum number of items to evaluate per page, called Limit in DynamoDB. All pages are still read.
+    /// The maximum number of items to evaluate per page, called Limit in DynamoDB. <c>Send</c> still reads all pages,
+    /// so a small page mainly helps <c>SendPage</c> or a stream that stops early.
     /// </summary>
     public int? PageSize { get; init; }
 

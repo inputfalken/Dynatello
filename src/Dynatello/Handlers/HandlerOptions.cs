@@ -12,16 +12,14 @@ public sealed class HandlerOptions
         () => new AmazonDynamoDBClient(),
         LazyThreadSafetyMode.PublicationOnly
     );
-    private readonly IAmazonDynamoDB? _client;
-    private readonly IReadOnlyList<IRequestPipeline> _pipelines = [];
 
     /// <summary>
     /// The client that sends the requests. Defaults to a shared <see cref="AmazonDynamoDBClient"/> created on first use.
     /// </summary>
     public IAmazonDynamoDB AmazonDynamoDB
     {
-        get => _client ?? DefaultClient.Value;
-        init => _client = value ?? throw new ArgumentNullException(nameof(value));
+        get => field ?? DefaultClient.Value;
+        init => field = value ?? throw new ArgumentNullException(nameof(value));
     }
 
     /// <summary>
@@ -29,7 +27,7 @@ public sealed class HandlerOptions
     /// </summary>
     public IReadOnlyList<IRequestPipeline> RequestPipelines
     {
-        get => _pipelines;
-        init => _pipelines = [.. value];
-    }
+        get;
+        init => field = [.. value];
+    } = [];
 }

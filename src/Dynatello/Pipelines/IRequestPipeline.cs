@@ -8,7 +8,7 @@ namespace Dynatello;
 public interface IRequestPipeline
 {
     /// <summary>
-    /// Called for each request, which for a query means once per page with the same request instance.
+    /// Called for each request, which for a query means once per page.
     /// </summary>
     /// <param name="requestContext">The request that is about to be sent.</param>
     /// <param name="continuation">Continues with the next pipeline, or sends the request after the last one.</param>

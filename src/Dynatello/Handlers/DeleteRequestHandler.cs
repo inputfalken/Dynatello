@@ -1,6 +1,5 @@
 using Amazon.DynamoDBv2.Model;
 using DynamoDBGenerator;
-using DynamoDBGenerator.Extensions;
 
 namespace Dynatello;
 
@@ -13,7 +12,7 @@ public sealed record DeleteRequestHandler<T, TArg, TReferences, TArgumentReferen
     where TArgumentReferences : IAttributeExpressionValueTracker<TArg>
 {
     private readonly string _tableName;
-    private readonly HandlerOptions _options;
+    private readonly Func<DeleteItemRequest, CancellationToken, Task<DeleteItemResponse>> _send;
     private readonly IDynamoDBMarshaller<T, TArg, TReferences, TArgumentReferences> _marshaller;
     private readonly Func<TArg, Dictionary<string, AttributeValue>> _key;
 
@@ -25,12 +24,14 @@ public sealed record DeleteRequestHandler<T, TArg, TReferences, TArgumentReferen
     )
     {
         _tableName = tableName;
-        _options = options;
+        _send = options.Sender<DeleteItemRequest, DeleteItemResponse>(static (x, y, z) => x.DeleteItemAsync(y, z));
         _marshaller = marshaller;
         _key = key;
     }
 
-    private Func<TReferences, TArgumentReferences, string>? ConditionExpression { get; init; }
+    private Func<TReferences, TArgumentReferences, string>? ConditionBuilder { get; init; }
+
+    private RequestExpressions<TArg>? Expressions { get; init; }
 
     private WriteSettings Settings { get; init; } = new();
 
@@ -39,7 +40,11 @@ public sealed record DeleteRequestHandler<T, TArg, TReferences, TArgumentReferen
     /// </summary>
     public DeleteRequestHandler<T, TArg, TReferences, TArgumentReferences> Condition(
         Func<TReferences, TArgumentReferences, string> condition
-    ) => this with { ConditionExpression = ConditionExpression.And(condition) };
+    )
+    {
+        var combined = ConditionBuilder.And(condition);
+        return this with { ConditionBuilder = combined, Expressions = _marshaller.BuildExpressions([combined]) };
+    }
 
     /// <summary>
     /// Changes optional settings, for example <c>x =&gt; x with { ReturnValues = ... }</c>. Other settings are kept.
@@ -50,32 +55,24 @@ public sealed record DeleteRequestHandler<T, TArg, TReferences, TArgumentReferen
     /// <summary>
     /// Builds the request without sending it.
     /// </summary>
-    public DeleteItemRequest Build(TArg arg)
-    {
-        var expression = ConditionExpression is null
-            ? null
-            : _marshaller.ToAttributeExpression(arg, ConditionExpression);
-
-        return new()
+    public DeleteItemRequest Build(TArg arg) =>
+        new()
         {
             TableName = _tableName,
+            ConditionExpression = Expressions?[0],
+            ExpressionAttributeNames = Expressions?.Names(),
+            ExpressionAttributeValues = Expressions?.Values(arg),
             Key = _key(arg),
-            ConditionExpression = expression?.Expressions[0],
-            ExpressionAttributeNames = expression?.Names.NullIfEmpty(),
-            ExpressionAttributeValues = expression?.Values.NullIfEmpty(),
             ReturnValues = Settings.ReturnValues,
             ReturnValuesOnConditionCheckFailure = Settings.ReturnValuesOnConditionCheckFailure,
             ReturnConsumedCapacity = Settings.ReturnConsumedCapacity,
             ReturnItemCollectionMetrics = Settings.ReturnItemCollectionMetrics,
         };
-    }
 
     /// <inheritdoc />
     public async Task<T?> Send(TArg arg, CancellationToken cancellationToken)
     {
-        var response = await _options
-            .SendRequest(Build(arg), static (x, y, z) => x.DeleteItemAsync(y, z), cancellationToken)
-            .ConfigureAwait(false);
+        var response = await _send(Build(arg), cancellationToken).ConfigureAwait(false);
 
         return response.Attributes is { Count: > 0 } attributes ? _marshaller.Unmarshall(attributes) : null;
     }

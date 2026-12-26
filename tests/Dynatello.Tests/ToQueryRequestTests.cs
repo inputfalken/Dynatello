@@ -36,20 +36,6 @@ public class ToQueryRequestTests
                                 },
                             },
                             KeyConditionExpression = "#Id = :p1",
-                            KeyConditions = null,
-                            ConditionalOperator = null,
-                            AttributesToGet = null,
-                            ReturnConsumedCapacity = null,
-                            FilterExpression = null,
-                            Limit = 0,
-                            ConsistentRead = null,
-                            Select = null,
-                            ProjectionExpression = null,
-                            IndexName = null,
-                            QueryFilter = null,
-                            ExclusiveStartKey = null,
-                            IsLimitSet = false,
-                            ScanIndexForward = null
                         }
                     );
             });
@@ -95,20 +81,7 @@ public class ToQueryRequestTests
                                 },
                             },
                             KeyConditionExpression = "#Id = :p1",
-                            KeyConditions = null,
-                            ConditionalOperator = null,
-                            AttributesToGet = null,
-                            ReturnConsumedCapacity = null,
                             FilterExpression = "#Cuteness > :p2",
-                            Limit = 0,
-                            ConsistentRead = null,
-                            Select = null,
-                            ProjectionExpression = null,
-                            IndexName = null,
-                            QueryFilter = null,
-                            ExclusiveStartKey = null,
-                            IsLimitSet = false,
-                            ScanIndexForward = null
                         }
                     );
             });
