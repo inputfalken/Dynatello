@@ -13,6 +13,10 @@ updates:
     directory: "/tests/Dynatello.Tests/"
     schedule:
       interval: "weekly"
+  - package-ecosystem: "nuget"
+    directory: "/tests/Dynatello.Benchmarks/"
+    schedule:
+      interval: "weekly"
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
