@@ -11,7 +11,7 @@ using var client = new AmazonDynamoDBClient(
 );
 
 await DynamoDBEmployeeRepository.EnsureTableIsCreated(client, cts.Token);
-IEmployeeRepository repository = new DynamoDBEmployeeRepository(client);
+var repository = new DynamoDBEmployeeRepository(client);
 
 Employee[] employees =
 [

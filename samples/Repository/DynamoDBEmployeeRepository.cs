@@ -1,7 +1,7 @@
 using Amazon.DynamoDBv2;
 using Dynatello;
 
-public partial class DynamoDBEmployeeRepository : IEmployeeRepository
+public partial class DynamoDBEmployeeRepository
 {
     private readonly IRequestHandler<(string department, string email), Employee?> _getEmployee;
     private readonly IRequestHandler<(string department, string email), Employee?> _deleteEmployee;
