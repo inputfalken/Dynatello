@@ -1,15 +1,28 @@
+using Amazon;
 using Amazon.DynamoDBv2;
 using Amazon.DynamoDBv2.DataModel;
 using Amazon.DynamoDBv2.Model;
+using Amazon.Runtime;
 using BenchmarkDotNet.Attributes;
+using BenchmarkDotNet.Configs;
 using Dynatello.Benchmarks.Models;
 
 namespace Dynatello.Benchmarks.Benchmarks;
 
+[GroupBenchmarksBy(BenchmarkLogicalGroupRule.ByCategory)]
 public class ComparisonBenchmarks
 {
     private static readonly Order Order = Orders.Create();
-    private static readonly StubClient Client = new(Order.Save.Marshall(Order), pageSize: 25);
+
+    private static readonly AmazonDynamoDBClient Client = new(
+        new BasicAWSCredentials("stub", "stub"),
+        new AmazonDynamoDBConfig
+        {
+            RegionEndpoint = RegionEndpoint.EUNorth1,
+            HttpClientFactory = new InMemoryHttpClientFactory(Order, pageSize: 25),
+        }
+    );
+
     private static readonly DynamoTable Table = new(Order.TableName, new() { AmazonDynamoDB = Client });
 
     private readonly IRequestHandler<string, Order?> _get = Table.Get(Order.ById, x => x);
@@ -21,17 +34,12 @@ public class ComparisonBenchmarks
 
     private readonly DynamoDBContext _context = new DynamoDBContextBuilder()
         .WithDynamoDBClient(() => Client)
-        .ConfigureContext(x =>
-        {
-            x.Conversion = DynamoDBEntryConversion.V2;
-            x.DisableFetchingTableMetadata = true;
-        })
         .Build();
 
-    [Benchmark]
+    [Benchmark, BenchmarkCategory("Get")]
     public Task<Order?> Get() => _get.Send(Order.Id, CancellationToken.None);
 
-    [Benchmark]
+    [Benchmark(Baseline = true), BenchmarkCategory("Get")]
     public async Task<Order?> HandWritten_Get()
     {
         var response = await Client.GetItemAsync(
@@ -42,37 +50,37 @@ public class ComparisonBenchmarks
         return response.Item is { Count: > 0 } item ? HandWrittenOrderMapper.Unmarshall(item) : null;
     }
 
-    [Benchmark]
+    [Benchmark, BenchmarkCategory("Get")]
     public Task<Order> Amazon_Get() => _context.LoadAsync<Order>(Order.Id, CancellationToken.None);
 
-    [Benchmark]
+    [Benchmark, BenchmarkCategory("Save")]
     public Task Save() => _save.Send(Order, CancellationToken.None);
 
-    [Benchmark]
+    [Benchmark(Baseline = true), BenchmarkCategory("Save")]
     public Task HandWritten_Save() => Client.PutItemAsync(
         new PutItemRequest { TableName = Order.TableName, Item = HandWrittenOrderMapper.Marshall(Order) },
         CancellationToken.None
     );
 
-    [Benchmark]
+    [Benchmark, BenchmarkCategory("Save")]
     public Task Amazon_Save() => _context.SaveAsync(Order, CancellationToken.None);
 
-    [Benchmark]
+    [Benchmark, BenchmarkCategory("Delete")]
     public Task Delete() => _delete.Send(Order.Id, CancellationToken.None);
 
-    [Benchmark]
+    [Benchmark(Baseline = true), BenchmarkCategory("Delete")]
     public Task HandWritten_Delete() => Client.DeleteItemAsync(
         new DeleteItemRequest { TableName = Order.TableName, Key = new() { ["Id"] = new() { S = Order.Id } } },
         CancellationToken.None
     );
 
-    [Benchmark]
+    [Benchmark, BenchmarkCategory("Delete")]
     public Task Amazon_Delete() => _context.DeleteAsync<Order>(Order.Id, CancellationToken.None);
 
-    [Benchmark]
+    [Benchmark, BenchmarkCategory("Query")]
     public Task<IReadOnlyList<Order>> Query() => _query.Send(Order.CustomerId, CancellationToken.None);
 
-    [Benchmark]
+    [Benchmark(Baseline = true), BenchmarkCategory("Query")]
     public async Task<IReadOnlyList<Order>> HandWritten_Query()
     {
         var orders = new List<Order>();
@@ -98,7 +106,7 @@ public class ComparisonBenchmarks
         return orders;
     }
 
-    [Benchmark]
+    [Benchmark, BenchmarkCategory("Query")]
     public Task<List<Order>> Amazon_Query() => _context
         .QueryAsync<Order>(Order.CustomerId, new QueryConfig { IndexName = Order.CustomerIndex })
         .GetRemainingAsync(CancellationToken.None);
