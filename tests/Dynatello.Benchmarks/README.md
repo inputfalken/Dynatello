@@ -1,6 +1,7 @@
 # Benchmarks
 
-Run these commands from the root of the repository.
+Run these commands from the root of the repository. Published results are on the
+[dashboard](https://inputfalken.github.io/Dynatello/).
 
 Run everything:
 
