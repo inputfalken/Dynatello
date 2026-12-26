@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using Amazon.DynamoDBv2;
 
 using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30));

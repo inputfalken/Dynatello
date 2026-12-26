@@ -39,7 +39,7 @@ await cats.Put(Cat.Save).Send(new("1", "Misty", 9.5), CancellationToken.None);
 Cat? cat = await cats.Get(Cat.FromId, id => id).Send("1", CancellationToken.None);
 Console.WriteLine(cat);
 
-public class RequestDurationConsoleLogger : IRequestPipeline
+public sealed class RequestDurationConsoleLogger : IRequestPipeline
 {
     public async Task<AmazonWebServiceResponse> Invoke(
         RequestContext requestContext,
