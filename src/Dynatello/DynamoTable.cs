@@ -8,8 +8,23 @@ namespace Dynatello;
 /// <remarks>
 /// Expressions are built when the handler is created, so use the argument for values that change between requests.
 /// </remarks>
+/// <example>
+/// <code>
+/// [DynamoDBMarshaller(AccessName = "Save")]
+/// [DynamoDBMarshaller(AccessName = "ById", ArgumentType = typeof(string))]
+/// public partial record Order([property: DynamoDBHashKey] string Id, string CustomerId, decimal Total);
+///
+/// var orders = new DynamoTable("Orders");
+/// var create = orders.Put(Order.Save).Condition((db, _) => $"attribute_not_exists({db.Id})");
+/// var get = orders.Get(Order.ById, id => id);
+///
+/// await create.Send(new Order("1", "c1", 50m), cancellationToken);
+/// Order? order = await get.Send("1", cancellationToken);
+/// </code>
+/// </example>
 /// <param name="tableName">The name of the table.</param>
 /// <param name="options">The client and pipelines for every handler of the table. A default client is used when left out.</param>
+/// <exception cref="ArgumentNullException"><paramref name="tableName"/> is <see langword="null"/>.</exception>
 public sealed class DynamoTable(string tableName, HandlerOptions? options = null)
 {
     private readonly string _tableName = tableName ?? throw new ArgumentNullException(nameof(tableName));
@@ -21,6 +36,23 @@ public sealed class DynamoTable(string tableName, HandlerOptions? options = null
     /// <remarks>
     /// The argument is read again for each page, so it must stay the same until the last page is read.
     /// </remarks>
+    /// <typeparam name="T">The type of the items.</typeparam>
+    /// <typeparam name="TArg">The type of the argument that the request is built from.</typeparam>
+    /// <typeparam name="TReferences">The generated type with the attribute names of <typeparamref name="T"/>.</typeparam>
+    /// <typeparam name="TArgumentReferences">The generated type with the values of <typeparamref name="TArg"/>.</typeparam>
+    /// <param name="marshaller">The marshaller that is generated for the type, such as <c>Order.FindByCustomer</c>.</param>
+    /// <param name="keyCondition">A function that builds the key condition from the attribute names and the values of the argument.</param>
+    /// <returns>The new handler.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="marshaller"/> or <paramref name="keyCondition"/> is <see langword="null"/>.</exception>
+    /// <example>
+    /// <code>
+    /// // FindByCustomer has ArgumentType = typeof((string CustomerId, decimal MinTotal))
+    /// var byCustomer = orders
+    ///     .Query(Order.FindByCustomer, (db, arg) => $"{db.CustomerId} = {arg.CustomerId}")
+    ///     .Filter((db, arg) => $"{db.Total} >= {arg.MinTotal}")
+    ///     .OnIndex("ByCustomer");
+    /// </code>
+    /// </example>
     public QueryRequestHandler<T, TArg, TReferences, TArgumentReferences> Query<T, TArg, TReferences, TArgumentReferences>(
         IDynamoDBMarshaller<T, TArg, TReferences, TArgumentReferences> marshaller,
         Func<TReferences, TArgumentReferences, string> keyCondition
@@ -32,11 +64,17 @@ public sealed class DynamoTable(string tableName, HandlerOptions? options = null
     }
 
     /// <summary>
-    /// Creates a handler that returns the item with the key, or null when it does not exist.
+    /// Creates a handler that returns the item with the key, or <see langword="null"/> when it does not exist.
     /// </summary>
-    /// <remarks>
-    /// <paramref name="rangeKey"/> is required when the table has a range key.
-    /// </remarks>
+    /// <typeparam name="T">The type of the item.</typeparam>
+    /// <typeparam name="TArg">The type of the argument that the request is built from.</typeparam>
+    /// <typeparam name="TReferences">The generated type with the attribute names of <typeparamref name="T"/>.</typeparam>
+    /// <typeparam name="TArgumentReferences">The generated type with the values of <typeparamref name="TArg"/>.</typeparam>
+    /// <param name="marshaller">The marshaller that is generated for the type, such as <c>Order.ById</c>.</param>
+    /// <param name="partitionKey">A function that selects the partition key from the argument, with the same type as in <typeparamref name="T"/>.</param>
+    /// <param name="rangeKey">A function that selects the range key from the argument, with the same type as in <typeparamref name="T"/>. Required when the table has a range key.</param>
+    /// <returns>The new handler.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="marshaller"/> or <paramref name="partitionKey"/> is <see langword="null"/>.</exception>
     public GetRequestHandler<T, TArg> Get<T, TArg, TReferences, TArgumentReferences>(
         IDynamoDBMarshaller<T, TArg, TReferences, TArgumentReferences> marshaller,
         Func<TArg, object> partitionKey,
@@ -46,6 +84,8 @@ public sealed class DynamoTable(string tableName, HandlerOptions? options = null
         where TReferences : IAttributeExpressionNameTracker
         where TArgumentReferences : IAttributeExpressionValueTracker<TArg>
     {
+        ArgumentNullException.ThrowIfNull(marshaller);
+
         return new(
             _tableName,
             _options,
@@ -58,9 +98,14 @@ public sealed class DynamoTable(string tableName, HandlerOptions? options = null
     /// Creates a handler that saves an item and replaces any existing item with the same key.
     /// </summary>
     /// <remarks>
-    /// Requires a marshaller without a separate argument type.
-    /// Sending returns null unless <see cref="WriteSettings.ReturnValues"/> is set to <c>ALL_OLD</c>.
+    /// Sending returns <see langword="null"/> unless <see cref="WriteSettings.ReturnValues"/> is set to <c>ALL_OLD</c>.
     /// </remarks>
+    /// <typeparam name="T">The type of the item.</typeparam>
+    /// <typeparam name="TReferences">The generated type with the attribute names of <typeparamref name="T"/>.</typeparam>
+    /// <typeparam name="TArgumentReferences">The generated type with the values of <typeparamref name="T"/>.</typeparam>
+    /// <param name="marshaller">The marshaller that is generated for the type, such as <c>Order.Save</c>. Its <c>ArgumentType</c> must be left out.</param>
+    /// <returns>The new handler.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="marshaller"/> is <see langword="null"/>.</exception>
     public PutRequestHandler<T, TReferences, TArgumentReferences> Put<T, TReferences, TArgumentReferences>(
         IDynamoDBMarshaller<T, T, TReferences, TArgumentReferences> marshaller
     )
@@ -75,10 +120,27 @@ public sealed class DynamoTable(string tableName, HandlerOptions? options = null
     /// Creates a handler that updates the item with the key.
     /// </summary>
     /// <remarks>
-    /// Sending returns null unless <see cref="WriteSettings.ReturnValues"/> is set, for example to <c>ALL_NEW</c>.
+    /// Sending returns <see langword="null"/> unless <see cref="WriteSettings.ReturnValues"/> is set, for example to <c>ALL_NEW</c>.
     /// DynamoDB creates the item when it does not exist, unless a condition such as <c>attribute_exists</c> prevents it.
-    /// <paramref name="rangeKey"/> is required when the table has a range key.
     /// </remarks>
+    /// <typeparam name="T">The type of the item.</typeparam>
+    /// <typeparam name="TArg">The type of the argument that the request is built from.</typeparam>
+    /// <typeparam name="TReferences">The generated type with the attribute names of <typeparamref name="T"/>.</typeparam>
+    /// <typeparam name="TArgumentReferences">The generated type with the values of <typeparamref name="TArg"/>.</typeparam>
+    /// <param name="marshaller">The marshaller that is generated for the type, such as <c>Order.ChangeTotal</c>.</param>
+    /// <param name="update">A function that builds the update expression from the attribute names and the values of the argument.</param>
+    /// <param name="partitionKey">A function that selects the partition key from the argument, with the same type as in <typeparamref name="T"/>.</param>
+    /// <param name="rangeKey">A function that selects the range key from the argument, with the same type as in <typeparamref name="T"/>. Required when the table has a range key.</param>
+    /// <returns>The new handler.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="marshaller"/>, <paramref name="update"/> or <paramref name="partitionKey"/> is <see langword="null"/>.</exception>
+    /// <example>
+    /// <code>
+    /// // ChangeTotal has ArgumentType = typeof((string Id, decimal Total))
+    /// var changeTotal = orders
+    ///     .Update(Order.ChangeTotal, (db, arg) => $"SET {db.Total} = {arg.Total}", arg => arg.Id)
+    ///     .Condition((db, _) => $"attribute_exists({db.Id})");
+    /// </code>
+    /// </example>
     public UpdateRequestHandler<T, TArg, TReferences, TArgumentReferences> Update<T, TArg, TReferences, TArgumentReferences>(
         IDynamoDBMarshaller<T, TArg, TReferences, TArgumentReferences> marshaller,
         Func<TReferences, TArgumentReferences, string> update,
@@ -89,6 +151,8 @@ public sealed class DynamoTable(string tableName, HandlerOptions? options = null
         where TReferences : IAttributeExpressionNameTracker
         where TArgumentReferences : IAttributeExpressionValueTracker<TArg>
     {
+        ArgumentNullException.ThrowIfNull(marshaller);
+
         return new(
             _tableName,
             _options,
@@ -102,9 +166,17 @@ public sealed class DynamoTable(string tableName, HandlerOptions? options = null
     /// Creates a handler that deletes the item with the key.
     /// </summary>
     /// <remarks>
-    /// Sending returns null unless <see cref="WriteSettings.ReturnValues"/> is set to <c>ALL_OLD</c>.
-    /// <paramref name="rangeKey"/> is required when the table has a range key.
+    /// Sending returns <see langword="null"/> unless <see cref="WriteSettings.ReturnValues"/> is set to <c>ALL_OLD</c>.
     /// </remarks>
+    /// <typeparam name="T">The type of the item.</typeparam>
+    /// <typeparam name="TArg">The type of the argument that the request is built from.</typeparam>
+    /// <typeparam name="TReferences">The generated type with the attribute names of <typeparamref name="T"/>.</typeparam>
+    /// <typeparam name="TArgumentReferences">The generated type with the values of <typeparamref name="TArg"/>.</typeparam>
+    /// <param name="marshaller">The marshaller that is generated for the type, such as <c>Order.ById</c>.</param>
+    /// <param name="partitionKey">A function that selects the partition key from the argument, with the same type as in <typeparamref name="T"/>.</param>
+    /// <param name="rangeKey">A function that selects the range key from the argument, with the same type as in <typeparamref name="T"/>. Required when the table has a range key.</param>
+    /// <returns>The new handler.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="marshaller"/> or <paramref name="partitionKey"/> is <see langword="null"/>.</exception>
     public DeleteRequestHandler<T, TArg, TReferences, TArgumentReferences> Delete<T, TArg, TReferences, TArgumentReferences>(
         IDynamoDBMarshaller<T, TArg, TReferences, TArgumentReferences> marshaller,
         Func<TArg, object> partitionKey,
@@ -114,6 +186,8 @@ public sealed class DynamoTable(string tableName, HandlerOptions? options = null
         where TReferences : IAttributeExpressionNameTracker
         where TArgumentReferences : IAttributeExpressionValueTracker<TArg>
     {
+        ArgumentNullException.ThrowIfNull(marshaller);
+
         return new(
             _tableName,
             _options,

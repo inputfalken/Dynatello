@@ -1,32 +1,39 @@
 using Amazon.DynamoDBv2;
-using Amazon.DynamoDBv2.Model;
 
 namespace Dynatello;
 
 /// <summary>
-/// Optional settings for a query. DynamoDB decides the settings that are left out.
+/// Provides optional settings for a query. DynamoDB decides the settings that are left out.
 /// </summary>
 public sealed record QuerySettings
 {
     /// <summary>
-    /// The maximum number of items to evaluate per page, called Limit in DynamoDB. <c>Send</c> still reads all pages,
-    /// so a small page mainly helps <c>SendPage</c> or a stream that stops early.
+    /// Gets or initializes the maximum number of items to evaluate per page, called Limit in DynamoDB.
     /// </summary>
+    /// <remarks>
+    /// <see cref="IRequestHandler{TArg, T}.Send"/> still reads all pages, so a small page mainly helps
+    /// <see cref="IQueryRequestHandler{TArg, T}.SendPage"/> or a stream that stops early.
+    /// </remarks>
     public int? PageSize { get; init; }
 
-    /// <inheritdoc cref="QueryRequest.ConsistentRead" />
+    /// <summary>
+    /// Gets or initializes a value that indicates whether strongly consistent reads are used. The default is eventually consistent reads.
+    /// Global secondary indexes do not support strongly consistent reads.
+    /// </summary>
     public bool? ConsistentRead { get; init; }
 
-    /// <inheritdoc cref="QueryRequest.ScanIndexForward" />
+    /// <summary>
+    /// Gets or initializes a value that indicates whether items are sorted by range key in ascending order. The default is <see langword="true"/>.
+    /// </summary>
     public bool? ScanIndexForward { get; init; }
 
     /// <summary>
-    /// The attributes to return. <c>COUNT</c> returns no items when the query is sent.
+    /// Gets or initializes the attributes to return. <c>COUNT</c> returns no items, but a pipeline can read the count from the response.
     /// </summary>
     public Select? Select { get; init; }
 
     /// <summary>
-    /// Requests the consumed capacity, which a pipeline can read from the response.
+    /// Gets or initializes the level of detail for the consumed capacity, which a pipeline can read from the response.
     /// </summary>
     public ReturnConsumedCapacity? ReturnConsumedCapacity { get; init; }
 }

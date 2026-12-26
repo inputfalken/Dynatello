@@ -45,8 +45,6 @@ internal static class MarshallerExtensions
             Func<TReferences, TArgumentReferences, string> second
         )
         {
-            ArgumentNullException.ThrowIfNull(second);
-
             return first is null ? second : (x, y) => $"{Group(first(x, y))} AND {Group(second(x, y))}";
 
             // DynamoDB rejects redundant parentheses.

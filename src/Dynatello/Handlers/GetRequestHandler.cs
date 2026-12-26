@@ -3,8 +3,10 @@ using Amazon.DynamoDBv2.Model;
 namespace Dynatello;
 
 /// <summary>
-/// Gets one item, or null when it does not exist. Each step returns a new handler.
+/// Gets one item, or <see langword="null"/> when it does not exist. Each step returns a new handler.
 /// </summary>
+/// <typeparam name="T">The type of the item.</typeparam>
+/// <typeparam name="TArg">The type of the argument that the request is built from.</typeparam>
 public sealed record GetRequestHandler<T, TArg> : IRequestHandler<TArg, T?>
     where T : class
 {
@@ -29,14 +31,24 @@ public sealed record GetRequestHandler<T, TArg> : IRequestHandler<TArg, T?>
     private GetSettings Settings { get; init; } = new();
 
     /// <summary>
-    /// Changes optional settings, for example <c>x =&gt; x with { ConsistentRead = ... }</c>. Other settings are kept.
+    /// Changes optional settings, for example <c>x => x with { ConsistentRead = true }</c>. Other settings are kept.
     /// </summary>
-    public GetRequestHandler<T, TArg> Configure(Func<GetSettings, GetSettings> configure) =>
-        this with { Settings = configure(Settings) };
+    /// <param name="configure">A function that returns the changed settings.</param>
+    /// <returns>A new handler with the changed settings.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="configure"/> is <see langword="null"/>.</exception>
+    public GetRequestHandler<T, TArg> Configure(Func<GetSettings, GetSettings> configure)
+    {
+        ArgumentNullException.ThrowIfNull(configure);
+
+        return this with { Settings = configure(Settings) };
+    }
 
     /// <summary>
     /// Builds the request without sending it.
     /// </summary>
+    /// <param name="arg">The argument that the request is built from.</param>
+    /// <returns>The request, before any pipeline runs.</returns>
+    /// <exception cref="DynamoDBGenerator.Exceptions.DynamoDBMarshallingException">The argument cannot be converted.</exception>
     public GetItemRequest Build(TArg arg) =>
         new()
         {
@@ -47,6 +59,7 @@ public sealed record GetRequestHandler<T, TArg> : IRequestHandler<TArg, T?>
         };
 
     /// <inheritdoc />
+    /// <returns>A task that, when awaited, produces the item, or <see langword="null"/> when it does not exist.</returns>
     public async Task<T?> Send(TArg arg, CancellationToken cancellationToken)
     {
         var response = await _send(Build(arg), cancellationToken).ConfigureAwait(false);
