@@ -132,19 +132,37 @@ public class DynamoTableTests
     public void Create_NullArgument_ThrowsBeforeAnyRequest()
     {
         var table = new DynamoTable("TABLE");
-        Func<object>[] creates =
+        var get = table.Get(Cat.GetById, x => x);
+        var query = table.Query(Cat.GetById, (x, y) => $"{x.Id} = {y}");
+        var put = table.Put(Cat.Put);
+        var update = table.Update(Cat.GetById, (x, y) => $"SET {x.HomeId} = {y}", x => x);
+        var delete = table.Delete(Cat.GetById, x => x);
+        (string Parameter, Func<object> Create)[] creates =
         [
-            () => new DynamoTable(null!),
-            () => new HandlerOptions { AmazonDynamoDB = null! },
-            () => table.Put<Cat, Cat.CatNames, Cat.CatValues>(null!),
-            () => table.Query<Cat, Guid, Cat.CatNames, Cat.GuidValues>(null!, (x, y) => $"{x.Id} = {y}"),
-            () => table.Query(Cat.GetById, null!),
-            () => table.Query(Cat.GetById, (x, y) => $"{x.Id} = {y}").Filter(null!),
-            () => table.Update(Cat.GetById, null!, x => x),
-            () => table.Get(Cat.GetById, null!),
+            ("tableName", () => new DynamoTable(null!)),
+            ("value", () => new HandlerOptions { AmazonDynamoDB = null! }),
+            ("value", () => new HandlerOptions { RequestPipelines = null! }),
+            ("marshaller", () => table.Get<Cat, Guid, Cat.CatNames, Cat.GuidValues>(null!, x => x)),
+            ("marshaller", () => table.Query<Cat, Guid, Cat.CatNames, Cat.GuidValues>(null!, (x, y) => $"{x.Id} = {y}")),
+            ("marshaller", () => table.Put<Cat, Cat.CatNames, Cat.CatValues>(null!)),
+            ("marshaller", () => table.Update<Cat, Guid, Cat.CatNames, Cat.GuidValues>(null!, (x, y) => $"SET {x.HomeId} = {y}", x => x)),
+            ("marshaller", () => table.Delete<Cat, Guid, Cat.CatNames, Cat.GuidValues>(null!, x => x)),
+            ("partitionKey", () => table.Get(Cat.GetById, null!)),
+            ("keyCondition", () => table.Query(Cat.GetById, null!)),
+            ("update", () => table.Update(Cat.GetById, null!, x => x)),
+            ("filter", () => query.Filter(null!)),
+            ("indexName", () => query.OnIndex(null!)),
+            ("condition", () => put.Condition(null!)),
+            ("condition", () => update.Condition(null!)),
+            ("condition", () => delete.Condition(null!)),
+            ("configure", () => get.Configure(null!)),
+            ("configure", () => query.Configure(null!)),
+            ("configure", () => put.Configure(null!)),
+            ("configure", () => update.Configure(null!)),
+            ("configure", () => delete.Configure(null!)),
         ];
 
-        Assert.All(creates, x => Assert.Throws<ArgumentNullException>(x));
+        Assert.All(creates, x => Assert.Throws<ArgumentNullException>(x.Parameter, x.Create));
     }
 
     [Fact]

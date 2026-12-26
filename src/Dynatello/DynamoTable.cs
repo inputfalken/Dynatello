@@ -10,6 +10,7 @@ namespace Dynatello;
 /// </remarks>
 /// <param name="tableName">The name of the table.</param>
 /// <param name="options">The client and pipelines for every handler of the table. A default client is used when left out.</param>
+/// <exception cref="ArgumentNullException"><paramref name="tableName"/> is <see langword="null"/>.</exception>
 public sealed class DynamoTable(string tableName, HandlerOptions? options = null)
 {
     private readonly string _tableName = tableName ?? throw new ArgumentNullException(nameof(tableName));
@@ -21,6 +22,7 @@ public sealed class DynamoTable(string tableName, HandlerOptions? options = null
     /// <remarks>
     /// The argument is read again for each page, so it must stay the same until the last page is read.
     /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="marshaller"/> or <paramref name="keyCondition"/> is <see langword="null"/>.</exception>
     public QueryRequestHandler<T, TArg, TReferences, TArgumentReferences> Query<T, TArg, TReferences, TArgumentReferences>(
         IDynamoDBMarshaller<T, TArg, TReferences, TArgumentReferences> marshaller,
         Func<TReferences, TArgumentReferences, string> keyCondition
@@ -37,6 +39,7 @@ public sealed class DynamoTable(string tableName, HandlerOptions? options = null
     /// <remarks>
     /// <paramref name="rangeKey"/> is required when the table has a range key.
     /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="marshaller"/> or <paramref name="partitionKey"/> is <see langword="null"/>.</exception>
     public GetRequestHandler<T, TArg> Get<T, TArg, TReferences, TArgumentReferences>(
         IDynamoDBMarshaller<T, TArg, TReferences, TArgumentReferences> marshaller,
         Func<TArg, object> partitionKey,
@@ -46,6 +49,8 @@ public sealed class DynamoTable(string tableName, HandlerOptions? options = null
         where TReferences : IAttributeExpressionNameTracker
         where TArgumentReferences : IAttributeExpressionValueTracker<TArg>
     {
+        ArgumentNullException.ThrowIfNull(marshaller);
+
         return new(
             _tableName,
             _options,
@@ -61,6 +66,7 @@ public sealed class DynamoTable(string tableName, HandlerOptions? options = null
     /// Requires a marshaller without a separate argument type.
     /// Sending returns null unless <see cref="WriteSettings.ReturnValues"/> is set to <c>ALL_OLD</c>.
     /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="marshaller"/> is <see langword="null"/>.</exception>
     public PutRequestHandler<T, TReferences, TArgumentReferences> Put<T, TReferences, TArgumentReferences>(
         IDynamoDBMarshaller<T, T, TReferences, TArgumentReferences> marshaller
     )
@@ -79,6 +85,7 @@ public sealed class DynamoTable(string tableName, HandlerOptions? options = null
     /// DynamoDB creates the item when it does not exist, unless a condition such as <c>attribute_exists</c> prevents it.
     /// <paramref name="rangeKey"/> is required when the table has a range key.
     /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="marshaller"/>, <paramref name="update"/> or <paramref name="partitionKey"/> is <see langword="null"/>.</exception>
     public UpdateRequestHandler<T, TArg, TReferences, TArgumentReferences> Update<T, TArg, TReferences, TArgumentReferences>(
         IDynamoDBMarshaller<T, TArg, TReferences, TArgumentReferences> marshaller,
         Func<TReferences, TArgumentReferences, string> update,
@@ -89,6 +96,8 @@ public sealed class DynamoTable(string tableName, HandlerOptions? options = null
         where TReferences : IAttributeExpressionNameTracker
         where TArgumentReferences : IAttributeExpressionValueTracker<TArg>
     {
+        ArgumentNullException.ThrowIfNull(marshaller);
+
         return new(
             _tableName,
             _options,
@@ -105,6 +114,7 @@ public sealed class DynamoTable(string tableName, HandlerOptions? options = null
     /// Sending returns null unless <see cref="WriteSettings.ReturnValues"/> is set to <c>ALL_OLD</c>.
     /// <paramref name="rangeKey"/> is required when the table has a range key.
     /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="marshaller"/> or <paramref name="partitionKey"/> is <see langword="null"/>.</exception>
     public DeleteRequestHandler<T, TArg, TReferences, TArgumentReferences> Delete<T, TArg, TReferences, TArgumentReferences>(
         IDynamoDBMarshaller<T, TArg, TReferences, TArgumentReferences> marshaller,
         Func<TArg, object> partitionKey,
@@ -114,6 +124,8 @@ public sealed class DynamoTable(string tableName, HandlerOptions? options = null
         where TReferences : IAttributeExpressionNameTracker
         where TArgumentReferences : IAttributeExpressionValueTracker<TArg>
     {
+        ArgumentNullException.ThrowIfNull(marshaller);
+
         return new(
             _tableName,
             _options,

@@ -38,10 +38,13 @@ public sealed record DeleteRequestHandler<T, TArg, TReferences, TArgumentReferen
     /// <summary>
     /// Requires <paramref name="condition"/> to be true for the existing item. Several conditions are combined with AND.
     /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="condition"/> is <see langword="null"/>.</exception>
     public DeleteRequestHandler<T, TArg, TReferences, TArgumentReferences> Condition(
         Func<TReferences, TArgumentReferences, string> condition
     )
     {
+        ArgumentNullException.ThrowIfNull(condition);
+
         var combined = ConditionBuilder.And(condition);
         return this with { ConditionBuilder = combined, Expressions = _marshaller.BuildExpressions([combined]) };
     }
@@ -49,8 +52,13 @@ public sealed record DeleteRequestHandler<T, TArg, TReferences, TArgumentReferen
     /// <summary>
     /// Changes optional settings, for example <c>x =&gt; x with { ReturnValues = ... }</c>. Other settings are kept.
     /// </summary>
-    public DeleteRequestHandler<T, TArg, TReferences, TArgumentReferences> Configure(Func<WriteSettings, WriteSettings> configure) =>
-        this with { Settings = configure(Settings) };
+    /// <exception cref="ArgumentNullException"><paramref name="configure"/> is <see langword="null"/>.</exception>
+    public DeleteRequestHandler<T, TArg, TReferences, TArgumentReferences> Configure(Func<WriteSettings, WriteSettings> configure)
+    {
+        ArgumentNullException.ThrowIfNull(configure);
+
+        return this with { Settings = configure(Settings) };
+    }
 
     /// <summary>
     /// Builds the request without sending it.

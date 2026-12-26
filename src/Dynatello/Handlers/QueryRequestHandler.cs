@@ -43,23 +43,36 @@ public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferenc
     /// <summary>
     /// Leaves out items that do not match, after they are read. Several filters are combined with AND.
     /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="filter"/> is <see langword="null"/>.</exception>
     public QueryRequestHandler<T, TArg, TReferences, TArgumentReferences> Filter(
         Func<TReferences, TArgumentReferences, string> filter
     )
     {
+        ArgumentNullException.ThrowIfNull(filter);
+
         var combined = FilterBuilder.And(filter);
         return this with { FilterBuilder = combined, Expressions = _marshaller.BuildExpressions([_keyCondition, combined]) };
     }
 
     /// <inheritdoc cref="QueryRequest.IndexName" />
-    public QueryRequestHandler<T, TArg, TReferences, TArgumentReferences> OnIndex(string indexName) =>
-        this with { IndexName = indexName };
+    /// <exception cref="ArgumentNullException"><paramref name="indexName"/> is <see langword="null"/>.</exception>
+    public QueryRequestHandler<T, TArg, TReferences, TArgumentReferences> OnIndex(string indexName)
+    {
+        ArgumentNullException.ThrowIfNull(indexName);
+
+        return this with { IndexName = indexName };
+    }
 
     /// <summary>
     /// Changes optional settings, for example <c>x =&gt; x with { ConsistentRead = ... }</c>. Other settings are kept.
     /// </summary>
-    public QueryRequestHandler<T, TArg, TReferences, TArgumentReferences> Configure(Func<QuerySettings, QuerySettings> configure) =>
-        this with { Settings = configure(Settings) };
+    /// <exception cref="ArgumentNullException"><paramref name="configure"/> is <see langword="null"/>.</exception>
+    public QueryRequestHandler<T, TArg, TReferences, TArgumentReferences> Configure(Func<QuerySettings, QuerySettings> configure)
+    {
+        ArgumentNullException.ThrowIfNull(configure);
+
+        return this with { Settings = configure(Settings) };
+    }
 
     /// <summary>
     /// Builds the request for the first page without sending it.

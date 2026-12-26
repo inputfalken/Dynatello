@@ -16,6 +16,7 @@ public sealed class HandlerOptions
     /// <summary>
     /// The client that sends the requests. Defaults to a shared <see cref="AmazonDynamoDBClient"/> created on first use.
     /// </summary>
+    /// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
     public IAmazonDynamoDB AmazonDynamoDB
     {
         get => field ?? DefaultClient.Value;
@@ -25,9 +26,10 @@ public sealed class HandlerOptions
     /// <summary>
     /// The pipelines around every request, where the first is the outermost.
     /// </summary>
+    /// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
     public IReadOnlyList<IRequestPipeline> RequestPipelines
     {
         get;
-        init => field = [.. value];
+        init => field = [.. value ?? throw new ArgumentNullException(nameof(value))];
     } = [];
 }

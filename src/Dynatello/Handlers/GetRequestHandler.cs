@@ -31,8 +31,13 @@ public sealed record GetRequestHandler<T, TArg> : IRequestHandler<TArg, T?>
     /// <summary>
     /// Changes optional settings, for example <c>x =&gt; x with { ConsistentRead = ... }</c>. Other settings are kept.
     /// </summary>
-    public GetRequestHandler<T, TArg> Configure(Func<GetSettings, GetSettings> configure) =>
-        this with { Settings = configure(Settings) };
+    /// <exception cref="ArgumentNullException"><paramref name="configure"/> is <see langword="null"/>.</exception>
+    public GetRequestHandler<T, TArg> Configure(Func<GetSettings, GetSettings> configure)
+    {
+        ArgumentNullException.ThrowIfNull(configure);
+
+        return this with { Settings = configure(Settings) };
+    }
 
     /// <summary>
     /// Builds the request without sending it.
