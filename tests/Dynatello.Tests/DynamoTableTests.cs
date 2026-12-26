@@ -1,4 +1,5 @@
 using Amazon.DynamoDBv2;
+using Amazon.DynamoDBv2.Model;
 using AutoFixture;
 using DynamoDBGenerator.Exceptions;
 using FluentAssertions;
@@ -85,6 +86,65 @@ public class DynamoTableTests
             .Configure(x => x with { ReturnConsumedCapacity = null })
             .Build(default)
             .ReturnValues.Should().Be(ReturnValue.ALL_OLD);
+    }
+
+    [Fact]
+    public void Steps_InAnyOrder_BuildTheSameRequest()
+    {
+        var table = new DynamoTable("TABLE");
+        var cat = Cat.Fixture.Create<Cat>();
+        var query = table.Query(Cat.QueryWithCuteness, (x, y) => $"{x.Id} = {y.Id}");
+        var put = table.Put(Cat.Put);
+        var delete = table.Delete(Cat.GetById, x => x);
+
+        query.Configure(x => x with { PageSize = 7 }).OnIndex("INDEX").Filter((x, _) => $"attribute_exists({x.Name})").Build(Argument)
+            .Should().BeEquivalentTo(
+                query.Filter((x, _) => $"attribute_exists({x.Name})").OnIndex("INDEX").Configure(x => x with { PageSize = 7 }).Build(Argument)
+            )
+            .And.BeEquivalentTo(new { Limit = 7, IndexName = "INDEX", FilterExpression = "attribute_exists(#Name)" });
+        put.Configure(_ => Write).Condition((x, _) => $"attribute_exists({x.Id})").Build(cat)
+            .Should().BeEquivalentTo(put.Condition((x, _) => $"attribute_exists({x.Id})").Configure(_ => Write).Build(cat))
+            .And.BeEquivalentTo(Write);
+        delete.Configure(_ => Write).Condition((x, _) => $"attribute_exists({x.Id})").Build(cat.Id)
+            .Should().BeEquivalentTo(delete.Condition((x, _) => $"attribute_exists({x.Id})").Configure(_ => Write).Build(cat.Id))
+            .And.BeEquivalentTo(Write);
+    }
+
+    [Fact]
+    public void Update_WholeArgumentAsValue_BuildsMapAndPartitionKey()
+    {
+        var arg = (Id: Guid.NewGuid(), HomeId: Guid.NewGuid());
+
+        new DynamoTable("TABLE").Update(Cat.UpdateHome, (_, y) => $"SET Home = {y}", y => y.Id).Build(arg)
+            .Should().BeEquivalentTo(
+                new
+                {
+                    Key = new Dictionary<string, AttributeValue> { ["Id"] = new() { S = $"{arg.Id}" } },
+                    ExpressionAttributeValues = new Dictionary<string, AttributeValue>
+                    {
+                        [":p1"] = new() { M = new() { ["Id"] = new() { S = $"{arg.Id}" }, ["HomeId"] = new() { S = $"{arg.HomeId}" } } },
+                    },
+                }
+            );
+    }
+
+    [Fact]
+    public void Create_NullArgument_ThrowsBeforeAnyRequest()
+    {
+        var table = new DynamoTable("TABLE");
+        Func<object>[] creates =
+        [
+            () => new DynamoTable(null!),
+            () => new HandlerOptions { AmazonDynamoDB = null! },
+            () => table.Put<Cat, Cat.CatNames, Cat.CatValues>(null!),
+            () => table.Query<Cat, Guid, Cat.CatNames, Cat.GuidValues>(null!, (x, y) => $"{x.Id} = {y}"),
+            () => table.Query(Cat.GetById, null!),
+            () => table.Query(Cat.GetById, (x, y) => $"{x.Id} = {y}").Filter(null!),
+            () => table.Update(Cat.GetById, null!, x => x),
+            () => table.Get(Cat.GetById, null!),
+        ];
+
+        Assert.All(creates, x => Assert.Throws<ArgumentNullException>(x));
     }
 
     [Fact]
