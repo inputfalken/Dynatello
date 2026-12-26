@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798289222548,
+  "lastUpdate": 1798289511046,
   "repoUrl": "https://github.com/inputfalken/Dynatello",
   "entries": {
     "Creating a Handler": [
@@ -54,6 +54,60 @@ window.BENCHMARK_DATA = {
             "value": 441.0669825077057,
             "unit": "ns",
             "range": "± 8.659925754102645"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "inputfalken@gmail.com",
+            "name": "Robert Andersson",
+            "username": "inputfalken"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "6964e7ba8865dfd4eae6d006f3be394d08b2df3e",
+          "message": "Improve the API documentation and check null arguments (#65)\n\n* Throw ArgumentNullException for every null argument\n\nExceptions name the argument of the called method. OnIndex no longer accepts null.\n\n* Improve the XML documentation of the public API",
+          "timestamp": "2026-12-26T13:47:36+01:00",
+          "tree_id": "845b13ac4cc87a289a85274e6285e68c0140030a",
+          "url": "https://github.com/inputfalken/Dynatello/commit/6964e7ba8865dfd4eae6d006f3be394d08b2df3e"
+        },
+        "date": 1798289510749,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.CreationBenchmarks.Create_Get",
+            "value": 50.68337553739548,
+            "unit": "ns",
+            "range": "± 0.3314348798513811"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.CreationBenchmarks.Create_Put",
+            "value": 187.4211611014146,
+            "unit": "ns",
+            "range": "± 1.9098792502173136"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.CreationBenchmarks.Create_Update",
+            "value": 398.59595578057423,
+            "unit": "ns",
+            "range": "± 2.760017179275399"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.CreationBenchmarks.Create_Delete",
+            "value": 47.97235336303711,
+            "unit": "ns",
+            "range": "± 0.6085662297948826"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.CreationBenchmarks.Create_Query",
+            "value": 475.6731024424235,
+            "unit": "ns",
+            "range": "± 4.8055820633756925"
           }
         ]
       }
