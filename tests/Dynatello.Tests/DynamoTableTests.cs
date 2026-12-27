@@ -195,12 +195,14 @@ public class DynamoTableTests
         query.Configure(x => x with { PageSize = 1 }).Build(Guid.Empty).Limit.Should().Be(1);
     }
 
-    [Fact]
-    public void Configure_Count_Throws()
+    [Theory]
+    [InlineData("COUNT")]
+    [InlineData("SPECIFIC_ATTRIBUTES")]
+    public void Configure_UnsupportedSelect_Throws(string value)
     {
         var query = TestTable.Create().Query(Cat.GetById, (x, y) => $"{x.Id} = {y}");
 
-        Assert.Throws<ArgumentOutOfRangeException>(() => query.Configure(x => x with { Select = Select.COUNT }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => query.Configure(x => x with { Select = value }));
     }
 
     [Theory]
