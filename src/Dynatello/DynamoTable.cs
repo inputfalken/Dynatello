@@ -14,7 +14,7 @@ namespace Dynatello;
 /// [DynamoDBMarshaller(AccessName = "ById", ArgumentType = typeof(string))]
 /// public partial record Order([property: DynamoDBHashKey] string Id, string CustomerId, decimal Total);
 ///
-/// var orders = new DynamoTable("Orders");
+/// var orders = new DynamoTable("Orders", new() { AmazonDynamoDB = client });
 /// var create = orders.Put(Order.Save).Condition((db, _) => $"attribute_not_exists({db.Id})");
 /// var get = orders.Get(Order.ById, id => id);
 ///
@@ -23,12 +23,18 @@ namespace Dynatello;
 /// </code>
 /// </example>
 /// <param name="tableName">The name of the table.</param>
-/// <param name="options">The client and pipelines for every handler of the table. A default client is used when left out.</param>
-/// <exception cref="ArgumentNullException"><paramref name="tableName"/> is <see langword="null"/>.</exception>
-public sealed class DynamoTable(string tableName, HandlerOptions? options = null)
+/// <param name="options">The client and pipelines for every handler of the table.</param>
+/// <exception cref="ArgumentNullException"><paramref name="tableName"/> or <paramref name="options"/> is <see langword="null"/>.</exception>
+/// <exception cref="ArgumentException"><paramref name="tableName"/> is empty.</exception>
+public sealed class DynamoTable(string tableName, HandlerOptions options)
 {
-    private readonly string _tableName = tableName ?? throw new ArgumentNullException(nameof(tableName));
-    private readonly HandlerOptions _options = options ?? new();
+    private readonly string _tableName = tableName switch
+    {
+        null => throw new ArgumentNullException(nameof(tableName)),
+        "" => throw new ArgumentException("The table must have a name.", nameof(tableName)),
+        _ => tableName,
+    };
+    private readonly HandlerOptions _options = options ?? throw new ArgumentNullException(nameof(options));
 
     /// <summary>
     /// Creates a handler that returns every item matching <paramref name="keyCondition"/>.

@@ -18,7 +18,7 @@ public partial class ToUpdateItemRequestTests
     [Fact]
     public void ArgumentTypeProvided_WithConditionExpression_ShouldIncludeUpdateAndConditionExpressionFields()
     {
-        var update = new DynamoTable("TABLE")
+        var update = TestTable.Create()
             .Update(
                 UpdateEmail,
                 (x, y) => $"SET {x.Email} = {y.UserEmail}, {x.Metadata.ModifiedAt} = {y.TimeStamp}",
@@ -93,7 +93,7 @@ public partial class ToUpdateItemRequestTests
     [Fact]
     public void ArgumentTypeProvided_WithoutConditionExpression_ShouldOnlyIncludeUpdateExpressionFields()
     {
-        var builder = new DynamoTable("TABLE")
+        var builder = TestTable.Create()
             .Update(
                 UpdateEmail,
                 (x, y) => $"SET {x.Email} = {y.UserEmail}, {x.Metadata.ModifiedAt} = {y.TimeStamp}",

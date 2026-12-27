@@ -10,7 +10,7 @@ public class ToQueryRequestTests
     [Fact]
     public void Build_Request()
     {
-        var builder = new DynamoTable("TABLE")
+        var builder = TestTable.Create()
             .Query(Cat.QueryWithCuteness, (x, y) => $"{x.Id} = {y.Id}");
         Cat.Fixture.CreateMany<(Guid Id, double MinimumCuteness)>(10)
             .Should()
@@ -44,7 +44,7 @@ public class ToQueryRequestTests
     [Fact]
     public void Build_Request_FilterExpression()
     {
-        var builder = new DynamoTable("TABLE")
+        var builder = TestTable.Create()
             .Query(Cat.QueryWithCuteness, (x, y) => $"{x.Id} = {y.Id}")
             .Filter((x, y) => $"{x.Cuteness} > {y.MinimumCuteness}");
         Cat.Fixture.CreateMany<(Guid Id, double MinimumCuteness)>(10)

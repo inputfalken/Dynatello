@@ -15,15 +15,16 @@ public sealed record WriteSettings
     /// <list type="bullet">
     /// <item><term><c>ALL_OLD</c></term><description>The item before the request.</description></item>
     /// <item><term><c>ALL_NEW</c></term><description>The item after the update. Not supported by put and delete.</description></item>
-    /// <item>
-    /// <term><c>UPDATED_OLD</c>, <c>UPDATED_NEW</c></term>
-    /// <description>
-    /// The updated attributes. Not supported by put and delete. Sending throws after the update when another member is not nullable.
-    /// </description>
-    /// </item>
     /// </list>
     /// </remarks>
-    public ReturnValue? ReturnValues { get; init; }
+    /// <exception cref="ArgumentOutOfRangeException">The value is <c>UPDATED_OLD</c> or <c>UPDATED_NEW</c>, which only return some of the attributes.</exception>
+    public ReturnValue? ReturnValues
+    {
+        get;
+        init => field = value == ReturnValue.UPDATED_OLD || value == ReturnValue.UPDATED_NEW
+            ? throw new ArgumentOutOfRangeException(nameof(value), value, "Use ALL_OLD, or ALL_NEW for updates, to return the whole item.")
+            : value;
+    }
 
     /// <summary>
     /// Gets or initializes whether a failed condition returns the existing item in <see cref="ConditionalCheckFailedException.Item"/>.

@@ -11,7 +11,7 @@ public class ToGetItemRequestTests
     public void Build_Request_CompositeKeys_InvalidRange()
     {
         var act = () =>
-            new DynamoTable("TABLE")
+            TestTable.Create()
                 .Get(Cat.GetByCompositeInvalidRange, x => x.Id, x => x.HomeId)
                 .Build((Guid.Empty, ""));
 
@@ -24,7 +24,7 @@ public class ToGetItemRequestTests
     public void Build_Request_WithInvalidPartitionKey()
     {
         var act = () =>
-            new DynamoTable("TABLE")
+            TestTable.Create()
                 .Get(Cat.GetByInvalidPartition, x => x)
                 .Build("TEST");
 
@@ -36,7 +36,7 @@ public class ToGetItemRequestTests
     [Fact]
     public void Build_Request_PartitionKeyOnly()
     {
-        var getCatByPartitionKey = new DynamoTable("TABLE")
+        var getCatByPartitionKey = TestTable.Create()
             .Get(Cat.GetById, x => x);
 
         Cat.Fixture.CreateMany<Guid>()
@@ -64,7 +64,7 @@ public class ToGetItemRequestTests
     [Fact]
     public void Build_Request_CompositeKeys()
     {
-        var getCatByCompositeKeys = new DynamoTable("TABLE")
+        var getCatByCompositeKeys = TestTable.Create()
             .Get(Cat.GetByCompositeKey, x => x.Id, x => x.HomeId);
 
         Cat.Fixture.CreateMany<(Guid PartitionKey, Guid RangeKey)>()

@@ -118,12 +118,12 @@ public class HandlerBehaviourTests
     }
 
     [Fact]
-    public async Task Update_PartialAttributes_Throws()
+    public async Task Update_ItemWithoutRequiredMember_Throws()
     {
         var client = new FakeClient { Attributes = new() { ["HomeId"] = new($"{Key.HomeId}") } };
         var handler = new DynamoTable("TABLE", new() { AmazonDynamoDB = client })
             .Update(Cat.UpdateHome, (db, arg) => $"SET {db.HomeId} = {arg.HomeId}", x => x.Id)
-            .Configure(x => x with { ReturnValues = ReturnValue.UPDATED_NEW });
+            .Configure(x => x with { ReturnValues = ReturnValue.ALL_NEW });
 
         await Assert.ThrowsAsync<DynamoDBMarshallingException>(() => handler.SendAsync(Key, CancellationToken.None));
     }
@@ -251,6 +251,15 @@ public class HandlerBehaviourTests
     public async Task SendPage_NoItemsInResponse_ReturnsEmptyLastPage()
     {
         var page = await Query(new() { AmazonDynamoDB = new FakeClient() }).SendPageAsync(QueryArgument, null, CancellationToken.None);
+
+        Assert.Empty(page.Items);
+        Assert.Null(page.NextKey);
+    }
+
+    [Fact]
+    public void QueryPage_Default_IsEmptyLastPage()
+    {
+        var page = default(QueryPage<Cat>);
 
         Assert.Empty(page.Items);
         Assert.Null(page.NextKey);

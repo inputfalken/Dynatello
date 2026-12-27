@@ -7,19 +7,13 @@ namespace Dynatello;
 /// </summary>
 public sealed class HandlerOptions
 {
-    // PublicationOnly retries when creating the client fails, instead of caching the exception.
-    private static readonly Lazy<AmazonDynamoDBClient> DefaultClient = new(
-        () => new AmazonDynamoDBClient(),
-        LazyThreadSafetyMode.PublicationOnly
-    );
-
     /// <summary>
-    /// Gets or initializes the client that sends the requests. Defaults to a shared <see cref="AmazonDynamoDBClient"/> created on first use.
+    /// Gets or initializes the client that sends the requests.
     /// </summary>
     /// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
-    public IAmazonDynamoDB AmazonDynamoDB
+    public required IAmazonDynamoDB AmazonDynamoDB
     {
-        get => field ?? DefaultClient.Value;
+        get;
         init => field = value ?? throw new ArgumentNullException(nameof(value));
     }
 
