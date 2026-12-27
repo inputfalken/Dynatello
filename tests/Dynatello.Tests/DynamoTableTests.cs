@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Amazon.DynamoDBv2;
 using Amazon.DynamoDBv2.Model;
 using AutoFixture;
@@ -165,6 +166,13 @@ public class DynamoTableTests
         ];
 
         Assert.All(creates, x => Assert.Throws<ArgumentNullException>(x.Parameter, x.Create));
+    }
+
+    [Fact]
+    public void HandlerOptions_Client_IsRequired()
+    {
+        typeof(HandlerOptions).GetProperty(nameof(HandlerOptions.AmazonDynamoDB))
+            .Should().BeDecoratedWith<RequiredMemberAttribute>();
     }
 
     [Fact]
