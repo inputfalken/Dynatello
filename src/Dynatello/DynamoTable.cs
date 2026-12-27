@@ -114,14 +114,48 @@ public sealed class DynamoTable(string tableName, HandlerOptions options)
     /// <param name="marshaller">The marshaller that is generated for the type, such as <c>Order.Save</c>. Its <c>ArgumentType</c> must be left out.</param>
     /// <returns>The new handler.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="marshaller"/> is <see langword="null"/>.</exception>
-    public PutRequestHandler<T, TReferences, TArgumentReferences> Put<T, TReferences, TArgumentReferences>(
+    public PutRequestHandler<T, T, TReferences, TArgumentReferences> Put<T, TReferences, TArgumentReferences>(
         IDynamoDBMarshaller<T, T, TReferences, TArgumentReferences> marshaller
     )
         where T : class
         where TReferences : IAttributeExpressionNameTracker
         where TArgumentReferences : IAttributeExpressionValueTracker<T>
     {
-        return new(_tableName, _options, marshaller);
+        return new(_tableName, _options, marshaller, static x => x);
+    }
+
+    /// <summary>
+    /// Creates a handler that saves an item from the argument and replaces any existing item with the same key.
+    /// </summary>
+    /// <remarks>
+    /// Use it when a condition needs values that are not saved in the item.
+    /// Sending returns <see langword="null"/> unless <see cref="WriteSettings.ReturnValues"/> is set to <c>ALL_OLD</c>.
+    /// </remarks>
+    /// <typeparam name="T">The type of the item.</typeparam>
+    /// <typeparam name="TArg">The type of the argument that the request is built from.</typeparam>
+    /// <typeparam name="TReferences">The generated type with the attribute names of <typeparamref name="T"/>.</typeparam>
+    /// <typeparam name="TArgumentReferences">The generated type with the values of <typeparamref name="TArg"/>.</typeparam>
+    /// <param name="marshaller">The marshaller that is generated for the type, such as <c>Order.Replace</c>.</param>
+    /// <param name="item">A function that selects the item from the argument.</param>
+    /// <returns>The new handler.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="marshaller"/> or <paramref name="item"/> is <see langword="null"/>.</exception>
+    /// <example>
+    /// <code>
+    /// // Replace has ArgumentType = typeof((Order Order, decimal ExpectedTotal))
+    /// var replace = orders
+    ///     .Put(Order.Replace, arg => arg.Order)
+    ///     .Condition((db, arg) => $"{db.Total} = {arg.ExpectedTotal}");
+    /// </code>
+    /// </example>
+    public PutRequestHandler<T, TArg, TReferences, TArgumentReferences> Put<T, TArg, TReferences, TArgumentReferences>(
+        IDynamoDBMarshaller<T, TArg, TReferences, TArgumentReferences> marshaller,
+        Func<TArg, T> item
+    )
+        where T : class
+        where TReferences : IAttributeExpressionNameTracker
+        where TArgumentReferences : IAttributeExpressionValueTracker<TArg>
+    {
+        return new(_tableName, _options, marshaller, item);
     }
 
     /// <summary>

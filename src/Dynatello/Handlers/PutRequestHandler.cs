@@ -8,32 +8,37 @@ namespace Dynatello;
 /// Saves one item. Each step returns a new handler.
 /// </summary>
 /// <typeparam name="T">The type of the item.</typeparam>
+/// <typeparam name="TArg">The type of the argument that the request is built from.</typeparam>
 /// <typeparam name="TReferences">The generated type with the attribute names of <typeparamref name="T"/>.</typeparam>
-/// <typeparam name="TArgumentReferences">The generated type with the values of <typeparamref name="T"/>.</typeparam>
-public sealed record PutRequestHandler<T, TReferences, TArgumentReferences> : IDynamoRequestHandler<T, T?>
+/// <typeparam name="TArgumentReferences">The generated type with the values of <typeparamref name="TArg"/>.</typeparam>
+public sealed record PutRequestHandler<T, TArg, TReferences, TArgumentReferences> : IDynamoRequestHandler<TArg, T?>
     where T : class
     where TReferences : IAttributeExpressionNameTracker
-    where TArgumentReferences : IAttributeExpressionValueTracker<T>
+    where TArgumentReferences : IAttributeExpressionValueTracker<TArg>
 {
     private readonly string _tableName;
     private readonly Func<PutItemRequest, CancellationToken, Task<PutItemResponse>> _send;
-    private readonly IDynamoDBMarshaller<T, T, TReferences, TArgumentReferences> _marshaller;
+    private readonly IDynamoDBMarshaller<T, TArg, TReferences, TArgumentReferences> _marshaller;
+    private readonly Func<TArg, T> _item;
 
     internal PutRequestHandler(
         string tableName,
         HandlerOptions options,
-        IDynamoDBMarshaller<T, T, TReferences, TArgumentReferences> marshaller
+        IDynamoDBMarshaller<T, TArg, TReferences, TArgumentReferences> marshaller,
+        Func<TArg, T> item
     )
     {
         ArgumentNullException.ThrowIfNull(marshaller);
+        ArgumentNullException.ThrowIfNull(item);
         _tableName = tableName;
         _send = options.Sender<PutItemRequest, PutItemResponse>(static (x, y, z) => x.PutItemAsync(y, z));
         _marshaller = marshaller;
+        _item = item;
     }
 
     private Func<TReferences, TArgumentReferences, string>? ConditionBuilder { get; init; }
 
-    private RequestExpressions<T>? Expressions { get; init; }
+    private RequestExpressions<TArg>? Expressions { get; init; }
 
     private WriteSettings Settings { get; init; } = new();
 
@@ -47,7 +52,7 @@ public sealed record PutRequestHandler<T, TReferences, TArgumentReferences> : ID
     /// <returns>A new handler with the condition.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="condition"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The function returns <see langword="null"/>, or its braces contain something else than names and values from its parameters.</exception>
-    public PutRequestHandler<T, TReferences, TArgumentReferences> Condition(
+    public PutRequestHandler<T, TArg, TReferences, TArgumentReferences> Condition(
         Func<TReferences, TArgumentReferences, FormattableString> condition
     )
     {
@@ -64,7 +69,7 @@ public sealed record PutRequestHandler<T, TReferences, TArgumentReferences> : ID
     /// <returns>A new handler with the changed settings.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="configure"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><see cref="WriteSettings.ReturnValues"/> is <c>ALL_NEW</c>, which only updates support.</exception>
-    public PutRequestHandler<T, TReferences, TArgumentReferences> Configure(Func<WriteSettings, WriteSettings> configure)
+    public PutRequestHandler<T, TArg, TReferences, TArgumentReferences> Configure(Func<WriteSettings, WriteSettings> configure)
     {
         ArgumentNullException.ThrowIfNull(configure);
 
@@ -80,13 +85,13 @@ public sealed record PutRequestHandler<T, TReferences, TArgumentReferences> : ID
     /// </summary>
     /// <param name="arg">The argument that the request is built from.</param>
     /// <returns>The request, before any pipeline runs.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="arg"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentNullException">The item is <see langword="null"/>.</exception>
     /// <exception cref="DynamoDBGenerator.Exceptions.DynamoDBMarshallingException">The argument cannot be converted.</exception>
-    public PutItemRequest Build(T arg) =>
+    public PutItemRequest Build(TArg arg) =>
         new()
         {
             TableName = _tableName,
-            Item = _marshaller.Marshall(arg),
+            Item = _marshaller.Marshall(_item(arg)),
             ConditionExpression = Expressions?[0],
             ExpressionAttributeNames = Expressions?.Names(),
             ExpressionAttributeValues = Expressions?.Values(arg),
@@ -98,7 +103,7 @@ public sealed record PutRequestHandler<T, TReferences, TArgumentReferences> : ID
 
     /// <inheritdoc />
     /// <returns>A task that, when awaited, produces the item selected by <see cref="WriteSettings.ReturnValues"/>, or <see langword="null"/> when there is none.</returns>
-    public async Task<T?> SendAsync(T arg, CancellationToken cancellationToken)
+    public async Task<T?> SendAsync(TArg arg, CancellationToken cancellationToken)
     {
         var response = await _send(Build(arg), cancellationToken).ConfigureAwait(false);
 

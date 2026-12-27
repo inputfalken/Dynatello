@@ -150,6 +150,8 @@ public class DynamoTableTests
             ("marshaller", () => table.Put<Cat, Cat.CatNames, Cat.CatValues>(null!)),
             ("marshaller", () => table.Update<Cat, Guid, Cat.CatNames, Cat.GuidValues>(null!, (x, y) => $"SET {x.HomeId} = {y}", x => x)),
             ("marshaller", () => table.Delete<Cat, Guid, Cat.CatNames, Cat.GuidValues>(null!, x => x)),
+            ("marshaller", () => table.Put<Cat, Cat, Cat.CatNames, Cat.CatValues>(null!, x => x)),
+            ("item", () => table.Put(Cat.Put, null!)),
             ("partitionKey", () => table.Get(Cat.GetById, null!)),
             ("keyCondition", () => table.Query(Cat.GetById, null!)),
             ("update", () => table.Update(Cat.GetById, null!, x => x)),
