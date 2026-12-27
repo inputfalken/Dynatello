@@ -1,3 +1,4 @@
+using System.Globalization;
 using Amazon.DynamoDBv2.Model;
 using DynamoDBGenerator;
 
@@ -36,6 +37,38 @@ internal static class MarshallerExtensions
             string[] expressions = [.. builders.Select(x => x(names, values))];
 
             return new(expressions, names.AccessedNames().ToDictionary(), values);
+        }
+    }
+
+    extension<TReferences, TArgumentReferences>(Func<TReferences, TArgumentReferences, FormattableString> source)
+        where TReferences : IAttributeExpressionNameTracker
+    {
+        internal Func<TReferences, TArgumentReferences, string> Checked(string paramName)
+        {
+            return (names, values) => source(names, values) is { } expression
+                ? Format(expression, names)
+                : throw new ArgumentException("The function must return an expression.", paramName);
+
+            string Format(FormattableString expression, TReferences names) =>
+                string.Format(
+                    CultureInfo.InvariantCulture,
+                    expression.Format,
+                    [.. expression.GetArguments().Select((x, i) => x switch
+                    {
+                        FormattableString part => Format(part, names),
+                        _ when x?.ToString() is { } text && (IsValue(text) || IsName(text, names)) => text,
+                        _ => throw new ArgumentException(
+                            $"Only names and values from the parameters of the function can be used in braces, but {{{i}}} in '{expression.Format}' is something else. Add other values to the argument.",
+                            paramName
+                        ),
+                    })]
+                );
+
+            static bool IsValue(string text) =>
+                text is [':', _, ..] && text.Skip(1).All(x => char.IsAsciiLetterOrDigit(x) || x is '_');
+
+            static bool IsName(string text, TReferences names) =>
+                text.Split('.').All(x => names.AccessedNames().Any(y => y.Key == x));
         }
     }
 

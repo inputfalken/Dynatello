@@ -24,7 +24,7 @@ public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferenc
         string tableName,
         HandlerOptions options,
         IDynamoDBMarshaller<T, TArg, TReferences, TArgumentReferences> marshaller,
-        Func<TReferences, TArgumentReferences, string> keyCondition
+        Func<TReferences, TArgumentReferences, FormattableString> keyCondition
     )
     {
         ArgumentNullException.ThrowIfNull(marshaller);
@@ -32,8 +32,8 @@ public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferenc
         _tableName = tableName;
         _send = options.Sender<QueryRequest, QueryResponse>(static (x, y, z) => x.QueryAsync(y, z));
         _marshaller = marshaller;
-        _keyCondition = keyCondition;
-        Expressions = marshaller.BuildExpressions([keyCondition]);
+        _keyCondition = keyCondition.Checked(nameof(keyCondition));
+        Expressions = marshaller.BuildExpressions([_keyCondition]);
     }
 
     private Func<TReferences, TArgumentReferences, string>? FilterBuilder { get; init; }
@@ -53,13 +53,14 @@ public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferenc
     /// <param name="filter">A function that builds the filter from the attribute names and the values of the argument.</param>
     /// <returns>A new handler with the filter.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="filter"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The function returns <see langword="null"/>, or its braces contain something else than names and values from its parameters.</exception>
     public QueryRequestHandler<T, TArg, TReferences, TArgumentReferences> Filter(
-        Func<TReferences, TArgumentReferences, string> filter
+        Func<TReferences, TArgumentReferences, FormattableString> filter
     )
     {
         ArgumentNullException.ThrowIfNull(filter);
 
-        var combined = FilterBuilder.And(filter);
+        var combined = FilterBuilder.And(filter.Checked(nameof(filter)));
         return this with { FilterBuilder = combined, Expressions = _marshaller.BuildExpressions([_keyCondition, combined]) };
     }
 
