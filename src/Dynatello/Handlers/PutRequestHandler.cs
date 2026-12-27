@@ -51,7 +51,7 @@ public sealed record PutRequestHandler<T, TArg, TReferences, TArgumentReferences
     /// <param name="condition">A function that builds the condition from the attribute names and the values of the argument.</param>
     /// <returns>A new handler with the condition.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="condition"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentException">The function returns <see langword="null"/>, or its braces contain something else than names and values from its parameters.</exception>
+    /// <exception cref="ArgumentException">The function returns <see langword="null"/>, or its braces contain anything other than names and values from its parameters.</exception>
     public PutRequestHandler<T, TArg, TReferences, TArgumentReferences> Condition(
         Func<TReferences, TArgumentReferences, FormattableString> condition
     )

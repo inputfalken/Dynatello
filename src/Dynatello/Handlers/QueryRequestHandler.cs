@@ -53,7 +53,7 @@ public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferenc
     /// <param name="filter">A function that builds the filter from the attribute names and the values of the argument.</param>
     /// <returns>A new handler with the filter.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="filter"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentException">The function returns <see langword="null"/>, or its braces contain something else than names and values from its parameters.</exception>
+    /// <exception cref="ArgumentException">The function returns <see langword="null"/>, or its braces contain anything other than names and values from its parameters.</exception>
     public QueryRequestHandler<T, TArg, TReferences, TArgumentReferences> Filter(
         Func<TReferences, TArgumentReferences, FormattableString> filter
     )

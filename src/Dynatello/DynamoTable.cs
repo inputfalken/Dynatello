@@ -52,7 +52,7 @@ public sealed class DynamoTable(string tableName, HandlerOptions options)
     /// <param name="keyCondition">A function that builds the key condition from the attribute names and the values of the argument.</param>
     /// <returns>The new handler.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="marshaller"/> or <paramref name="keyCondition"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentException">The function returns <see langword="null"/>, or its braces contain something else than names and values from its parameters.</exception>
+    /// <exception cref="ArgumentException">The function returns <see langword="null"/>, or its braces contain anything other than names and values from its parameters.</exception>
     /// <example>
     /// <code>
     /// // FindByCustomer has ArgumentType = typeof((string CustomerId, decimal MinTotal))
@@ -176,7 +176,7 @@ public sealed class DynamoTable(string tableName, HandlerOptions options)
     /// <param name="rangeKey">A function that selects the range key from the argument, with the same type as in <typeparamref name="T"/>. Required when the table has a range key.</param>
     /// <returns>The new handler.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="marshaller"/>, <paramref name="update"/> or <paramref name="partitionKey"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentException">The function returns <see langword="null"/>, or its braces contain something else than names and values from its parameters.</exception>
+    /// <exception cref="ArgumentException">The function returns <see langword="null"/>, or its braces contain anything other than names and values from its parameters.</exception>
     /// <example>
     /// <code>
     /// // ChangeTotal has ArgumentType = typeof((string Id, decimal Total))
