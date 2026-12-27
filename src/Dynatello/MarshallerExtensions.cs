@@ -66,7 +66,7 @@ internal static class MarshallerExtensions
                 );
 
             static bool IsValue(string text) =>
-                text is [':', _, ..] && text.Skip(1).All(x => char.IsAsciiLetterOrDigit(x) || x is '_');
+                text is [':', _, ..] && text.Skip(1).All(char.IsAsciiLetterOrDigit);
 
             static bool IsName(string text, TReferences names) =>
                 text.Split('.').All(x => names.AccessedNames().Any(y => y.Key == x));
