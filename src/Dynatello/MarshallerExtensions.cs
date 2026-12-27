@@ -58,7 +58,8 @@ internal static class MarshallerExtensions
                         FormattableString part => Format(part, names),
                         _ when x?.ToString() is { } text && (IsValue(text) || IsName(text, names)) => text,
                         _ => throw new ArgumentException(
-                            $"Only names and values from the parameters of the function can be used in braces, but {{{i}}} in '{expression.Format}' is something else. Add other values to the argument.",
+                            $"Only names and values from the parameters of the function can be used in braces, but {{{i}}} in '{expression.Format}' is something else. " +
+                            "Add other values to the argument. A method that builds a part of the expression must return FormattableString, and a list position needs FormattableStringFactory.Create.",
                             paramName
                         ),
                     })]

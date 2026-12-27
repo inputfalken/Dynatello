@@ -6,9 +6,15 @@ namespace Dynatello;
 /// Creates request handlers for one table. Handlers are immutable and meant to be created once and reused.
 /// </summary>
 /// <remarks>
+/// <para>
 /// Expressions are built when the handler is created. Only the names and values that the function gets can be used in braces,
-/// so add every other value to the argument, also constants. Never use text from a user in an expression, because text that
-/// looks like a used name or value, such as <c>#Id</c> or <c>:p1</c>, is not refused.
+/// so add every other value to the argument, also constants. A method that builds a part of an expression must return
+/// <see cref="FormattableString"/>. Put the part in parentheses when it contains <c>OR</c>.
+/// </para>
+/// <para>
+/// Never use text from a user in an expression, because text that equals a used name, such as <c>#Id</c>, or that looks like
+/// a value, such as <c>:p1</c>, is not refused.
+/// </para>
 /// </remarks>
 /// <example>
 /// <code>
@@ -52,7 +58,7 @@ public sealed class DynamoTable(string tableName, HandlerOptions options)
     /// <param name="keyCondition">A function that builds the key condition from the attribute names and the values of the argument.</param>
     /// <returns>The new handler.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="marshaller"/> or <paramref name="keyCondition"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentException">The function returns <see langword="null"/>, or its braces contain anything other than names and values from its parameters.</exception>
+    /// <exception cref="ArgumentException">The function returns <see langword="null"/>, or its braces contain anything other than names, values and <see cref="FormattableString"/> parts.</exception>
     /// <example>
     /// <code>
     /// // FindByCustomer has ArgumentType = typeof((string CustomerId, decimal MinTotal))
@@ -176,7 +182,7 @@ public sealed class DynamoTable(string tableName, HandlerOptions options)
     /// <param name="rangeKey">A function that selects the range key from the argument, with the same type as in <typeparamref name="T"/>. Required when the table has a range key.</param>
     /// <returns>The new handler.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="marshaller"/>, <paramref name="update"/> or <paramref name="partitionKey"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentException">The function returns <see langword="null"/>, or its braces contain anything other than names and values from its parameters.</exception>
+    /// <exception cref="ArgumentException">The function returns <see langword="null"/>, or its braces contain anything other than names, values and <see cref="FormattableString"/> parts.</exception>
     /// <example>
     /// <code>
     /// // ChangeTotal has ArgumentType = typeof((string Id, decimal Total))
