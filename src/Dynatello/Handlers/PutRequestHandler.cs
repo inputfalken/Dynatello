@@ -69,7 +69,7 @@ public sealed record PutRequestHandler<T, TReferences, TArgumentReferences> : ID
 
         var settings = configure(Settings);
         if (settings.ReturnValues == ReturnValue.ALL_NEW)
-            throw new ArgumentException("ReturnValues can only be ALL_NEW for updates.", nameof(configure));
+            throw new ArgumentException("Only updates support ALL_NEW. Use ALL_OLD to return the item before the request.", nameof(configure));
 
         return this with { Settings = settings };
     }

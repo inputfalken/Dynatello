@@ -42,7 +42,7 @@ public sealed record QuerySettings
     {
         get;
         init => field = value == Amazon.DynamoDBv2.Select.COUNT
-            ? throw new ArgumentOutOfRangeException(nameof(value), value, "To count items, set COUNT on the request from Build and send it with the client.")
+            ? throw new ArgumentOutOfRangeException(nameof(value), value, "To count items, set COUNT on the request from Build, send it with the client and add up every page.")
             : value;
     }
 

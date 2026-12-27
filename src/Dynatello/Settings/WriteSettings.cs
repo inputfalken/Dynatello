@@ -22,7 +22,7 @@ public sealed record WriteSettings
     {
         get;
         init => field = value == ReturnValue.UPDATED_OLD || value == ReturnValue.UPDATED_NEW
-            ? throw new ArgumentOutOfRangeException(nameof(value), value, "Use ALL_OLD or ALL_NEW to return the whole item.")
+            ? throw new ArgumentOutOfRangeException(nameof(value), value, "Use ALL_OLD, or ALL_NEW for updates, to return the whole item.")
             : value;
     }
 
