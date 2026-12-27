@@ -12,4 +12,14 @@ namespace Dynatello;
 public readonly record struct QueryPage<T>(
     ImmutableArray<T> Items,
     IReadOnlyDictionary<string, AttributeValue>? NextKey
-);
+)
+{
+    /// <summary>
+    /// Gets or initializes the items of the page. Can be empty even when there are more pages.
+    /// </summary>
+    public ImmutableArray<T> Items
+    {
+        get => field.IsDefault ? [] : field;
+        init;
+    } = Items;
+}

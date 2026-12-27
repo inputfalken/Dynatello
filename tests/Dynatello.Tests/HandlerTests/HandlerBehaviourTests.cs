@@ -256,6 +256,15 @@ public class HandlerBehaviourTests
         Assert.Null(page.NextKey);
     }
 
+    [Fact]
+    public void QueryPage_Default_IsEmptyLastPage()
+    {
+        var page = default(QueryPage<Cat>);
+
+        Assert.Empty(page.Items);
+        Assert.Null(page.NextKey);
+    }
+
     private sealed class TablePrefixer : IRequestPipeline
     {
         public Task<AmazonWebServiceResponse> InvokeAsync(
