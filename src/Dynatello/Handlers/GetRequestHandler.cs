@@ -7,7 +7,7 @@ namespace Dynatello;
 /// </summary>
 /// <typeparam name="T">The type of the item.</typeparam>
 /// <typeparam name="TArg">The type of the argument that the request is built from.</typeparam>
-public sealed record GetRequestHandler<T, TArg> : IRequestHandler<TArg, T?>
+public sealed record GetRequestHandler<T, TArg> : IDynamoRequestHandler<TArg, T?>
     where T : class
 {
     private readonly string _tableName;

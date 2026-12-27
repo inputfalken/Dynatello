@@ -7,7 +7,7 @@ namespace Dynatello;
 /// </summary>
 /// <typeparam name="TArg">The type of the argument that the query is built from.</typeparam>
 /// <typeparam name="T">The type of the items.</typeparam>
-public interface IQueryRequestHandler<in TArg, T> : IRequestHandler<TArg, IReadOnlyList<T>>
+public interface IQueryRequestHandler<in TArg, T> : IDynamoRequestHandler<TArg, IReadOnlyList<T>>
 {
     /// <summary>
     /// Returns the items while they are read. The next page is requested only when it is needed.

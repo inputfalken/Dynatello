@@ -9,9 +9,9 @@ public class SendBenchmarks
     private static readonly Order Order = Orders.Create();
     private static readonly StubClient Client = new(Order.Save.Marshall(Order), pageSize: 25, pages: 4);
 
-    private readonly IRequestHandler<string, Order?> _get = Get(pipelines: 0);
-    private readonly IRequestHandler<string, Order?> _getWithOnePipeline = Get(pipelines: 1);
-    private readonly IRequestHandler<string, Order?> _getWithThreePipelines = Get(pipelines: 3);
+    private readonly IDynamoRequestHandler<string, Order?> _get = Get(pipelines: 0);
+    private readonly IDynamoRequestHandler<string, Order?> _getWithOnePipeline = Get(pipelines: 1);
+    private readonly IDynamoRequestHandler<string, Order?> _getWithThreePipelines = Get(pipelines: 3);
     private readonly IQueryRequestHandler<string, Order> _query = Table(pipelines: 0)
         .Query(Order.ByCustomer, (db, arg) => $"{db.CustomerId} = {arg}")
         .OnIndex(Order.CustomerIndex);
@@ -41,7 +41,7 @@ public class SendBenchmarks
     [Benchmark]
     public Task<QueryPage<Order>> Query_SendPage() => _query.SendPageAsync(Order.CustomerId, null, CancellationToken.None);
 
-    private static IRequestHandler<string, Order?> Get(int pipelines) => Table(pipelines).Get(Order.ById, x => x);
+    private static IDynamoRequestHandler<string, Order?> Get(int pipelines) => Table(pipelines).Get(Order.ById, x => x);
 
     private static DynamoTable Table(int pipelines) => new(
         Order.TableName,

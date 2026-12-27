@@ -3,15 +3,15 @@ using Dynatello;
 
 public sealed partial class DynamoDBEmployeeRepository
 {
-    private readonly IRequestHandler<(string department, string email), Employee?> _getEmployee;
-    private readonly IRequestHandler<(string department, string email), Employee?> _deleteEmployee;
-    private readonly IRequestHandler<string, IReadOnlyList<Employee>> _queryByEmail;
-    private readonly IRequestHandler<Employee, Employee?> _createEmployee;
-    private readonly IRequestHandler<
+    private readonly IDynamoRequestHandler<(string department, string email), Employee?> _getEmployee;
+    private readonly IDynamoRequestHandler<(string department, string email), Employee?> _deleteEmployee;
+    private readonly IDynamoRequestHandler<string, IReadOnlyList<Employee>> _queryByEmail;
+    private readonly IDynamoRequestHandler<Employee, Employee?> _createEmployee;
+    private readonly IDynamoRequestHandler<
         (string Department, string EmailPrefix, DateTime MustBeLessThan),
         IReadOnlyList<Employee>
     > _queryByDepartment;
-    private readonly IRequestHandler<
+    private readonly IDynamoRequestHandler<
         (string Department, string Email, string NewLastname),
         Employee?
     > _updateLastname;

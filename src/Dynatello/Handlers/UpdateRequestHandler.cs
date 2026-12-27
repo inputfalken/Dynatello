@@ -10,7 +10,7 @@ namespace Dynatello;
 /// <typeparam name="TArg">The type of the argument that the request is built from.</typeparam>
 /// <typeparam name="TReferences">The generated type with the attribute names of <typeparamref name="T"/>.</typeparam>
 /// <typeparam name="TArgumentReferences">The generated type with the values of <typeparamref name="TArg"/>.</typeparam>
-public sealed record UpdateRequestHandler<T, TArg, TReferences, TArgumentReferences> : IRequestHandler<TArg, T?>
+public sealed record UpdateRequestHandler<T, TArg, TReferences, TArgumentReferences> : IDynamoRequestHandler<TArg, T?>
     where T : class
     where TReferences : IAttributeExpressionNameTracker
     where TArgumentReferences : IAttributeExpressionValueTracker<TArg>

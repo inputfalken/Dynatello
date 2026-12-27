@@ -9,7 +9,7 @@ namespace Dynatello;
 /// <typeparam name="T">The type of the item.</typeparam>
 /// <typeparam name="TReferences">The generated type with the attribute names of <typeparamref name="T"/>.</typeparam>
 /// <typeparam name="TArgumentReferences">The generated type with the values of <typeparamref name="T"/>.</typeparam>
-public sealed record PutRequestHandler<T, TReferences, TArgumentReferences> : IRequestHandler<T, T?>
+public sealed record PutRequestHandler<T, TReferences, TArgumentReferences> : IDynamoRequestHandler<T, T?>
     where T : class
     where TReferences : IAttributeExpressionNameTracker
     where TArgumentReferences : IAttributeExpressionValueTracker<T>

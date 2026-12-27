@@ -25,9 +25,9 @@ public class ComparisonBenchmarks
 
     private static readonly DynamoTable Table = new(Order.TableName, new() { AmazonDynamoDB = Client });
 
-    private readonly IRequestHandler<string, Order?> _get = Table.Get(Order.ById, x => x);
-    private readonly IRequestHandler<Order, Order?> _save = Table.Put(Order.Save);
-    private readonly IRequestHandler<string, Order?> _delete = Table.Delete(Order.ById, x => x);
+    private readonly IDynamoRequestHandler<string, Order?> _get = Table.Get(Order.ById, x => x);
+    private readonly IDynamoRequestHandler<Order, Order?> _save = Table.Put(Order.Save);
+    private readonly IDynamoRequestHandler<string, Order?> _delete = Table.Delete(Order.ById, x => x);
     private readonly IQueryRequestHandler<string, Order> _query = Table
         .Query(Order.ByCustomer, (db, arg) => $"{db.CustomerId} = {arg}")
         .OnIndex(Order.CustomerIndex);

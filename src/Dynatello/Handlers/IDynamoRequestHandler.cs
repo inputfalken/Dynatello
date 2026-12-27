@@ -5,7 +5,7 @@ namespace Dynatello;
 /// </summary>
 /// <typeparam name="TArg">The type of the argument that the request is built from.</typeparam>
 /// <typeparam name="T">The type that the response is converted to.</typeparam>
-public interface IRequestHandler<in TArg, T>
+public interface IDynamoRequestHandler<in TArg, T>
 {
     /// <summary>
     /// Sends the request built from <paramref name="arg"/>. Exceptions from the client are not handled.
