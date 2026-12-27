@@ -12,7 +12,7 @@ optional steps, and send it with your own types:
 flowchart LR
     table["DynamoTable"] --> operation["Get, Query, Put,<br>Update or Delete"]
     operation --> steps["Filter, Condition,<br>OnIndex, Configure"]
-    steps --> use["Send, Stream,<br>SendPage or Build"]
+    steps --> use["SendAsync, StreamAsync,<br>SendPageAsync or Build"]
 ```
 
 Dynatello is built on [DynamoDBGenerator](https://github.com/inputfalken/DynamoDB.SourceGenerator), which writes the
@@ -56,12 +56,12 @@ var create = orders
     .Put(Order.Save)
     .Condition((db, _) => $"attribute_not_exists({db.Id})");
 
-await create.Send(new Order("1", "c1", 50m), cancellationToken);
+await create.SendAsync(new Order("1", "c1", 50m), cancellationToken);
 
 // Load
 var get = orders.Get(Order.ById, id => id);
 
-Order? order = await get.Send("1", cancellationToken);
+Order? order = await get.SendAsync("1", cancellationToken);
 
 // Query: db has the names in the table, arg has your values
 var byCustomer = orders
@@ -69,7 +69,7 @@ var byCustomer = orders
     .Filter((db, arg) => $"{db.Total} >= {arg.MinTotal}")
     .OnIndex("ByCustomer");
 
-await foreach (Order found in byCustomer.Stream(("c1", 10m), cancellationToken))
+await foreach (Order found in byCustomer.StreamAsync(("c1", 10m), cancellationToken))
     Console.WriteLine(found);
 ```
 

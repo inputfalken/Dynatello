@@ -57,33 +57,33 @@ public sealed partial class DynamoDBEmployeeRepository
         string department,
         string email,
         CancellationToken cancellationToken
-    ) => _getEmployee.Send((department, email), cancellationToken);
+    ) => _getEmployee.SendAsync((department, email), cancellationToken);
 
     public Task<IReadOnlyList<Employee>> SearchByEmail(
         string email,
         CancellationToken cancellationToken
-    ) => _queryByEmail.Send(email, cancellationToken);
+    ) => _queryByEmail.SendAsync(email, cancellationToken);
 
     public Task CreateEmployee(Employee employee, CancellationToken cancellationToken) =>
-        _createEmployee.Send(employee, cancellationToken);
+        _createEmployee.SendAsync(employee, cancellationToken);
 
     public Task<IReadOnlyList<Employee>> QueryByDepartment(
         string department,
         string emailStartsWith,
         DateTime updatedBefore,
         CancellationToken cancellationToken
-    ) => _queryByDepartment.Send((department, emailStartsWith, updatedBefore), cancellationToken);
+    ) => _queryByDepartment.SendAsync((department, emailStartsWith, updatedBefore), cancellationToken);
 
     public Task<Employee?> UpdateLastName(
         string department,
         string email,
         string lastname,
         CancellationToken cancellationToken
-    ) => _updateLastname.Send((department, email, lastname), cancellationToken);
+    ) => _updateLastname.SendAsync((department, email, lastname), cancellationToken);
 
     public Task DeleteEmployee(
         string department,
         string email,
         CancellationToken cancellationToken
-    ) => _deleteEmployee.Send((department, email), cancellationToken);
+    ) => _deleteEmployee.SendAsync((department, email), cancellationToken);
 }

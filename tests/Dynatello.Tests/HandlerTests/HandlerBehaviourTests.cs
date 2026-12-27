@@ -14,7 +14,7 @@ public class HandlerBehaviourTests
 
     private sealed class Recorder(string name, List<(string Name, AmazonDynamoDBRequest Request)> log) : IRequestPipeline
     {
-        public Task<AmazonWebServiceResponse> Invoke(
+        public Task<AmazonWebServiceResponse> InvokeAsync(
             RequestContext requestContext,
             Func<RequestContext, Task<AmazonWebServiceResponse>> continuation
         )
@@ -41,13 +41,13 @@ public class HandlerBehaviourTests
             var table = new DynamoTable("TABLE", options);
             return
             [
-                x => table.Get(Cat.GetByCompositeKey, y => y.Id, y => y.HomeId).Send(Key, x),
-                x => table.Put(Cat.Put).Send(Cat.Fixture.Create<Cat>(), x),
-                x => table.Delete(Cat.GetByCompositeKey, y => y.Id, y => y.HomeId).Send(Key, x),
-                x => table.Update(Cat.UpdateHome, (db, arg) => $"SET {db.HomeId} = {arg.HomeId}", y => y.Id).Send(Key, x),
-                x => Query(options).Send(QueryArgument, x),
-                x => Query(options).SendPage(QueryArgument, null, x),
-                x => Query(options).Stream(QueryArgument, x).ToArrayAsync().AsTask(),
+                x => table.Get(Cat.GetByCompositeKey, y => y.Id, y => y.HomeId).SendAsync(Key, x),
+                x => table.Put(Cat.Put).SendAsync(Cat.Fixture.Create<Cat>(), x),
+                x => table.Delete(Cat.GetByCompositeKey, y => y.Id, y => y.HomeId).SendAsync(Key, x),
+                x => table.Update(Cat.UpdateHome, (db, arg) => $"SET {db.HomeId} = {arg.HomeId}", y => y.Id).SendAsync(Key, x),
+                x => Query(options).SendAsync(QueryArgument, x),
+                x => Query(options).SendPageAsync(QueryArgument, null, x),
+                x => Query(options).StreamAsync(QueryArgument, x).ToArrayAsync().AsTask(),
             ];
         }
     }
@@ -60,16 +60,16 @@ public class HandlerBehaviourTests
 
         Cat?[] actual =
         [
-            await table.Get(Cat.GetById, x => x).Send(stored.Id, CancellationToken.None),
+            await table.Get(Cat.GetById, x => x).SendAsync(stored.Id, CancellationToken.None),
             await table.Put(Cat.Put)
                 .Configure(x => x with { ReturnValues = ReturnValue.ALL_OLD })
-                .Send(Cat.Fixture.Create<Cat>(), CancellationToken.None),
+                .SendAsync(Cat.Fixture.Create<Cat>(), CancellationToken.None),
             await table.Delete(Cat.GetById, x => x)
                 .Configure(x => x with { ReturnValues = ReturnValue.ALL_OLD })
-                .Send(stored.Id, CancellationToken.None),
+                .SendAsync(stored.Id, CancellationToken.None),
             await table.Update(Cat.UpdateHome, (db, arg) => $"SET {db.HomeId} = {arg.HomeId}", x => x.Id)
                 .Configure(x => x with { ReturnValues = ReturnValue.ALL_NEW })
-                .Send((stored.Id, stored.HomeId), CancellationToken.None),
+                .SendAsync((stored.Id, stored.HomeId), CancellationToken.None),
         ];
 
         Assert.All(actual, x => Assert.Equal(stored, x));
@@ -85,7 +85,7 @@ public class HandlerBehaviourTests
                 await new DynamoTable("TABLE", new() { AmazonDynamoDB = new FakeClient { Attributes = attributes } })
                     .Put(Cat.Put)
                     .Configure(x => x with { ReturnValues = returnValue })
-                    .Send(Cat.Fixture.Create<Cat>(), CancellationToken.None)
+                    .SendAsync(Cat.Fixture.Create<Cat>(), CancellationToken.None)
             );
     }
 
@@ -99,7 +99,7 @@ public class HandlerBehaviourTests
                 await new DynamoTable("TABLE", new() { AmazonDynamoDB = new FakeClient { Attributes = attributes } })
                     .Delete(Cat.GetByCompositeKey, x => x.Id, x => x.HomeId)
                     .Configure(x => x with { ReturnValues = returnValue })
-                    .Send(Key, CancellationToken.None)
+                    .SendAsync(Key, CancellationToken.None)
             );
     }
 
@@ -113,7 +113,7 @@ public class HandlerBehaviourTests
                 await new DynamoTable("TABLE", new() { AmazonDynamoDB = new FakeClient { Attributes = attributes } })
                     .Update(Cat.UpdateHome, (db, arg) => $"SET {db.HomeId} = {arg.HomeId}", x => x.Id)
                     .Configure(x => x with { ReturnValues = returnValue })
-                    .Send(Key, CancellationToken.None)
+                    .SendAsync(Key, CancellationToken.None)
             );
     }
 
@@ -125,7 +125,7 @@ public class HandlerBehaviourTests
             .Update(Cat.UpdateHome, (db, arg) => $"SET {db.HomeId} = {arg.HomeId}", x => x.Id)
             .Configure(x => x with { ReturnValues = ReturnValue.UPDATED_NEW });
 
-        await Assert.ThrowsAsync<DynamoDBMarshallingException>(() => handler.Send(Key, CancellationToken.None));
+        await Assert.ThrowsAsync<DynamoDBMarshallingException>(() => handler.SendAsync(Key, CancellationToken.None));
     }
 
     [Fact]
@@ -136,9 +136,9 @@ public class HandlerBehaviourTests
         {
             var handler = Query(new() { AmazonDynamoDB = new FakeClient(cats.Chunk(5)) { KeyAfterLastPage = lastKey } });
 
-            Assert.Equal(cats, await handler.Send(QueryArgument, CancellationToken.None));
-            Assert.Equal(cats, await handler.Stream(QueryArgument, CancellationToken.None).ToArrayAsync());
-            Assert.Equal(cats[..5], (await handler.SendPage(QueryArgument, null, CancellationToken.None)).Items);
+            Assert.Equal(cats, await handler.SendAsync(QueryArgument, CancellationToken.None));
+            Assert.Equal(cats, await handler.StreamAsync(QueryArgument, CancellationToken.None).ToArrayAsync());
+            Assert.Equal(cats[..5], (await handler.SendPageAsync(QueryArgument, null, CancellationToken.None)).Items);
         }
     }
 
@@ -149,7 +149,7 @@ public class HandlerBehaviourTests
         var client = new FakeClient(cats.Chunk(1));
         var handler = Query(new() { AmazonDynamoDB = client });
 
-        var actual = await handler.Stream(QueryArgument, CancellationToken.None).Take(2).ToArrayAsync();
+        var actual = await handler.StreamAsync(QueryArgument, CancellationToken.None).Take(2).ToArrayAsync();
 
         Assert.Equal(cats[..2], actual);
         Assert.Equal([0, 1], client.RequestedPages);
@@ -160,7 +160,7 @@ public class HandlerBehaviourTests
     {
         var client = new FakeClient([[Cat.Fixture.Create<Cat>()]]);
 
-        _ = Query(new() { AmazonDynamoDB = client }).Stream(QueryArgument, CancellationToken.None);
+        _ = Query(new() { AmazonDynamoDB = client }).StreamAsync(QueryArgument, CancellationToken.None);
 
         Assert.Empty(client.Requests);
     }
@@ -170,7 +170,7 @@ public class HandlerBehaviourTests
     {
         using var source = new CancellationTokenSource();
         var client = new FakeClient(Cat.Fixture.CreateMany<Cat>(3).Chunk(1));
-        var stream = Query(new() { AmazonDynamoDB = client }).Stream(QueryArgument, CancellationToken.None);
+        var stream = Query(new() { AmazonDynamoDB = client }).StreamAsync(QueryArgument, CancellationToken.None);
 
         await Assert.ThrowsAsync<OperationCanceledException>(async () =>
         {
@@ -192,7 +192,7 @@ public class HandlerBehaviourTests
             .Filter((db, arg) => $"{db.Cuteness} > {arg.MinimumCuteness}")
             .OnIndex("INDEX")
             .Configure(x => x with { PageSize = 1 })
-            .Send(QueryArgument, CancellationToken.None);
+            .SendAsync(QueryArgument, CancellationToken.None);
 
         Assert.Equal(cats, actual);
         Assert.Equal(["A", "B", "A", "B", "A", "B"], log.Select(x => x.Name));
@@ -216,8 +216,8 @@ public class HandlerBehaviourTests
         var client = new FakeClient([[], [cat]]) { KeyAfterLastPage = [] };
         var handler = Query(new() { AmazonDynamoDB = client });
 
-        var first = await handler.SendPage(QueryArgument, null, CancellationToken.None);
-        var second = await handler.SendPage(QueryArgument, first.NextKey, CancellationToken.None);
+        var first = await handler.SendPageAsync(QueryArgument, null, CancellationToken.None);
+        var second = await handler.SendPageAsync(QueryArgument, first.NextKey, CancellationToken.None);
 
         Assert.Empty(first.Items);
         Assert.Equal(cat, Assert.Single(second.Items));
@@ -237,7 +237,7 @@ public class HandlerBehaviourTests
             ["Binary"] = new() { B = new([1]) },
         }.AsReadOnly();
 
-        await Query(new() { AmazonDynamoDB = client }).SendPage(QueryArgument, startKey, CancellationToken.None);
+        await Query(new() { AmazonDynamoDB = client }).SendPageAsync(QueryArgument, startKey, CancellationToken.None);
 
         var sent = Assert.IsType<QueryRequest>(Assert.Single(client.Requests)).ExclusiveStartKey;
         Assert.All(startKey, x => Assert.NotSame(x.Value, sent[x.Key]));
@@ -250,7 +250,7 @@ public class HandlerBehaviourTests
     [Fact]
     public async Task SendPage_NoItemsInResponse_ReturnsEmptyLastPage()
     {
-        var page = await Query(new() { AmazonDynamoDB = new FakeClient() }).SendPage(QueryArgument, null, CancellationToken.None);
+        var page = await Query(new() { AmazonDynamoDB = new FakeClient() }).SendPageAsync(QueryArgument, null, CancellationToken.None);
 
         Assert.Empty(page.Items);
         Assert.Null(page.NextKey);
@@ -258,7 +258,7 @@ public class HandlerBehaviourTests
 
     private sealed class TablePrefixer : IRequestPipeline
     {
-        public Task<AmazonWebServiceResponse> Invoke(
+        public Task<AmazonWebServiceResponse> InvokeAsync(
             RequestContext requestContext,
             Func<RequestContext, Task<AmazonWebServiceResponse>> continuation
         )
@@ -275,14 +275,14 @@ public class HandlerBehaviourTests
         var client = new FakeClient(Cat.Fixture.CreateMany<Cat>(3).Chunk(1));
 
         await Query(new() { AmazonDynamoDB = client, RequestPipelines = [new TablePrefixer()] })
-            .Send(QueryArgument, CancellationToken.None);
+            .SendAsync(QueryArgument, CancellationToken.None);
 
         Assert.Equal(["DEV_TABLE", "DEV_TABLE", "DEV_TABLE"], client.Requests.Cast<QueryRequest>().Select(x => x.TableName));
     }
 
     private sealed class Canceller : IRequestPipeline
     {
-        public Task<AmazonWebServiceResponse> Invoke(
+        public Task<AmazonWebServiceResponse> InvokeAsync(
             RequestContext requestContext,
             Func<RequestContext, Task<AmazonWebServiceResponse>> continuation
         ) => continuation(requestContext with { CancellationToken = new CancellationToken(canceled: true) });
@@ -294,14 +294,14 @@ public class HandlerBehaviourTests
         var client = new FakeClient([[Cat.Fixture.Create<Cat>()]]);
         var handler = Query(new() { AmazonDynamoDB = client, RequestPipelines = [new Canceller()] });
 
-        await Assert.ThrowsAsync<OperationCanceledException>(() => handler.Send(QueryArgument, CancellationToken.None));
+        await Assert.ThrowsAsync<OperationCanceledException>(() => handler.SendAsync(QueryArgument, CancellationToken.None));
 
         Assert.Empty(client.Requests);
     }
 
     private sealed class Replacer(AmazonDynamoDBRequest request) : IRequestPipeline
     {
-        public Task<AmazonWebServiceResponse> Invoke(
+        public Task<AmazonWebServiceResponse> InvokeAsync(
             RequestContext requestContext,
             Func<RequestContext, Task<AmazonWebServiceResponse>> continuation
         ) => continuation(requestContext with { Request = request });
@@ -315,14 +315,14 @@ public class HandlerBehaviourTests
 
         await new DynamoTable("TABLE", new() { AmazonDynamoDB = client, RequestPipelines = [new Replacer(replacement)] })
             .Get(Cat.GetById, x => x)
-            .Send(Guid.Empty, CancellationToken.None);
+            .SendAsync(Guid.Empty, CancellationToken.None);
 
         Assert.Same(replacement, Assert.Single(client.Requests));
     }
 
     private sealed class ResponseReplacer(AmazonWebServiceResponse response) : IRequestPipeline
     {
-        public async Task<AmazonWebServiceResponse> Invoke(
+        public async Task<AmazonWebServiceResponse> InvokeAsync(
             RequestContext requestContext,
             Func<RequestContext, Task<AmazonWebServiceResponse>> continuation
         )
@@ -340,7 +340,7 @@ public class HandlerBehaviourTests
 
         var actual = await new DynamoTable("TABLE", new() { AmazonDynamoDB = new FakeClient(), RequestPipelines = [new ResponseReplacer(replacement)] })
             .Get(Cat.GetById, x => x)
-            .Send(cat.Id, CancellationToken.None);
+            .SendAsync(cat.Id, CancellationToken.None);
 
         Assert.Equal(cat, actual);
     }
@@ -352,7 +352,7 @@ public class HandlerBehaviourTests
             Assert.Null(
                 await new DynamoTable("TABLE", new() { AmazonDynamoDB = new FakeClient { Attributes = attributes } })
                     .Get(Cat.GetById, x => x)
-                    .Send(Guid.Empty, CancellationToken.None)
+                    .SendAsync(Guid.Empty, CancellationToken.None)
             );
     }
 
@@ -361,7 +361,7 @@ public class HandlerBehaviourTests
     {
         var handler = Query(new() { AmazonDynamoDB = new FakeClient() });
 
-        Assert.Empty(await handler.Send(QueryArgument, CancellationToken.None));
+        Assert.Empty(await handler.SendAsync(QueryArgument, CancellationToken.None));
     }
 
     [Fact]
@@ -401,11 +401,11 @@ public class HandlerBehaviourTests
         var delete = table.Delete(Cat.GetByCompositeKey, x => x.Id, x => x.HomeId);
         var update = table.Update(Cat.GetByCompositeKey, (db, arg) => $"SET {db.HomeId} = {arg.HomeId}", x => x.Id);
 
-        await get.Send(Key, CancellationToken.None);
-        await query.Send(QueryArgument, CancellationToken.None);
-        await put.Send(cat, CancellationToken.None);
-        await delete.Send(Key, CancellationToken.None);
-        await update.Send(Key, CancellationToken.None);
+        await get.SendAsync(Key, CancellationToken.None);
+        await query.SendAsync(QueryArgument, CancellationToken.None);
+        await put.SendAsync(cat, CancellationToken.None);
+        await delete.SendAsync(Key, CancellationToken.None);
+        await update.SendAsync(Key, CancellationToken.None);
 
         AmazonDynamoDBRequest[] expected = [get.Build(Key), query.Build(QueryArgument), put.Build(cat), delete.Build(Key), update.Build(Key)];
         Assert.Equal(expected.Select(x => x.GetType()), client.Requests.Select(x => x.GetType()));

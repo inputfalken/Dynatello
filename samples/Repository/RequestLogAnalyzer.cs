@@ -15,7 +15,7 @@ public sealed class RequestLogAnalyzer : IRequestPipeline
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
 
-    public async Task<AmazonWebServiceResponse> Invoke(
+    public async Task<AmazonWebServiceResponse> InvokeAsync(
         RequestContext requestContext,
         Func<RequestContext, Task<AmazonWebServiceResponse>> continuation
     )

@@ -12,7 +12,7 @@ namespace Dynatello;
 /// <code><![CDATA[
 /// public sealed class DurationLogger : IRequestPipeline
 /// {
-///     public async Task<AmazonWebServiceResponse> Invoke(
+///     public async Task<AmazonWebServiceResponse> InvokeAsync(
 ///         RequestContext requestContext,
 ///         Func<RequestContext, Task<AmazonWebServiceResponse>> continuation
 ///     )
@@ -34,7 +34,7 @@ public interface IRequestPipeline
     /// <param name="requestContext">The request that is about to be sent.</param>
     /// <param name="continuation">A function that continues with the next pipeline, or sends the request after the last one.</param>
     /// <returns>A task that, when awaited, produces the response, which must have the response type of the request.</returns>
-    public Task<AmazonWebServiceResponse> Invoke(
+    public Task<AmazonWebServiceResponse> InvokeAsync(
         RequestContext requestContext,
         Func<RequestContext, Task<AmazonWebServiceResponse>> continuation
     );

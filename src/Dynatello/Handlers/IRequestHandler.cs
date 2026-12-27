@@ -16,5 +16,5 @@ public interface IRequestHandler<in TArg, T>
     /// <exception cref="DynamoDBGenerator.Exceptions.DynamoDBMarshallingException">
     /// The argument or the response cannot be converted.
     /// </exception>
-    public Task<T> Send(TArg arg, CancellationToken cancellationToken);
+    public Task<T> SendAsync(TArg arg, CancellationToken cancellationToken);
 }

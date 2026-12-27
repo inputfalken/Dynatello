@@ -30,6 +30,6 @@ internal static class RequestPipelineExtensions
             Func<RequestContext, Task<AmazonWebServiceResponse>> request
         ) => pipelines
             .Reverse()
-            .Aggregate(request, (continuation, pipeline) => context => pipeline.Invoke(context, continuation));
+            .Aggregate(request, (continuation, pipeline) => context => pipeline.InvokeAsync(context, continuation));
     }
 }

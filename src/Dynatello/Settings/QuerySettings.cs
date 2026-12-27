@@ -11,8 +11,8 @@ public sealed record QuerySettings
     /// Gets or initializes the maximum number of items to evaluate per page, called Limit in DynamoDB.
     /// </summary>
     /// <remarks>
-    /// <see cref="IRequestHandler{TArg, T}.Send"/> still reads all pages, so a small page mainly helps
-    /// <see cref="IQueryRequestHandler{TArg, T}.SendPage"/> or a stream that stops early.
+    /// <see cref="IRequestHandler{TArg, T}.SendAsync"/> still reads all pages, so a small page mainly helps
+    /// <see cref="IQueryRequestHandler{TArg, T}.SendPageAsync"/> or a stream that stops early.
     /// </remarks>
     public int? PageSize { get; init; }
 
