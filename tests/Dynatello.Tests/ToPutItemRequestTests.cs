@@ -109,6 +109,28 @@ public partial class ToPutItemRequestTests
                     );
             });
     }
+
+    [Fact]
+    public void Build_ItemFromArgument_SavesOnlyTheItem()
+    {
+        var cat = Cat.Fixture.Create<Cat>();
+
+        TestTable.Create()
+            .Put(Cat.Replace, x => x.Cat)
+            .Condition((db, arg) => $"{db.Name} = {arg.ExpectedName}")
+            .Build((cat, "Misty"))
+            .Should()
+            .BeEquivalentTo(
+                new PutItemRequest
+                {
+                    TableName = "TABLE",
+                    Item = Cat.Put.Marshall(cat),
+                    ConditionExpression = "#Name = :p1",
+                    ExpressionAttributeNames = new() { ["#Name"] = "Name" },
+                    ExpressionAttributeValues = new() { [":p1"] = new() { S = "Misty" } },
+                }
+            );
+    }
 }
 
 public class User

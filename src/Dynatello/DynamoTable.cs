@@ -6,7 +6,15 @@ namespace Dynatello;
 /// Creates request handlers for one table. Handlers are immutable and meant to be created once and reused.
 /// </summary>
 /// <remarks>
-/// Expressions are built when the handler is created, so use the argument for values that change between requests.
+/// <para>
+/// Expressions are built when the handler is created. Only the names and values that the function gets can be used in braces,
+/// so add every other value to the argument, also constants. A method that builds a part of an expression must return
+/// <see cref="FormattableString"/>. Put the part in parentheses when it contains <c>OR</c>.
+/// </para>
+/// <para>
+/// Never use text from a user in an expression, because text that equals a used name, such as <c>#Id</c>, or that looks like
+/// a value, such as <c>:p1</c>, is not refused.
+/// </para>
 /// </remarks>
 /// <example>
 /// <code>
@@ -50,6 +58,7 @@ public sealed class DynamoTable(string tableName, HandlerOptions options)
     /// <param name="keyCondition">A function that builds the key condition from the attribute names and the values of the argument.</param>
     /// <returns>The new handler.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="marshaller"/> or <paramref name="keyCondition"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The function returns <see langword="null"/>, or its braces contain anything other than names, values and <see cref="FormattableString"/> parts.</exception>
     /// <example>
     /// <code>
     /// // FindByCustomer has ArgumentType = typeof((string CustomerId, decimal MinTotal))
@@ -61,7 +70,7 @@ public sealed class DynamoTable(string tableName, HandlerOptions options)
     /// </example>
     public QueryRequestHandler<T, TArg, TReferences, TArgumentReferences> Query<T, TArg, TReferences, TArgumentReferences>(
         IDynamoDBMarshaller<T, TArg, TReferences, TArgumentReferences> marshaller,
-        Func<TReferences, TArgumentReferences, string> keyCondition
+        Func<TReferences, TArgumentReferences, FormattableString> keyCondition
     )
         where TReferences : IAttributeExpressionNameTracker
         where TArgumentReferences : IAttributeExpressionValueTracker<TArg>
@@ -112,14 +121,48 @@ public sealed class DynamoTable(string tableName, HandlerOptions options)
     /// <param name="marshaller">The marshaller that is generated for the type, such as <c>Order.Save</c>. Its <c>ArgumentType</c> must be left out.</param>
     /// <returns>The new handler.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="marshaller"/> is <see langword="null"/>.</exception>
-    public PutRequestHandler<T, TReferences, TArgumentReferences> Put<T, TReferences, TArgumentReferences>(
+    public PutRequestHandler<T, T, TReferences, TArgumentReferences> Put<T, TReferences, TArgumentReferences>(
         IDynamoDBMarshaller<T, T, TReferences, TArgumentReferences> marshaller
     )
         where T : class
         where TReferences : IAttributeExpressionNameTracker
         where TArgumentReferences : IAttributeExpressionValueTracker<T>
     {
-        return new(_tableName, _options, marshaller);
+        return new(_tableName, _options, marshaller, static x => x);
+    }
+
+    /// <summary>
+    /// Creates a handler that saves an item from the argument and replaces any existing item with the same key.
+    /// </summary>
+    /// <remarks>
+    /// Use it when a condition needs values that are not saved in the item.
+    /// Sending returns <see langword="null"/> unless <see cref="WriteSettings.ReturnValues"/> is set to <c>ALL_OLD</c>.
+    /// </remarks>
+    /// <typeparam name="T">The type of the item.</typeparam>
+    /// <typeparam name="TArg">The type of the argument that the request is built from.</typeparam>
+    /// <typeparam name="TReferences">The generated type with the attribute names of <typeparamref name="T"/>.</typeparam>
+    /// <typeparam name="TArgumentReferences">The generated type with the values of <typeparamref name="TArg"/>.</typeparam>
+    /// <param name="marshaller">The marshaller that is generated for the type, such as <c>Order.Replace</c>.</param>
+    /// <param name="item">A function that selects the item from the argument.</param>
+    /// <returns>The new handler.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="marshaller"/> or <paramref name="item"/> is <see langword="null"/>.</exception>
+    /// <example>
+    /// <code>
+    /// // Replace has ArgumentType = typeof((Order Order, decimal ExpectedTotal))
+    /// var replace = orders
+    ///     .Put(Order.Replace, arg => arg.Order)
+    ///     .Condition((db, arg) => $"{db.Total} = {arg.ExpectedTotal}");
+    /// </code>
+    /// </example>
+    public PutRequestHandler<T, TArg, TReferences, TArgumentReferences> Put<T, TArg, TReferences, TArgumentReferences>(
+        IDynamoDBMarshaller<T, TArg, TReferences, TArgumentReferences> marshaller,
+        Func<TArg, T> item
+    )
+        where T : class
+        where TReferences : IAttributeExpressionNameTracker
+        where TArgumentReferences : IAttributeExpressionValueTracker<TArg>
+    {
+        return new(_tableName, _options, marshaller, item);
     }
 
     /// <summary>
@@ -139,6 +182,7 @@ public sealed class DynamoTable(string tableName, HandlerOptions options)
     /// <param name="rangeKey">A function that selects the range key from the argument, with the same type as in <typeparamref name="T"/>. Required when the table has a range key.</param>
     /// <returns>The new handler.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="marshaller"/>, <paramref name="update"/> or <paramref name="partitionKey"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The function returns <see langword="null"/>, or its braces contain anything other than names, values and <see cref="FormattableString"/> parts.</exception>
     /// <example>
     /// <code>
     /// // ChangeTotal has ArgumentType = typeof((string Id, decimal Total))
@@ -149,7 +193,7 @@ public sealed class DynamoTable(string tableName, HandlerOptions options)
     /// </example>
     public UpdateRequestHandler<T, TArg, TReferences, TArgumentReferences> Update<T, TArg, TReferences, TArgumentReferences>(
         IDynamoDBMarshaller<T, TArg, TReferences, TArgumentReferences> marshaller,
-        Func<TReferences, TArgumentReferences, string> update,
+        Func<TReferences, TArgumentReferences, FormattableString> update,
         Func<TArg, object> partitionKey,
         Func<TArg, object>? rangeKey = null
     )

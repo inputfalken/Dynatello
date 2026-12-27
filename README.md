@@ -79,12 +79,13 @@ await foreach (Order found in byCustomer.StreamAsync(("c1", 10m), cancellationTo
 |---|---|---|
 | `Get` | key | `Configure` |
 | `Query` | key condition | `Filter`, `OnIndex`, `Configure` |
-| `Put` | | `Condition`, `Configure` |
+| `Put` | item, when the argument has other values too | `Condition`, `Configure` |
 | `Update` | update expression, key | `Condition`, `Configure` |
 | `Delete` | key | `Condition`, `Configure` |
 
 Create handlers once and reuse them. Every step returns a new handler, so use the returned value. Expressions are built
-when the handler is created, so use `arg` for values that change between requests.
+when the handler is created. Only `db` and `arg` can be used in their braces, so add every other value to the argument,
+also constants.
 
 ## Documentation
 

@@ -25,7 +25,7 @@ public sealed record UpdateRequestHandler<T, TArg, TReferences, TArgumentReferen
         string tableName,
         HandlerOptions options,
         IDynamoDBMarshaller<T, TArg, TReferences, TArgumentReferences> marshaller,
-        Func<TReferences, TArgumentReferences, string> update,
+        Func<TReferences, TArgumentReferences, FormattableString> update,
         Func<TArg, Dictionary<string, AttributeValue>> key
     )
     {
@@ -33,9 +33,9 @@ public sealed record UpdateRequestHandler<T, TArg, TReferences, TArgumentReferen
         _tableName = tableName;
         _send = options.Sender<UpdateItemRequest, UpdateItemResponse>(static (x, y, z) => x.UpdateItemAsync(y, z));
         _marshaller = marshaller;
-        _update = update;
+        _update = update.Checked(nameof(update));
         _key = key;
-        Expressions = marshaller.BuildExpressions([update]);
+        Expressions = marshaller.BuildExpressions([_update]);
     }
 
     private Func<TReferences, TArgumentReferences, string>? ConditionBuilder { get; init; }
@@ -53,13 +53,14 @@ public sealed record UpdateRequestHandler<T, TArg, TReferences, TArgumentReferen
     /// <param name="condition">A function that builds the condition from the attribute names and the values of the argument.</param>
     /// <returns>A new handler with the condition.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="condition"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The function returns <see langword="null"/>, or its braces contain anything other than names, values and <see cref="FormattableString"/> parts.</exception>
     public UpdateRequestHandler<T, TArg, TReferences, TArgumentReferences> Condition(
-        Func<TReferences, TArgumentReferences, string> condition
+        Func<TReferences, TArgumentReferences, FormattableString> condition
     )
     {
         ArgumentNullException.ThrowIfNull(condition);
 
-        var combined = ConditionBuilder.And(condition);
+        var combined = ConditionBuilder.And(condition.Checked(nameof(condition)));
         return this with { ConditionBuilder = combined, Expressions = _marshaller.BuildExpressions([_update, combined]) };
     }
 

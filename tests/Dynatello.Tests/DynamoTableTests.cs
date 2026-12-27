@@ -150,6 +150,8 @@ public class DynamoTableTests
             ("marshaller", () => table.Put<Cat, Cat.CatNames, Cat.CatValues>(null!)),
             ("marshaller", () => table.Update<Cat, Guid, Cat.CatNames, Cat.GuidValues>(null!, (x, y) => $"SET {x.HomeId} = {y}", x => x)),
             ("marshaller", () => table.Delete<Cat, Guid, Cat.CatNames, Cat.GuidValues>(null!, x => x)),
+            ("marshaller", () => table.Put<Cat, Cat, Cat.CatNames, Cat.CatValues>(null!, x => x)),
+            ("item", () => table.Put(Cat.Put, null!)),
             ("partitionKey", () => table.Get(Cat.GetById, null!)),
             ("keyCondition", () => table.Query(Cat.GetById, null!)),
             ("update", () => table.Update(Cat.GetById, null!, x => x)),
@@ -295,8 +297,8 @@ public class DynamoTableTests
     {
         TestTable.Create()
             .Query(Cat.QueryWithCuteness, (x, y) => $"{x.Id} = {y.Id}")
-            .Filter((_, _) => first)
-            .Filter((_, _) => "(e = f)")
+            .Filter((_, _) => FormattableStringFactory.Create(first))
+            .Filter((_, _) => $"(e = f)")
             .Build(Argument)
             .FilterExpression.Should().Be(expected);
     }
@@ -319,19 +321,82 @@ public class DynamoTableTests
     [Fact]
     public void Build_CapturedVariableChanged_KeepsTheExpression()
     {
-        var expression = "a";
+        FormattableString expression = $"a";
         var table = TestTable.Create();
         var query = table.Query(Cat.QueryWithCuteness, (_, _) => expression);
         var update = table.Update(Cat.UpdateHome, (_, _) => expression, y => y.Id);
         var delete = table.Delete(Cat.GetById, x => x).Condition((_, _) => expression);
         var put = table.Put(Cat.Put).Condition((_, _) => expression);
 
-        expression = "b";
+        expression = $"b";
 
         query.Build(Argument).KeyConditionExpression.Should().Be("a");
         update.Build(default).UpdateExpression.Should().Be("a");
         delete.Build(Guid.Empty).ConditionExpression.Should().Be("a");
         put.Build(Cat.Fixture.Create<Cat>()).ConditionExpression.Should().Be("a");
+    }
+
+    public static TheoryData<object?> NotFromTheParameters =>
+        [null, 1, 2.5, true, DayOfWeek.Friday, Guid.Empty, "", "Name", "#Name", "#Id.#Name", "#Id OR #Id", ":", ":p1 OR :p1", ":p1)"];
+
+    [Theory]
+    [MemberData(nameof(NotFromTheParameters))]
+    public void Create_OtherValueInBraces_Throws(object? value)
+    {
+        var table = TestTable.Create();
+        var query = table.Query(Cat.GetById, (x, y) => $"{x.Id} = {y}");
+        var update = table.Update(Cat.GetById, (x, y) => $"SET {x.HomeId} = {y}", x => x);
+
+        Assert.Throws<ArgumentException>("keyCondition", () => table.Query(Cat.GetById, (x, _) => $"{x.Id} = {value}"));
+        Assert.Throws<ArgumentException>("filter", () => query.Filter((x, _) => $"{x.Id} = {value}"));
+        Assert.Throws<ArgumentException>("update", () => table.Update(Cat.GetById, (x, _) => $"SET {x.Id} = {value}", x => x));
+        Assert.Throws<ArgumentException>("condition", () => update.Condition((x, _) => $"{x.Id} = {value}"));
+        Assert.Throws<ArgumentException>("condition", () => table.Delete(Cat.GetById, x => x).Condition((x, _) => $"{x.Id} = {value}"));
+        Assert.Throws<ArgumentException>("condition", () => table.Put(Cat.Put).Condition((x, _) => $"{x.Id} = {value}"));
+    }
+
+    [Fact]
+    public void Create_FunctionReturnsNull_Throws()
+    {
+        var table = TestTable.Create();
+        var query = table.Query(Cat.GetById, (x, y) => $"{x.Id} = {y}");
+        var update = table.Update(Cat.GetById, (x, y) => $"SET {x.HomeId} = {y}", x => x);
+
+        Assert.Throws<ArgumentException>("keyCondition", () => table.Query(Cat.GetById, (_, _) => null!));
+        Assert.Throws<ArgumentException>("filter", () => query.Filter((_, _) => null!));
+        Assert.Throws<ArgumentException>("update", () => table.Update(Cat.GetById, (_, _) => null!, x => x));
+        Assert.Throws<ArgumentException>("condition", () => update.Condition((_, _) => null!));
+        Assert.Throws<ArgumentException>("condition", () => table.Delete(Cat.GetById, x => x).Condition((_, _) => null!));
+        Assert.Throws<ArgumentException>("condition", () => table.Put(Cat.Put).Condition((_, _) => null!));
+    }
+
+    [Fact]
+    public void Filter_PartFromAnotherFunction_IsIncludedAndChecked()
+    {
+        var query = TestTable.Create().Query(Cat.QueryWithCuteness, (x, y) => $"{x.Id} = {y.Id}");
+
+        query.Filter((x, y) => $"{IsCute(x, y)} AND attribute_exists({x.Name})").Build(Argument).FilterExpression
+            .Should().Be("#Cuteness > :p2 AND attribute_exists(#Name)");
+        query.Filter((x, y) => $"{Not(IsCute(x, y))}").Build(Argument).FilterExpression.Should().Be("NOT #Cuteness > :p2");
+        Assert.Throws<ArgumentException>("filter", () => query.Filter((x, _) => $"{IsNamed(x, "Misty")} AND attribute_exists({x.Id})"));
+        Assert.Throws<ArgumentException>("filter", () => query.Filter((x, _) => $"{Not(IsNamed(x, "Misty"))}"));
+
+        static FormattableString Not(FormattableString part) => $"NOT {part}";
+
+        static FormattableString IsCute(Cat.CatNames names, Cat.GuidIddoubleMinimumCutenessValues values) =>
+            $"{names.Cuteness} > {values.MinimumCuteness}";
+
+        static FormattableString IsNamed(Cat.CatNames names, string name) => $"{names.Name} = {name}";
+    }
+
+    [Fact]
+    public void Filter_TextOutsideBraces_IsKept()
+    {
+        TestTable.Create()
+            .Query(Cat.QueryWithCuteness, (x, y) => $"{x.Id} = {y.Id}")
+            .Filter((x, _) => $"{x.Name}[0] = {x.Name}.math AND {{}}")
+            .Build(Argument)
+            .FilterExpression.Should().Be("#Name[0] = #Name.math AND {}");
     }
 
     [Fact]
@@ -343,6 +408,8 @@ public class DynamoTableTests
 
         Assert.Throws<DynamoDBMarshallingException>(() => update.Build(null!));
         Assert.Throws<DynamoDBMarshallingException>(() => delete.Build(null!));
+        Assert.Throws<ArgumentNullException>("arg", () => table.Put(Cat.Put, x => x with { Name = "" }).Build(null!));
+        Assert.Throws<ArgumentNullException>(() => table.Put(Cat.Replace, x => x.Cat).Build(default));
     }
 
     [Fact]
