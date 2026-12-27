@@ -20,6 +20,10 @@ mapping code for your types at compile time.
 
 ## Installation
 
+> [!NOTE]
+> This page describes 1.0.0, which is not released yet. The command below still installs 0.15.3, which has
+> [another API](https://github.com/inputfalken/Dynatello/tree/v0.15.3#readme).
+
 Requires .NET 10. Install the package, which includes the source generator:
 
 ```shell
@@ -28,6 +32,9 @@ dotnet add package Dynatello
 
 Upgrading from 0.15? Call sites change, so read
 [Upgrade from 0.15](https://github.com/inputfalken/Dynatello/wiki/Upgrade-from-0.15) first.
+
+Moving from `DynamoDBContext`? Some values are stored in another way, so read
+[Move from DynamoDBContext](https://github.com/inputfalken/DynamoDB.SourceGenerator/wiki/Move-from-DynamoDBContext) first.
 
 ## Example
 
