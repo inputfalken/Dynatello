@@ -14,7 +14,14 @@ public sealed record QuerySettings
     /// <see cref="IDynamoRequestHandler{TArg, T}.SendAsync"/> still reads all pages, so a small page mainly helps
     /// <see cref="IQueryRequestHandler{TArg, T}.SendPageAsync"/> or a stream that stops early.
     /// </remarks>
-    public int? PageSize { get; init; }
+    /// <exception cref="ArgumentOutOfRangeException">The value is less than 1.</exception>
+    public int? PageSize
+    {
+        get;
+        init => field = value is < 1
+            ? throw new ArgumentOutOfRangeException(nameof(value), value, "A page must have room for at least 1 item.")
+            : value;
+    }
 
     /// <summary>
     /// Gets or initializes a value that indicates whether strongly consistent reads are used. The default is eventually consistent reads.
@@ -28,9 +35,16 @@ public sealed record QuerySettings
     public bool? ScanIndexForward { get; init; }
 
     /// <summary>
-    /// Gets or initializes the attributes to return. <c>COUNT</c> returns no items, but a pipeline can read the count from the response.
+    /// Gets or initializes the attributes to return.
     /// </summary>
-    public Select? Select { get; init; }
+    /// <exception cref="ArgumentOutOfRangeException">The value is <c>COUNT</c>, which returns no items.</exception>
+    public Select? Select
+    {
+        get;
+        init => field = value == Amazon.DynamoDBv2.Select.COUNT
+            ? throw new ArgumentOutOfRangeException(nameof(value), value, "To count items, set COUNT on the request from Build and send it with the client.")
+            : value;
+    }
 
     /// <summary>
     /// Gets or initializes the level of detail for the consumed capacity, which a pipeline can read from the response.

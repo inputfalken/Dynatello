@@ -34,7 +34,7 @@ public class DynamoTableTests
                 PageSize = 7,
                 ConsistentRead = true,
                 ScanIndexForward = false,
-                Select = Select.COUNT,
+                Select = Select.ALL_ATTRIBUTES,
                 ReturnConsumedCapacity = ReturnConsumedCapacity.TOTAL,
             })
             .Build(Argument)
@@ -44,7 +44,7 @@ public class DynamoTableTests
                     Limit = 7,
                     ConsistentRead = true,
                     ScanIndexForward = false,
-                    Select = Select.COUNT,
+                    Select = Select.ALL_ATTRIBUTES,
                     ReturnConsumedCapacity = ReturnConsumedCapacity.TOTAL,
                 }
             );
@@ -165,6 +165,60 @@ public class DynamoTableTests
         ];
 
         Assert.All(creates, x => Assert.Throws<ArgumentNullException>(x.Parameter, x.Create));
+    }
+
+    [Fact]
+    public void Create_EmptyName_Throws()
+    {
+        var query = TestTable.Create().Query(Cat.GetById, (x, y) => $"{x.Id} = {y}");
+
+        Assert.Throws<ArgumentException>("tableName", () => new DynamoTable("", new() { AmazonDynamoDB = new FakeClient() }));
+        Assert.Throws<ArgumentException>("indexName", () => query.OnIndex(""));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void Configure_PageSizeBelowOne_Throws(int pageSize)
+    {
+        var query = TestTable.Create().Query(Cat.GetById, (x, y) => $"{x.Id} = {y}");
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => query.Configure(x => x with { PageSize = pageSize }));
+        query.Configure(x => x with { PageSize = 1 }).Build(Guid.Empty).Limit.Should().Be(1);
+    }
+
+    [Fact]
+    public void Configure_Count_Throws()
+    {
+        var query = TestTable.Create().Query(Cat.GetById, (x, y) => $"{x.Id} = {y}");
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => query.Configure(x => x with { Select = Select.COUNT }));
+    }
+
+    [Theory]
+    [InlineData("UPDATED_OLD")]
+    [InlineData("UPDATED_NEW")]
+    public void Configure_OnlyUpdatedAttributes_Throws(string returnValue)
+    {
+        var update = TestTable.Create().Update(Cat.UpdateHome, (x, y) => $"SET {x.HomeId} = {y.HomeId}", y => y.Id);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => update.Configure(x => x with { ReturnValues = returnValue }));
+    }
+
+    [Fact]
+    public void Configure_NewItem_ThrowsUnlessUpdate()
+    {
+        var table = TestTable.Create();
+
+        Assert.Throws<ArgumentException>("configure", () => table.Put(Cat.Put).Configure(x => x with { ReturnValues = ReturnValue.ALL_NEW }));
+        Assert.Throws<ArgumentException>(
+            "configure",
+            () => table.Delete(Cat.GetById, x => x).Configure(x => x with { ReturnValues = ReturnValue.ALL_NEW })
+        );
+        table.Update(Cat.UpdateHome, (x, y) => $"SET {x.HomeId} = {y.HomeId}", y => y.Id)
+            .Configure(x => x with { ReturnValues = ReturnValue.ALL_NEW })
+            .Build(default)
+            .ReturnValues.Should().Be(ReturnValue.ALL_NEW);
     }
 
     [Fact]

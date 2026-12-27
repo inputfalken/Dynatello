@@ -1,3 +1,4 @@
+using Amazon.DynamoDBv2;
 using Amazon.DynamoDBv2.Model;
 using DynamoDBGenerator;
 
@@ -61,11 +62,16 @@ public sealed record PutRequestHandler<T, TReferences, TArgumentReferences> : ID
     /// <param name="configure">A function that returns the changed settings.</param>
     /// <returns>A new handler with the changed settings.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="configure"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><see cref="WriteSettings.ReturnValues"/> is <c>ALL_NEW</c>, which only updates support.</exception>
     public PutRequestHandler<T, TReferences, TArgumentReferences> Configure(Func<WriteSettings, WriteSettings> configure)
     {
         ArgumentNullException.ThrowIfNull(configure);
 
-        return this with { Settings = configure(Settings) };
+        var settings = configure(Settings);
+        if (settings.ReturnValues == ReturnValue.ALL_NEW)
+            throw new ArgumentException("ReturnValues can only be ALL_NEW for updates.", nameof(configure));
+
+        return this with { Settings = settings };
     }
 
     /// <summary>

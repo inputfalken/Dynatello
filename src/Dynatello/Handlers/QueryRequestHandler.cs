@@ -73,9 +73,10 @@ public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferenc
     /// <param name="indexName">The name of the index.</param>
     /// <returns>A new handler that queries the index.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="indexName"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="indexName"/> is empty.</exception>
     public QueryRequestHandler<T, TArg, TReferences, TArgumentReferences> OnIndex(string indexName)
     {
-        ArgumentNullException.ThrowIfNull(indexName);
+        ArgumentException.ThrowIfNullOrEmpty(indexName);
 
         return this with { IndexName = indexName };
     }
