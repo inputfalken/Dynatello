@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798412647638,
+  "lastUpdate": 1798412922031,
   "repoUrl": "https://github.com/inputfalken/Dynatello",
   "entries": {
     "Comparison": [
@@ -384,6 +384,102 @@ window.BENCHMARK_DATA = {
             "value": 19602.763452148436,
             "unit": "ns",
             "range": "± 290.00515207707696"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "inputfalken@gmail.com",
+            "name": "Robert Andersson",
+            "username": "inputfalken"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "fa7b7e5e8d266927e343bcffe486332f309a649e",
+          "message": "Only allow names and values in expressions and add a Put with its own argument (#71)\n\n* Only allow names and values from the function in expressions\n\n* Add a Put that picks the item from the argument\n\n* Refuse a null argument in Put and document what the expression check misses\n\n* Correct the wording of the expression exceptions\n\n* Describe how to build a part of an expression\n\nThe exception and the documentation only mentioned names and values, although a part of type FormattableString works too.\n\n* Only accept letters and digits in the values of an expression\n\nDynamoDB documents no other characters, and DynamoDBGenerator never writes them.",
+          "timestamp": "2026-12-28T00:01:09+01:00",
+          "tree_id": "c419174d5d2147e3bc3072de42bddd35ee21e108",
+          "url": "https://github.com/inputfalken/Dynatello/commit/fa7b7e5e8d266927e343bcffe486332f309a649e"
+        },
+        "date": 1798412921760,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Delete",
+            "value": 8718.403457641602,
+            "unit": "ns",
+            "range": "± 36.90511553344935"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Delete",
+            "value": 8773.052394321987,
+            "unit": "ns",
+            "range": "± 62.571407672634365"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Delete",
+            "value": 9910.103816441127,
+            "unit": "ns",
+            "range": "± 57.72720377293561"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Get",
+            "value": 13800.200605119977,
+            "unit": "ns",
+            "range": "± 33.913235687719286"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Get",
+            "value": 13528.298657226562,
+            "unit": "ns",
+            "range": "± 50.18274386446144"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Get",
+            "value": 20530.652001953124,
+            "unit": "ns",
+            "range": "± 86.8782127797706"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Query",
+            "value": 109246.25948660714,
+            "unit": "ns",
+            "range": "± 168.4788021142379"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Query",
+            "value": 113136.19245256696,
+            "unit": "ns",
+            "range": "± 233.7450386350825"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Query",
+            "value": 220176.72233072916,
+            "unit": "ns",
+            "range": "± 559.1081101002762"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Save",
+            "value": 11226.88364955357,
+            "unit": "ns",
+            "range": "± 71.7923127505985"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Save",
+            "value": 10939.370763142904,
+            "unit": "ns",
+            "range": "± 16.903186096217024"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Save",
+            "value": 21041.48888221154,
+            "unit": "ns",
+            "range": "± 72.23579823352529"
           }
         ]
       }
