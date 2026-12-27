@@ -9,7 +9,7 @@ namespace Dynatello;
 /// <typeparam name="T">The type of the item.</typeparam>
 /// <typeparam name="TReferences">The generated type with the attribute names of <typeparamref name="T"/>.</typeparam>
 /// <typeparam name="TArgumentReferences">The generated type with the values of <typeparamref name="T"/>.</typeparam>
-public sealed record PutRequestHandler<T, TReferences, TArgumentReferences> : IRequestHandler<T, T?>
+public sealed record PutRequestHandler<T, TReferences, TArgumentReferences> : IDynamoRequestHandler<T, T?>
     where T : class
     where TReferences : IAttributeExpressionNameTracker
     where TArgumentReferences : IAttributeExpressionValueTracker<T>
@@ -91,7 +91,7 @@ public sealed record PutRequestHandler<T, TReferences, TArgumentReferences> : IR
 
     /// <inheritdoc />
     /// <returns>A task that, when awaited, produces the item selected by <see cref="WriteSettings.ReturnValues"/>, or <see langword="null"/> when there is none.</returns>
-    public async Task<T?> Send(T arg, CancellationToken cancellationToken)
+    public async Task<T?> SendAsync(T arg, CancellationToken cancellationToken)
     {
         var response = await _send(Build(arg), cancellationToken).ConfigureAwait(false);
 

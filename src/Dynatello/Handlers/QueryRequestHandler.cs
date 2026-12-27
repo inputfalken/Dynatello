@@ -117,7 +117,7 @@ public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferenc
 
     /// <inheritdoc />
     /// <returns>A task that, when awaited, produces the matching items from every page, or an empty list when there are none.</returns>
-    public async Task<IReadOnlyList<T>> Send(TArg arg, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<T>> SendAsync(TArg arg, CancellationToken cancellationToken)
     {
         var list = new List<T>();
         await foreach (var page in Pages(arg, cancellationToken).ConfigureAwait(false))
@@ -127,7 +127,7 @@ public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferenc
     }
 
     /// <inheritdoc />
-    public async IAsyncEnumerable<T> Stream(TArg arg, [EnumeratorCancellation] CancellationToken cancellationToken)
+    public async IAsyncEnumerable<T> StreamAsync(TArg arg, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         await foreach (var page in Pages(arg, cancellationToken).ConfigureAwait(false))
         foreach (var item in page)
@@ -135,7 +135,7 @@ public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferenc
     }
 
     /// <inheritdoc />
-    public async Task<QueryPage<T>> SendPage(
+    public async Task<QueryPage<T>> SendPageAsync(
         TArg arg,
         IReadOnlyDictionary<string, AttributeValue>? startKey,
         CancellationToken cancellationToken

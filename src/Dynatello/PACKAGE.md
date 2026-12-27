@@ -23,8 +23,8 @@ var create = cats
     .Condition((db, _) => $"attribute_not_exists({db.Id})")
     .Configure(x => x with { ReturnConsumedCapacity = ReturnConsumedCapacity.TOTAL });
 
-await create.Send(new Cat("1", "Misty"), CancellationToken.None);
-Cat? cat = await getById.Send("1", CancellationToken.None);
+await create.SendAsync(new Cat("1", "Misty"), CancellationToken.None);
+Cat? cat = await getById.SendAsync("1", CancellationToken.None);
 
 [DynamoDBMarshaller(AccessName = "Create")]
 [DynamoDBMarshaller(AccessName = "ById", ArgumentType = typeof(string))]

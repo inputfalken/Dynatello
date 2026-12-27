@@ -35,13 +35,13 @@ var cats = new DynamoTable(
     new() { AmazonDynamoDB = client, RequestPipelines = [new RequestDurationConsoleLogger()] }
 );
 
-await cats.Put(Cat.Save).Send(new("1", "Misty", 9.5), CancellationToken.None);
-Cat? cat = await cats.Get(Cat.FromId, id => id).Send("1", CancellationToken.None);
+await cats.Put(Cat.Save).SendAsync(new("1", "Misty", 9.5), CancellationToken.None);
+Cat? cat = await cats.Get(Cat.FromId, id => id).SendAsync("1", CancellationToken.None);
 Console.WriteLine(cat);
 
 public sealed class RequestDurationConsoleLogger : IRequestPipeline
 {
-    public async Task<AmazonWebServiceResponse> Invoke(
+    public async Task<AmazonWebServiceResponse> InvokeAsync(
         RequestContext requestContext,
         Func<RequestContext, Task<AmazonWebServiceResponse>> continuation
     )

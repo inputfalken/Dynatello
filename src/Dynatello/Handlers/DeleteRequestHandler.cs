@@ -10,7 +10,7 @@ namespace Dynatello;
 /// <typeparam name="TArg">The type of the argument that the request is built from.</typeparam>
 /// <typeparam name="TReferences">The generated type with the attribute names of <typeparamref name="T"/>.</typeparam>
 /// <typeparam name="TArgumentReferences">The generated type with the values of <typeparamref name="TArg"/>.</typeparam>
-public sealed record DeleteRequestHandler<T, TArg, TReferences, TArgumentReferences> : IRequestHandler<TArg, T?>
+public sealed record DeleteRequestHandler<T, TArg, TReferences, TArgumentReferences> : IDynamoRequestHandler<TArg, T?>
     where T : class
     where TReferences : IAttributeExpressionNameTracker
     where TArgumentReferences : IAttributeExpressionValueTracker<TArg>
@@ -93,7 +93,7 @@ public sealed record DeleteRequestHandler<T, TArg, TReferences, TArgumentReferen
 
     /// <inheritdoc />
     /// <returns>A task that, when awaited, produces the item selected by <see cref="WriteSettings.ReturnValues"/>, or <see langword="null"/> when there is none.</returns>
-    public async Task<T?> Send(TArg arg, CancellationToken cancellationToken)
+    public async Task<T?> SendAsync(TArg arg, CancellationToken cancellationToken)
     {
         var response = await _send(Build(arg), cancellationToken).ConfigureAwait(false);
 

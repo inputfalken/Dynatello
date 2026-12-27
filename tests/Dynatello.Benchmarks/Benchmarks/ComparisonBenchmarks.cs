@@ -25,9 +25,9 @@ public class ComparisonBenchmarks
 
     private static readonly DynamoTable Table = new(Order.TableName, new() { AmazonDynamoDB = Client });
 
-    private readonly IRequestHandler<string, Order?> _get = Table.Get(Order.ById, x => x);
-    private readonly IRequestHandler<Order, Order?> _save = Table.Put(Order.Save);
-    private readonly IRequestHandler<string, Order?> _delete = Table.Delete(Order.ById, x => x);
+    private readonly IDynamoRequestHandler<string, Order?> _get = Table.Get(Order.ById, x => x);
+    private readonly IDynamoRequestHandler<Order, Order?> _save = Table.Put(Order.Save);
+    private readonly IDynamoRequestHandler<string, Order?> _delete = Table.Delete(Order.ById, x => x);
     private readonly IQueryRequestHandler<string, Order> _query = Table
         .Query(Order.ByCustomer, (db, arg) => $"{db.CustomerId} = {arg}")
         .OnIndex(Order.CustomerIndex);
@@ -37,7 +37,7 @@ public class ComparisonBenchmarks
         .Build();
 
     [Benchmark, BenchmarkCategory("Get")]
-    public Task<Order?> Get() => _get.Send(Order.Id, CancellationToken.None);
+    public Task<Order?> Get() => _get.SendAsync(Order.Id, CancellationToken.None);
 
     [Benchmark(Baseline = true), BenchmarkCategory("Get")]
     public async Task<Order?> HandWritten_Get()
@@ -54,7 +54,7 @@ public class ComparisonBenchmarks
     public Task<Order> Amazon_Get() => _context.LoadAsync<Order>(Order.Id, CancellationToken.None);
 
     [Benchmark, BenchmarkCategory("Save")]
-    public Task Save() => _save.Send(Order, CancellationToken.None);
+    public Task Save() => _save.SendAsync(Order, CancellationToken.None);
 
     [Benchmark(Baseline = true), BenchmarkCategory("Save")]
     public Task HandWritten_Save() => Client.PutItemAsync(
@@ -66,7 +66,7 @@ public class ComparisonBenchmarks
     public Task Amazon_Save() => _context.SaveAsync(Order, CancellationToken.None);
 
     [Benchmark, BenchmarkCategory("Delete")]
-    public Task Delete() => _delete.Send(Order.Id, CancellationToken.None);
+    public Task Delete() => _delete.SendAsync(Order.Id, CancellationToken.None);
 
     [Benchmark(Baseline = true), BenchmarkCategory("Delete")]
     public Task HandWritten_Delete() => Client.DeleteItemAsync(
@@ -78,7 +78,7 @@ public class ComparisonBenchmarks
     public Task Amazon_Delete() => _context.DeleteAsync<Order>(Order.Id, CancellationToken.None);
 
     [Benchmark, BenchmarkCategory("Query")]
-    public Task<IReadOnlyList<Order>> Query() => _query.Send(Order.CustomerId, CancellationToken.None);
+    public Task<IReadOnlyList<Order>> Query() => _query.SendAsync(Order.CustomerId, CancellationToken.None);
 
     [Benchmark(Baseline = true), BenchmarkCategory("Query")]
     public async Task<IReadOnlyList<Order>> HandWritten_Query()

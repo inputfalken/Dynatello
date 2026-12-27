@@ -7,7 +7,7 @@ namespace Dynatello;
 /// </summary>
 /// <typeparam name="T">The type of the item.</typeparam>
 /// <typeparam name="TArg">The type of the argument that the request is built from.</typeparam>
-public sealed record GetRequestHandler<T, TArg> : IRequestHandler<TArg, T?>
+public sealed record GetRequestHandler<T, TArg> : IDynamoRequestHandler<TArg, T?>
     where T : class
 {
     private readonly string _tableName;
@@ -60,7 +60,7 @@ public sealed record GetRequestHandler<T, TArg> : IRequestHandler<TArg, T?>
 
     /// <inheritdoc />
     /// <returns>A task that, when awaited, produces the item, or <see langword="null"/> when it does not exist.</returns>
-    public async Task<T?> Send(TArg arg, CancellationToken cancellationToken)
+    public async Task<T?> SendAsync(TArg arg, CancellationToken cancellationToken)
     {
         var response = await _send(Build(arg), cancellationToken).ConfigureAwait(false);
 

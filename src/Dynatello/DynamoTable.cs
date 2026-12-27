@@ -18,8 +18,8 @@ namespace Dynatello;
 /// var create = orders.Put(Order.Save).Condition((db, _) => $"attribute_not_exists({db.Id})");
 /// var get = orders.Get(Order.ById, id => id);
 ///
-/// await create.Send(new Order("1", "c1", 50m), cancellationToken);
-/// Order? order = await get.Send("1", cancellationToken);
+/// await create.SendAsync(new Order("1", "c1", 50m), cancellationToken);
+/// Order? order = await get.SendAsync("1", cancellationToken);
 /// </code>
 /// </example>
 /// <param name="tableName">The name of the table.</param>
