@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798412672827,
+  "lastUpdate": 1798412976022,
   "repoUrl": "https://github.com/inputfalken/Dynatello",
   "entries": {
     "Creating a Handler": [
@@ -324,6 +324,60 @@ window.BENCHMARK_DATA = {
             "value": 307.3954800981464,
             "unit": "ns",
             "range": "± 14.452302647553502"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "inputfalken@gmail.com",
+            "name": "Robert Andersson",
+            "username": "inputfalken"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "fa7b7e5e8d266927e343bcffe486332f309a649e",
+          "message": "Only allow names and values in expressions and add a Put with its own argument (#71)\n\n* Only allow names and values from the function in expressions\n\n* Add a Put that picks the item from the argument\n\n* Refuse a null argument in Put and document what the expression check misses\n\n* Correct the wording of the expression exceptions\n\n* Describe how to build a part of an expression\n\nThe exception and the documentation only mentioned names and values, although a part of type FormattableString works too.\n\n* Only accept letters and digits in the values of an expression\n\nDynamoDB documents no other characters, and DynamoDBGenerator never writes them.",
+          "timestamp": "2026-12-28T00:01:09+01:00",
+          "tree_id": "c419174d5d2147e3bc3072de42bddd35ee21e108",
+          "url": "https://github.com/inputfalken/Dynatello/commit/fa7b7e5e8d266927e343bcffe486332f309a649e"
+        },
+        "date": 1798412975535,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.CreationBenchmarks.Create_Get",
+            "value": 57.604564888910815,
+            "unit": "ns",
+            "range": "± 1.451668147934867"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.CreationBenchmarks.Create_Put",
+            "value": 463.7918308178584,
+            "unit": "ns",
+            "range": "± 11.856644779480696"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.CreationBenchmarks.Create_Update",
+            "value": 1452.4960549672444,
+            "unit": "ns",
+            "range": "± 21.566694265205047"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.CreationBenchmarks.Create_Delete",
+            "value": 47.0688836256663,
+            "unit": "ns",
+            "range": "± 0.5636883958106683"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.CreationBenchmarks.Create_Query",
+            "value": 1451.0362048830305,
+            "unit": "ns",
+            "range": "± 41.250765285502276"
           }
         ]
       }
