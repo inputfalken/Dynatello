@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798413081444,
+  "lastUpdate": 1798413388937,
   "repoUrl": "https://github.com/inputfalken/Dynatello",
   "entries": {
     "Creating a Request": [
@@ -588,6 +588,90 @@ window.BENCHMARK_DATA = {
             "value": 174.96344033877054,
             "unit": "ns",
             "range": "± 1.7106724799118314"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "inputfalken@gmail.com",
+            "name": "Robert Andersson",
+            "username": "inputfalken"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "d22274f25295062d03fa3e2846ec89db9f334327",
+          "message": "Describe what the package does on NuGet (#73)\n\n* Describe what the package does and stop asking for license acceptance\n\n* Mention DynamoDBGenerator 3 in the release notes\n\n* Link to the guide for moving from DynamoDBContext\n\n* Leave the install command of the package page to NuGet\n\nNuGet shows the command for the version of the page. Ours installs 0.15.3 until 1.0.0 is released, which cannot build the example.",
+          "timestamp": "2026-12-28T00:03:28+01:00",
+          "tree_id": "9540089cd7c06bfad5dd07e24e7c4785782f3aa1",
+          "url": "https://github.com/inputfalken/Dynatello/commit/d22274f25295062d03fa3e2846ec89db9f334327"
+        },
+        "date": 1798413388077,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Delete",
+            "value": 96.40476425737143,
+            "unit": "ns",
+            "range": "± 1.8204456297255631"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.HandWritten_Delete",
+            "value": 89.1851715360369,
+            "unit": "ns",
+            "range": "± 1.207607400815519"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Get",
+            "value": 87.72714555760224,
+            "unit": "ns",
+            "range": "± 3.5428987634108324"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.HandWritten_Get",
+            "value": 84.81874338218144,
+            "unit": "ns",
+            "range": "± 1.043278601994626"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Put",
+            "value": 847.3634713490804,
+            "unit": "ns",
+            "range": "± 8.016746114471031"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.HandWritten_Put",
+            "value": 732.8025744756063,
+            "unit": "ns",
+            "range": "± 17.048758417188974"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Query",
+            "value": 251.20215083085574,
+            "unit": "ns",
+            "range": "± 2.2535568090958793"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.HandWritten_Query",
+            "value": 198.66624007225036,
+            "unit": "ns",
+            "range": "± 2.321720326211516"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Update",
+            "value": 270.1268109877904,
+            "unit": "ns",
+            "range": "± 6.808834876837267"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.HandWritten_Update",
+            "value": 207.6641980012258,
+            "unit": "ns",
+            "range": "± 1.950276532642022"
           }
         ]
       }
