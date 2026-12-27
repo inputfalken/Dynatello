@@ -33,6 +33,9 @@ dotnet add package Dynatello
 Upgrading from 0.15? Call sites change, so read
 [Upgrade from 0.15](https://github.com/inputfalken/Dynatello/wiki/Upgrade-from-0.15) first.
 
+Moving from `DynamoDBContext`? Some values are stored in another way, so read
+[Move from DynamoDBContext](https://github.com/inputfalken/DynamoDB.SourceGenerator/wiki/Move-from-DynamoDBContext) first.
+
 ## Example
 
 ```csharp
