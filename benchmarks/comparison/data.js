@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798412922031,
+  "lastUpdate": 1798413233680,
   "repoUrl": "https://github.com/inputfalken/Dynatello",
   "entries": {
     "Comparison": [
@@ -480,6 +480,102 @@ window.BENCHMARK_DATA = {
             "value": 21041.48888221154,
             "unit": "ns",
             "range": "± 72.23579823352529"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "inputfalken@gmail.com",
+            "name": "Robert Andersson",
+            "username": "inputfalken"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "d22274f25295062d03fa3e2846ec89db9f334327",
+          "message": "Describe what the package does on NuGet (#73)\n\n* Describe what the package does and stop asking for license acceptance\n\n* Mention DynamoDBGenerator 3 in the release notes\n\n* Link to the guide for moving from DynamoDBContext\n\n* Leave the install command of the package page to NuGet\n\nNuGet shows the command for the version of the page. Ours installs 0.15.3 until 1.0.0 is released, which cannot build the example.",
+          "timestamp": "2026-12-28T00:03:28+01:00",
+          "tree_id": "9540089cd7c06bfad5dd07e24e7c4785782f3aa1",
+          "url": "https://github.com/inputfalken/Dynatello/commit/d22274f25295062d03fa3e2846ec89db9f334327"
+        },
+        "date": 1798413233088,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Delete",
+            "value": 8525.36653489333,
+            "unit": "ns",
+            "range": "± 61.80079627188761"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Delete",
+            "value": 8493.285239083427,
+            "unit": "ns",
+            "range": "± 62.50511104621228"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Delete",
+            "value": 9392.666975911457,
+            "unit": "ns",
+            "range": "± 69.55248440395697"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Get",
+            "value": 13606.035051618304,
+            "unit": "ns",
+            "range": "± 35.35773926275687"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Get",
+            "value": 13652.886221078727,
+            "unit": "ns",
+            "range": "± 76.46500574555922"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Get",
+            "value": 20147.387369791668,
+            "unit": "ns",
+            "range": "± 321.00512766827205"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Query",
+            "value": 107677.7013811384,
+            "unit": "ns",
+            "range": "± 747.6759228838765"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Query",
+            "value": 111199.46114908854,
+            "unit": "ns",
+            "range": "± 1101.1781545320932"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Query",
+            "value": 216106.25768229167,
+            "unit": "ns",
+            "range": "± 2509.4482848878124"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Save",
+            "value": 11079.256774902344,
+            "unit": "ns",
+            "range": "± 34.41874778139194"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Save",
+            "value": 10886.622519356864,
+            "unit": "ns",
+            "range": "± 34.16813595220941"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Save",
+            "value": 21435.967049734933,
+            "unit": "ns",
+            "range": "± 163.1506296685579"
           }
         ]
       }
