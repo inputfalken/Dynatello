@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798412779330,
+  "lastUpdate": 1798413081444,
   "repoUrl": "https://github.com/inputfalken/Dynatello",
   "entries": {
     "Creating a Request": [
@@ -504,6 +504,90 @@ window.BENCHMARK_DATA = {
             "value": 231.1913535753886,
             "unit": "ns",
             "range": "± 1.7378989114006194"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "inputfalken@gmail.com",
+            "name": "Robert Andersson",
+            "username": "inputfalken"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "fa7b7e5e8d266927e343bcffe486332f309a649e",
+          "message": "Only allow names and values in expressions and add a Put with its own argument (#71)\n\n* Only allow names and values from the function in expressions\n\n* Add a Put that picks the item from the argument\n\n* Refuse a null argument in Put and document what the expression check misses\n\n* Correct the wording of the expression exceptions\n\n* Describe how to build a part of an expression\n\nThe exception and the documentation only mentioned names and values, although a part of type FormattableString works too.\n\n* Only accept letters and digits in the values of an expression\n\nDynamoDB documents no other characters, and DynamoDBGenerator never writes them.",
+          "timestamp": "2026-12-28T00:01:09+01:00",
+          "tree_id": "c419174d5d2147e3bc3072de42bddd35ee21e108",
+          "url": "https://github.com/inputfalken/Dynatello/commit/fa7b7e5e8d266927e343bcffe486332f309a649e"
+        },
+        "date": 1798413080177,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Delete",
+            "value": 90.69340232322956,
+            "unit": "ns",
+            "range": "± 2.663680707287155"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.HandWritten_Delete",
+            "value": 76.79886955306644,
+            "unit": "ns",
+            "range": "± 1.8619698151948192"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Get",
+            "value": 79.27788748059955,
+            "unit": "ns",
+            "range": "± 2.259871944120851"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.HandWritten_Get",
+            "value": 72.50755562164166,
+            "unit": "ns",
+            "range": "± 2.0704387130524706"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Put",
+            "value": 660.143005490303,
+            "unit": "ns",
+            "range": "± 13.01019232447975"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.HandWritten_Put",
+            "value": 626.3156920750936,
+            "unit": "ns",
+            "range": "± 11.340553405830974"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Query",
+            "value": 201.38721791903177,
+            "unit": "ns",
+            "range": "± 2.3375703552946767"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.HandWritten_Query",
+            "value": 154.19017643928527,
+            "unit": "ns",
+            "range": "± 2.20832799400909"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Update",
+            "value": 226.79197822298323,
+            "unit": "ns",
+            "range": "± 2.6685825609411413"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.HandWritten_Update",
+            "value": 174.96344033877054,
+            "unit": "ns",
+            "range": "± 1.7106724799118314"
           }
         ]
       }
