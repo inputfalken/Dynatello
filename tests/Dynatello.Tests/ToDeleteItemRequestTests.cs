@@ -9,7 +9,7 @@ public class ToDeleteItemRequestTests
     [Fact]
     public void Build_CondtionalRequest_CompositeKeys()
     {
-        var getCatByCompositeKeys = new DynamoTable("TABLE")
+        var getCatByCompositeKeys = TestTable.Create()
             .Delete(Cat.GetByCompositeKey, x => x.Id, x => x.HomeId)
             .Condition((x, y) => $"{x.Id} = {y.Id} AND {x.HomeId} = {y.HomeId}");
 
@@ -59,7 +59,7 @@ public class ToDeleteItemRequestTests
     [Fact]
     public void Build_Request_PartitionKeyOnly()
     {
-        var getCatByPartitionKey = new DynamoTable("TABLE")
+        var getCatByPartitionKey = TestTable.Create()
             .Delete(Cat.GetById, x => x);
 
         Cat.Fixture.CreateMany<Guid>()

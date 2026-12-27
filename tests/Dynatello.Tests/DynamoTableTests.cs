@@ -2,6 +2,7 @@ using Amazon.DynamoDBv2;
 using Amazon.DynamoDBv2.Model;
 using AutoFixture;
 using DynamoDBGenerator.Exceptions;
+using Dynatello.Tests.HandlerTests;
 using FluentAssertions;
 
 namespace Dynatello.Tests;
@@ -21,7 +22,7 @@ public class DynamoTableTests
     [Fact]
     public void Configure_EveryOperation_SetsAllSettingsOnTheRequest()
     {
-        var table = new DynamoTable("TABLE");
+        var table = TestTable.Create();
 
         table.Get(Cat.GetById, x => x)
             .Configure(x => x with { ConsistentRead = true, ReturnConsumedCapacity = ReturnConsumedCapacity.TOTAL })
@@ -58,7 +59,7 @@ public class DynamoTableTests
     [Fact]
     public void Configure_CalledTwice_KeepsEarlierSettingsWithoutChangingTheFirstHandler()
     {
-        var table = new DynamoTable("TABLE");
+        var table = TestTable.Create();
         var first = table
             .Query(Cat.QueryWithCuteness, (x, y) => $"{x.Id} = {y.Id}")
             .Configure(x => x with { PageSize = 1 });
@@ -91,7 +92,7 @@ public class DynamoTableTests
     [Fact]
     public void Steps_InAnyOrder_BuildTheSameRequest()
     {
-        var table = new DynamoTable("TABLE");
+        var table = TestTable.Create();
         var cat = Cat.Fixture.Create<Cat>();
         var query = table.Query(Cat.QueryWithCuteness, (x, y) => $"{x.Id} = {y.Id}");
         var put = table.Put(Cat.Put);
@@ -115,7 +116,7 @@ public class DynamoTableTests
     {
         var arg = (Id: Guid.NewGuid(), HomeId: Guid.NewGuid());
 
-        new DynamoTable("TABLE").Update(Cat.UpdateHome, (_, y) => $"SET Home = {y}", y => y.Id).Build(arg)
+        TestTable.Create().Update(Cat.UpdateHome, (_, y) => $"SET Home = {y}", y => y.Id).Build(arg)
             .Should().BeEquivalentTo(
                 new
                 {
@@ -131,7 +132,7 @@ public class DynamoTableTests
     [Fact]
     public void Create_NullArgument_ThrowsBeforeAnyRequest()
     {
-        var table = new DynamoTable("TABLE");
+        var table = TestTable.Create();
         var get = table.Get(Cat.GetById, x => x);
         var query = table.Query(Cat.GetById, (x, y) => $"{x.Id} = {y}");
         var put = table.Put(Cat.Put);
@@ -139,9 +140,10 @@ public class DynamoTableTests
         var delete = table.Delete(Cat.GetById, x => x);
         (string Parameter, Func<object> Create)[] creates =
         [
-            ("tableName", () => new DynamoTable(null!)),
+            ("tableName", () => new DynamoTable(null!, new() { AmazonDynamoDB = new FakeClient() })),
+            ("options", () => new DynamoTable("TABLE", null!)),
             ("value", () => new HandlerOptions { AmazonDynamoDB = null! }),
-            ("value", () => new HandlerOptions { RequestPipelines = null! }),
+            ("value", () => new HandlerOptions { AmazonDynamoDB = new FakeClient(), RequestPipelines = null! }),
             ("marshaller", () => table.Get<Cat, Guid, Cat.CatNames, Cat.GuidValues>(null!, x => x)),
             ("marshaller", () => table.Query<Cat, Guid, Cat.CatNames, Cat.GuidValues>(null!, (x, y) => $"{x.Id} = {y}")),
             ("marshaller", () => table.Put<Cat, Cat.CatNames, Cat.CatValues>(null!)),
@@ -169,7 +171,7 @@ public class DynamoTableTests
     public void Condition_CalledThreeTimes_CombinesWithAnd()
     {
         const string expected = "((attribute_exists(#Id)) AND (attribute_exists(#Name))) AND (attribute_exists(#Cuteness))";
-        var table = new DynamoTable("TABLE");
+        var table = TestTable.Create();
 
         table.Delete(Cat.GetById, x => x)
             .Condition((x, _) => $"attribute_exists({x.Id})")
@@ -194,7 +196,7 @@ public class DynamoTableTests
     [Fact]
     public void Build_ExpressionsWithoutNames_LeaveNamesNull()
     {
-        var table = new DynamoTable("TABLE");
+        var table = TestTable.Create();
 
         table.Query(Cat.QueryWithCuteness, (_, y) => $"Id = {y.Id}").Build(Argument)
             .ExpressionAttributeNames.Should().BeNull();
@@ -209,7 +211,7 @@ public class DynamoTableTests
     [Fact]
     public void Filter_CalledThreeTimes_CombinesWithoutChangingTheFirstHandler()
     {
-        var first = new DynamoTable("TABLE")
+        var first = TestTable.Create()
             .Query(Cat.QueryWithCuteness, (x, y) => $"{x.Id} = {y.Id}")
             .Filter((x, y) => $"{x.Cuteness} > {y.MinimumCuteness} OR {x.Cuteness} = {y.MinimumCuteness}");
         var third = first
@@ -227,7 +229,7 @@ public class DynamoTableTests
     [InlineData(" (a = b OR (c = d)) ", " (a = b OR (c = d))  AND (e = f)")]
     public void Filter_WithParentheses_AddsOnlyTheMissing(string first, string expected)
     {
-        new DynamoTable("TABLE")
+        TestTable.Create()
             .Query(Cat.QueryWithCuteness, (x, y) => $"{x.Id} = {y.Id}")
             .Filter((_, _) => first)
             .Filter((_, _) => "(e = f)")
@@ -239,7 +241,7 @@ public class DynamoTableTests
     public void Build_ReusedHandler_DoesNotShareNamesOrValuesBetweenRequests()
     {
         var other = (Id: Guid.NewGuid(), MinimumCuteness: 3d);
-        var handler = new DynamoTable("TABLE").Query(Cat.QueryWithCuteness, (x, y) => $"{x.Id} = {y.Id}");
+        var handler = TestTable.Create().Query(Cat.QueryWithCuteness, (x, y) => $"{x.Id} = {y.Id}");
 
         var first = handler.Build(Argument);
         first.ExpressionAttributeNames.Clear();
@@ -254,7 +256,7 @@ public class DynamoTableTests
     public void Build_CapturedVariableChanged_KeepsTheExpression()
     {
         var expression = "a";
-        var table = new DynamoTable("TABLE");
+        var table = TestTable.Create();
         var query = table.Query(Cat.QueryWithCuteness, (_, _) => expression);
         var update = table.Update(Cat.UpdateHome, (_, _) => expression, y => y.Id);
         var delete = table.Delete(Cat.GetById, x => x).Condition((_, _) => expression);
@@ -271,7 +273,7 @@ public class DynamoTableTests
     [Fact]
     public void Build_NullArgument_ThrowsBeforeTheKeyIsRead()
     {
-        var table = new DynamoTable("TABLE");
+        var table = TestTable.Create();
         var update = table.Update(Cat.GetByInvalidPartition, (db, arg) => $"SET {db.Name} = {arg}", x => x.ToString());
         var delete = table.Delete(Cat.GetByInvalidPartition, x => x.ToString()).Condition((db, arg) => $"{db.Name} = {arg}");
 
@@ -282,19 +284,19 @@ public class DynamoTableTests
     [Fact]
     public void Build_ExpressionsWithoutValues_LeaveValuesNull()
     {
-        var update = new DynamoTable("TABLE")
+        var update = TestTable.Create()
             .Update(Cat.UpdateHome, (db, _) => $"REMOVE {db.Name}", x => x.Id)
             .Condition((db, _) => $"attribute_exists({db.Id})")
             .Build(default);
-        var delete = new DynamoTable("TABLE")
+        var delete = TestTable.Create()
             .Delete(Cat.GetById, x => x)
             .Condition((db, _) => $"attribute_exists({db.Id})")
             .Build(Guid.Empty);
-        var put = new DynamoTable("TABLE")
+        var put = TestTable.Create()
             .Put(Cat.Put)
             .Condition((db, _) => $"attribute_not_exists({db.Id})")
             .Build(Cat.Fixture.Create<Cat>());
-        var query = new DynamoTable("TABLE")
+        var query = TestTable.Create()
             .Query(Cat.QueryWithCuteness, (db, _) => $"{db.Id} = {db.HomeId}")
             .Build(Argument);
 

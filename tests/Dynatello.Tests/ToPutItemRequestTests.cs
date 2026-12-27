@@ -14,7 +14,7 @@ public partial class ToPutItemRequestTests
     [Fact]
     public void Without_ConditionExpression_ShouldNotIncludeExpressionFields()
     {
-        var builder = new DynamoTable("TABLE")
+        var builder = TestTable.Create()
             .Put(UserMarshaller);
         _fixture
             .CreateMany<User>()
@@ -71,7 +71,7 @@ public partial class ToPutItemRequestTests
     [Fact]
     public void With_ConditionExpression_ShouldIncludeExpressionFields()
     {
-        var builder = new DynamoTable("TABLE")
+        var builder = TestTable.Create()
             .Put(UserMarshaller)
             .Condition((x, y) => $"{x.Email} <> {y.Email} AND {x.Firstname} = {y.Firstname}");
 
