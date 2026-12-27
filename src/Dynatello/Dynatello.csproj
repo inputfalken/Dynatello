@@ -11,14 +11,14 @@
         <DebugType>embedded</DebugType>
         <Title>Dynatello</Title>
         <Authors>Robert Andersson</Authors>
-        <Description>Extends DynamoDB.SourceGenerator with unified request handlers.</Description>
+        <Description>Get, query, put, update and delete Amazon DynamoDB items through typed request handlers. Write key conditions, filters and update expressions with your own types, read query results as a stream or page by page, and add pipelines for logging. The mapping code is generated at compile time, without reflection, and works with Native AOT.</Description>
+        <PackageReleaseNotes>Breaking: handlers are now created from a DynamoTable, and .NET 10 is required. Upgrade guide: https://github.com/inputfalken/Dynatello/wiki/Upgrade-from-0.15</PackageReleaseNotes>
         <Copyright>Robert Andersson</Copyright>
         <PackageProjectUrl>https://github.com/inputfalken/Dynatello</PackageProjectUrl>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
         <RepositoryUrl>https://github.com/inputfalken/Dynatello</RepositoryUrl>
-        <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
         <PackageReadmeFile>PACKAGE.md</PackageReadmeFile>
-        <PackageTags>dynamodb;aws;source-generator;request-handler</PackageTags>
+        <PackageTags>dynamodb;aws;query;source-generator;request-handler;aot</PackageTags>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
     </PropertyGroup>
 

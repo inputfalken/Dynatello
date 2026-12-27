@@ -20,6 +20,10 @@ mapping code for your types at compile time.
 
 ## Installation
 
+> [!NOTE]
+> This page describes 1.0.0, which is not released yet. The command below still installs 0.15.3, which has
+> [another API](https://github.com/inputfalken/Dynatello/tree/v0.15.3#readme).
+
 Requires .NET 10. Install the package, which includes the source generator:
 
 ```shell
