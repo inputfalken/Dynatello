@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798291350543,
+  "lastUpdate": 1798412182203,
   "repoUrl": "https://github.com/inputfalken/Dynatello",
   "entries": {
     "Comparison": [
@@ -192,6 +192,102 @@ window.BENCHMARK_DATA = {
             "value": 24544.242506760816,
             "unit": "ns",
             "range": "± 90.77863354703501"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "inputfalken@gmail.com",
+            "name": "Robert Andersson",
+            "username": "inputfalken"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "9dddfadf2974f3c5c59118afac016b8cf0806b77",
+          "message": "Settle the names and turn on all analysis rules (#69)\n\n* Turn on all .NET analysis rules for the library\n\n* Add the Async suffix to every asynchronous method\n\n* Rename IRequestHandler to IDynamoRequestHandler",
+          "timestamp": "2026-12-27T23:54:08+01:00",
+          "tree_id": "767b89bdde060ca4704265557121bcfc50211dab",
+          "url": "https://github.com/inputfalken/Dynatello/commit/9dddfadf2974f3c5c59118afac016b8cf0806b77"
+        },
+        "date": 1798412181733,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Delete",
+            "value": 16612.530814615886,
+            "unit": "ns",
+            "range": "± 177.54533193664741"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Delete",
+            "value": 17361.233276367188,
+            "unit": "ns",
+            "range": "± 174.15939030872605"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Delete",
+            "value": 19672.498238699776,
+            "unit": "ns",
+            "range": "± 111.54468423863342"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Get",
+            "value": 27100.353219168526,
+            "unit": "ns",
+            "range": "± 153.3078898714387"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Get",
+            "value": 26570.016751802883,
+            "unit": "ns",
+            "range": "± 116.22049222180935"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Get",
+            "value": 50915.73655348558,
+            "unit": "ns",
+            "range": "± 422.1826458729149"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Query",
+            "value": 173854.8731689453,
+            "unit": "ns",
+            "range": "± 876.7227203246072"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Query",
+            "value": 176861.48325892858,
+            "unit": "ns",
+            "range": "± 797.235226406739"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Query",
+            "value": 374433.1163504464,
+            "unit": "ns",
+            "range": "± 3105.30280377448"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Save",
+            "value": 20835.521127554086,
+            "unit": "ns",
+            "range": "± 205.89049533534433"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Save",
+            "value": 20902.573373647836,
+            "unit": "ns",
+            "range": "± 109.71382570056936"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Save",
+            "value": 49222.69856144832,
+            "unit": "ns",
+            "range": "± 180.64211604920092"
           }
         ]
       }
