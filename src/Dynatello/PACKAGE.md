@@ -1,10 +1,6 @@
 **Send DynamoDB requests through typed handlers that read from top to bottom.**
 
-Requires .NET 10. Install the package, which includes the [DynamoDBGenerator](https://www.nuget.org/packages/DynamoDBGenerator) source generator:
-
-```shell
-dotnet add package Dynatello
-```
+Requires .NET 10. Includes the [DynamoDBGenerator](https://www.nuget.org/packages/DynamoDBGenerator) source generator.
 
 Add `[DynamoDBMarshaller]` to a type and create handlers for a table:
 
