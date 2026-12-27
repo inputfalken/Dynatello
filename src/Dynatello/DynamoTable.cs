@@ -22,26 +22,19 @@ namespace Dynatello;
 /// Order? order = await get.SendAsync("1", cancellationToken);
 /// </code>
 /// </example>
-public sealed class DynamoTable
+/// <param name="tableName">The name of the table.</param>
+/// <param name="options">The client and pipelines for every handler of the table.</param>
+/// <exception cref="ArgumentNullException"><paramref name="tableName"/> or <paramref name="options"/> is <see langword="null"/>.</exception>
+/// <exception cref="ArgumentException"><paramref name="tableName"/> is empty.</exception>
+public sealed class DynamoTable(string tableName, HandlerOptions options)
 {
-    private readonly string _tableName;
-    private readonly HandlerOptions _options;
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="DynamoTable"/> class.
-    /// </summary>
-    /// <param name="tableName">The name of the table.</param>
-    /// <param name="options">The client and pipelines for every handler of the table.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="tableName"/> or <paramref name="options"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentException"><paramref name="tableName"/> is empty.</exception>
-    public DynamoTable(string tableName, HandlerOptions options)
+    private readonly string _tableName = tableName switch
     {
-        ArgumentException.ThrowIfNullOrEmpty(tableName);
-        ArgumentNullException.ThrowIfNull(options);
-
-        _tableName = tableName;
-        _options = options;
-    }
+        null => throw new ArgumentNullException(nameof(tableName)),
+        "" => throw new ArgumentException("The table must have a name.", nameof(tableName)),
+        _ => tableName,
+    };
+    private readonly HandlerOptions _options = options ?? throw new ArgumentNullException(nameof(options));
 
     /// <summary>
     /// Creates a handler that returns every item matching <paramref name="keyCondition"/>.
