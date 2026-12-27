@@ -85,10 +85,13 @@ public sealed record PutRequestHandler<T, TArg, TReferences, TArgumentReferences
     /// </summary>
     /// <param name="arg">The argument that the request is built from.</param>
     /// <returns>The request, before any pipeline runs.</returns>
-    /// <exception cref="ArgumentNullException">The item is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="arg"/> or its item is <see langword="null"/>.</exception>
     /// <exception cref="DynamoDBGenerator.Exceptions.DynamoDBMarshallingException">The argument cannot be converted.</exception>
-    public PutItemRequest Build(TArg arg) =>
-        new()
+    public PutItemRequest Build(TArg arg)
+    {
+        ArgumentNullException.ThrowIfNull(arg);
+
+        return new()
         {
             TableName = _tableName,
             Item = _marshaller.Marshall(_item(arg)),
@@ -100,6 +103,7 @@ public sealed record PutRequestHandler<T, TArg, TReferences, TArgumentReferences
             ReturnConsumedCapacity = Settings.ReturnConsumedCapacity,
             ReturnItemCollectionMetrics = Settings.ReturnItemCollectionMetrics,
         };
+    }
 
     /// <inheritdoc />
     /// <returns>A task that, when awaited, produces the item selected by <see cref="WriteSettings.ReturnValues"/>, or <see langword="null"/> when there is none.</returns>

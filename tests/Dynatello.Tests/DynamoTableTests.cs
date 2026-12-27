@@ -377,7 +377,11 @@ public class DynamoTableTests
 
         query.Filter((x, y) => $"{IsCute(x, y)} AND attribute_exists({x.Name})").Build(Argument).FilterExpression
             .Should().Be("#Cuteness > :p2 AND attribute_exists(#Name)");
+        query.Filter((x, y) => $"{Not(IsCute(x, y))}").Build(Argument).FilterExpression.Should().Be("NOT #Cuteness > :p2");
         Assert.Throws<ArgumentException>("filter", () => query.Filter((x, _) => $"{IsNamed(x, "Misty")} AND attribute_exists({x.Id})"));
+        Assert.Throws<ArgumentException>("filter", () => query.Filter((x, _) => $"{Not(IsNamed(x, "Misty"))}"));
+
+        static FormattableString Not(FormattableString part) => $"NOT {part}";
 
         static FormattableString IsCute(Cat.CatNames names, Cat.GuidIddoubleMinimumCutenessValues values) =>
             $"{names.Cuteness} > {values.MinimumCuteness}";
@@ -404,6 +408,8 @@ public class DynamoTableTests
 
         Assert.Throws<DynamoDBMarshallingException>(() => update.Build(null!));
         Assert.Throws<DynamoDBMarshallingException>(() => delete.Build(null!));
+        Assert.Throws<ArgumentNullException>("arg", () => table.Put(Cat.Put, x => x with { Name = "" }).Build(null!));
+        Assert.Throws<ArgumentNullException>(() => table.Put(Cat.Replace, x => x.Cat).Build(default));
     }
 
     [Fact]

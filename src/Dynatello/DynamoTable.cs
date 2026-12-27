@@ -7,7 +7,8 @@ namespace Dynatello;
 /// </summary>
 /// <remarks>
 /// Expressions are built when the handler is created. Only the names and values that the function gets can be used in braces,
-/// so add every other value to the argument, also constants.
+/// so add every other value to the argument, also constants. Never use text from a user in an expression, because text that
+/// looks like a used name or value, such as <c>#Id</c> or <c>:p1</c>, is not refused.
 /// </remarks>
 /// <example>
 /// <code>
