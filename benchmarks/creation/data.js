@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798291515927,
+  "lastUpdate": 1798412181021,
   "repoUrl": "https://github.com/inputfalken/Dynatello",
   "entries": {
     "Creating a Handler": [
@@ -216,6 +216,60 @@ window.BENCHMARK_DATA = {
             "value": 447.47050791978836,
             "unit": "ns",
             "range": "± 11.717320981071289"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "inputfalken@gmail.com",
+            "name": "Robert Andersson",
+            "username": "inputfalken"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "9dddfadf2974f3c5c59118afac016b8cf0806b77",
+          "message": "Settle the names and turn on all analysis rules (#69)\n\n* Turn on all .NET analysis rules for the library\n\n* Add the Async suffix to every asynchronous method\n\n* Rename IRequestHandler to IDynamoRequestHandler",
+          "timestamp": "2026-12-27T23:54:08+01:00",
+          "tree_id": "767b89bdde060ca4704265557121bcfc50211dab",
+          "url": "https://github.com/inputfalken/Dynatello/commit/9dddfadf2974f3c5c59118afac016b8cf0806b77"
+        },
+        "date": 1798412180587,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.CreationBenchmarks.Create_Get",
+            "value": 79.31900507211685,
+            "unit": "ns",
+            "range": "± 1.1656075998118198"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.CreationBenchmarks.Create_Put",
+            "value": 285.04405466715497,
+            "unit": "ns",
+            "range": "± 5.039592078033409"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.CreationBenchmarks.Create_Update",
+            "value": 598.3560347557068,
+            "unit": "ns",
+            "range": "± 6.954544476822528"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.CreationBenchmarks.Create_Delete",
+            "value": 68.39506835142771,
+            "unit": "ns",
+            "range": "± 0.7284240713503777"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.CreationBenchmarks.Create_Query",
+            "value": 624.5344825108846,
+            "unit": "ns",
+            "range": "± 5.6614135253792774"
           }
         ]
       }
