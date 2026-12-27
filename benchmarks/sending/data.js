@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798412942942,
+  "lastUpdate": 1798413262280,
   "repoUrl": "https://github.com/inputfalken/Dynatello",
   "entries": {
     "Sending a Request": [
@@ -420,6 +420,66 @@ window.BENCHMARK_DATA = {
             "value": 7801.306643676758,
             "unit": "ns",
             "range": "± 78.52517793120235"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "inputfalken@gmail.com",
+            "name": "Robert Andersson",
+            "username": "inputfalken"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "d22274f25295062d03fa3e2846ec89db9f334327",
+          "message": "Describe what the package does on NuGet (#73)\n\n* Describe what the package does and stop asking for license acceptance\n\n* Mention DynamoDBGenerator 3 in the release notes\n\n* Link to the guide for moving from DynamoDBContext\n\n* Leave the install command of the package page to NuGet\n\nNuGet shows the command for the version of the page. Ours installs 0.15.3 until 1.0.0 is released, which cannot build the example.",
+          "timestamp": "2026-12-28T00:03:28+01:00",
+          "tree_id": "9540089cd7c06bfad5dd07e24e7c4785782f3aa1",
+          "url": "https://github.com/inputfalken/Dynatello/commit/d22274f25295062d03fa3e2846ec89db9f334327"
+        },
+        "date": 1798413261652,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Get_NoPipeline",
+            "value": 550.3853290557861,
+            "unit": "ns",
+            "range": "± 3.9293770399378194"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Get_OnePipeline",
+            "value": 607.6567036946615,
+            "unit": "ns",
+            "range": "± 1.7436590933257619"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Get_ThreePipelines",
+            "value": 604.5864456176757,
+            "unit": "ns",
+            "range": "± 8.486074923782642"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Query_Send",
+            "value": 41703.001302083336,
+            "unit": "ns",
+            "range": "± 264.67505576398156"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Query_Stream",
+            "value": 42414.08387538365,
+            "unit": "ns",
+            "range": "± 81.62445695197415"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Query_SendPage",
+            "value": 10206.07078225272,
+            "unit": "ns",
+            "range": "± 26.132668527230884"
           }
         ]
       }
