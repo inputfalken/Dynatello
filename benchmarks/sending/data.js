@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798491627758,
+  "lastUpdate": 1798493221322,
   "repoUrl": "https://github.com/inputfalken/Dynatello",
   "entries": {
     "Sending a Request": [
@@ -660,6 +660,66 @@ window.BENCHMARK_DATA = {
             "value": 17329.34697312575,
             "unit": "ns",
             "range": "± 38.280062162810275"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "inputfalken@gmail.com",
+            "name": "Robert Andersson",
+            "username": "inputfalken"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "11e02032c0caabb413706a1bb7b116ce6c1f9d13",
+          "message": "Let callers choose the integer type of a count (#78)\n\nCount still returns an int. Count<TNumber> replaces LongCount and works with any integer type. A number that is too large for the type throws.",
+          "timestamp": "2026-12-28T22:24:01+01:00",
+          "tree_id": "51ab226766d934b3a9a91495d5459d80793fd6cb",
+          "url": "https://github.com/inputfalken/Dynatello/commit/11e02032c0caabb413706a1bb7b116ce6c1f9d13"
+        },
+        "date": 1798493220827,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Get_NoPipeline",
+            "value": 732.7438087463379,
+            "unit": "ns",
+            "range": "± 5.443991285459663"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Get_OnePipeline",
+            "value": 771.8984921773275,
+            "unit": "ns",
+            "range": "± 2.1910946216567027"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Get_ThreePipelines",
+            "value": 780.5201969827924,
+            "unit": "ns",
+            "range": "± 1.895278911390945"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Query_Send",
+            "value": 55372.55983189174,
+            "unit": "ns",
+            "range": "± 153.47919629290732"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Query_Stream",
+            "value": 53497.2723811223,
+            "unit": "ns",
+            "range": "± 99.71745635602251"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Query_SendPage",
+            "value": 13217.385560099285,
+            "unit": "ns",
+            "range": "± 35.2760390719074"
           }
         ]
       }
