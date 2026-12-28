@@ -11,7 +11,7 @@ optional steps, and send it with your own types:
 ```mermaid
 flowchart LR
     table["DynamoTable"] --> operation["Get, Query, Put,<br>Update or Delete"]
-    operation --> steps["Filter, Condition,<br>OnIndex, Configure"]
+    operation --> steps["Steps such as Filter,<br>Condition, OnIndex,<br>MustExist, Take and Count"]
     steps --> use["SendAsync, StreamAsync,<br>SendPageAsync or Build"]
 ```
 
@@ -85,9 +85,9 @@ await foreach (Order found in byCustomer.StreamAsync(("c1", 10m), cancellationTo
 | Operation | Required | Steps |
 |---|---|---|
 | `Get` | key | `Configure` |
-| `Query` | key condition | `Filter`, `OnIndex`, `Configure` |
+| `Query` | key condition | `Filter`, `OnIndex`, `OrderDescending`, `Configure`, then `Take`, `Count` or `LongCount` |
 | `Put` | item, when the argument has other values too | `Condition`, `Configure` |
-| `Update` | update expression, key | `Condition`, `Configure` |
+| `Update` | update expression, key | `MustExist`, `Condition`, `Configure`, then `ReturnNew` |
 | `Delete` | key | `Condition`, `Configure` |
 
 Create handlers once and reuse them. Every step returns a new handler, so use the returned value. Expressions are built
@@ -106,7 +106,7 @@ The [wiki](https://github.com/inputfalken/Dynatello/wiki) has diagrams and more 
 | You want to | Read |
 |---|---|
 | Get, save, update and delete items | [Items](https://github.com/inputfalken/Dynatello/wiki/Items) |
-| Find items, use an index and read large results | [Queries](https://github.com/inputfalken/Dynatello/wiki/Queries) |
+| Find or count items, get the latest ones, use an index and read large results | [Queries](https://github.com/inputfalken/Dynatello/wiki/Queries) |
 | Log, measure or change requests | [Pipelines](https://github.com/inputfalken/Dynatello/wiki/Pipelines) |
 | Set up the client, dependency injection and settings | [Configuration](https://github.com/inputfalken/Dynatello/wiki/Configuration) |
 

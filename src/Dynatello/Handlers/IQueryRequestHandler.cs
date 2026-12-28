@@ -12,6 +12,9 @@ public interface IQueryRequestHandler<in TArg, T> : IDynamoRequestHandler<TArg, 
     /// <summary>
     /// Returns the items while they are read. The next page is requested only when it is needed.
     /// </summary>
+    /// <remarks>
+    /// Stopping early can still read a whole page. To get only the first items, add <c>Take</c> to the query instead.
+    /// </remarks>
     /// <param name="arg">The argument that the query is built from.</param>
     /// <param name="cancellationToken">The token that cancels the query.</param>
     /// <returns>The matching items from every page.</returns>

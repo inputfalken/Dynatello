@@ -202,8 +202,8 @@ public sealed class DynamoTable(string tableName, HandlerOptions options)
     /// Creates a handler that updates the item with the key.
     /// </summary>
     /// <remarks>
-    /// Sending returns <see langword="null"/> unless <see cref="WriteSettings.ReturnValues"/> is set, for example to <c>ALL_NEW</c>.
-    /// DynamoDB creates the item when it does not exist, unless a condition such as <c>attribute_exists</c> prevents it.
+    /// Sending returns <see langword="null"/> unless the item is asked for, for example with <c>ReturnNew()</c>.
+    /// DynamoDB can create the item when it does not exist. Add <c>MustExist()</c> to prevent that.
     /// </remarks>
     /// <typeparam name="T">The type of the item.</typeparam>
     /// <typeparam name="TArg">The type of the argument that the request is built from.</typeparam>
@@ -221,7 +221,7 @@ public sealed class DynamoTable(string tableName, HandlerOptions options)
     /// // ChangeTotal has ArgumentType = typeof((string Id, decimal Total))
     /// var changeTotal = orders
     ///     .Update(Order.ChangeTotal, (db, arg) => $"SET {db.Total} = {arg.Total}", arg => arg.Id)
-    ///     .Condition((db, _) => $"attribute_exists({db.Id})");
+    ///     .MustExist();
     /// </code>
     /// </example>
     public UpdateRequestHandler<T, TArg, TReferences, TArgumentReferences> Update<T, TArg, TReferences, TArgumentReferences>(
@@ -250,7 +250,7 @@ public sealed class DynamoTable(string tableName, HandlerOptions options)
     /// </summary>
     /// <remarks>
     /// The function runs for every request, so mistakes in it are only found then. Choose the expression with <c>switch</c>, and never put values of the argument itself in braces.
-    /// DynamoDB creates the item when it does not exist, unless a condition such as <c>attribute_exists</c> prevents it.
+    /// DynamoDB can create the item when it does not exist. Add <c>MustExist()</c> to prevent that.
     /// </remarks>
     /// <typeparam name="T">The type of the item.</typeparam>
     /// <typeparam name="TArg">The type of the argument that the request is built from.</typeparam>
@@ -275,7 +275,7 @@ public sealed class DynamoTable(string tableName, HandlerOptions options)
     ///         },
     ///         arg => arg.Id
     ///     )
-    ///     .Condition((db, _) => $"attribute_exists({db.Id})");
+    ///     .MustExist();
     /// </code>
     /// </example>
     public UpdateRequestHandler<T, TArg, TReferences, TArgumentReferences> Update<T, TArg, TReferences, TArgumentReferences>(

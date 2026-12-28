@@ -16,6 +16,10 @@ internal sealed class FakeClient(IEnumerable<Cat[]>? pages = null)
 
     public IEnumerable<int> RequestedPages => Requests.OfType<QueryRequest>().Select(PageOf);
 
+    public IEnumerable<int?> RequestedLimits => Requests.OfType<QueryRequest>().Select(x => x.Limit);
+
+    public Func<Cat, bool> Filter { get; init; } = _ => true;
+
     public Dictionary<string, AttributeValue>? Attributes { get; init; }
 
     public Dictionary<string, AttributeValue>? KeyAfterLastPage { get; init; }
@@ -25,11 +29,15 @@ internal sealed class FakeClient(IEnumerable<Cat[]>? pages = null)
     public override Task<QueryResponse> QueryAsync(QueryRequest request, CancellationToken cancellationToken = default)
     {
         var page = PageOf(request);
+        var read = _pages.Length is 0 ? [] : _pages[page];
+        var found = read.Where(Filter).Select(Cat.Put.Marshall).ToList();
         return Respond(
             request,
             new QueryResponse
             {
-                Items = _pages.Length is 0 ? null : [.. _pages[page].Select(Cat.Put.Marshall)],
+                Items = _pages.Length is 0 ? null : found,
+                Count = found.Count,
+                ScannedCount = read.Length,
                 LastEvaluatedKey = page + 1 < _pages.Length
                     ? new() { ["Page"] = new() { N = $"{page + 1}" } }
                     : KeyAfterLastPage,

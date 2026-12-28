@@ -1,3 +1,4 @@
+using Amazon.DynamoDBv2;
 using Amazon.DynamoDBv2.Model;
 using DynamoDBGenerator;
 
@@ -37,6 +38,8 @@ public sealed record UpdateRequestHandler<T, TArg, TReferences, TArgumentReferen
 
     private ExpressionBuilder<T, TArg, TReferences, TArgumentReferences> Expressions { get; init; }
 
+    private bool ItemMustExist { get; init; }
+
     private RequestSettings<TArg, WriteSettings> Settings { get; init; } = new(new());
 
     /// <summary>
@@ -68,7 +71,16 @@ public sealed record UpdateRequestHandler<T, TArg, TReferences, TArgumentReferen
     ) => this with { Expressions = Expressions.And(new(condition, nameof(condition))) };
 
     /// <summary>
-    /// Changes optional settings, for example <c>x => x with { ReturnValues = ReturnValue.ALL_NEW }</c>. Other settings are kept.
+    /// Requires the item to exist, so that the update cannot create an incomplete item. Can be combined with conditions.
+    /// </summary>
+    /// <remarks>
+    /// Sending throws a <see cref="ConditionalCheckFailedException"/> when the item does not exist.
+    /// </remarks>
+    /// <returns>A new handler that only updates an existing item.</returns>
+    public UpdateRequestHandler<T, TArg, TReferences, TArgumentReferences> MustExist() => this with { ItemMustExist = true };
+
+    /// <summary>
+    /// Changes optional settings, for example <c>x => x with { ReturnValues = ReturnValue.ALL_OLD }</c>. Other settings are kept.
     /// </summary>
     /// <param name="configure">A function that returns the changed settings.</param>
     /// <returns>A new handler with the changed settings.</returns>
@@ -81,7 +93,7 @@ public sealed record UpdateRequestHandler<T, TArg, TReferences, TArgumentReferen
     }
 
     /// <summary>
-    /// Changes optional settings based on the argument, for example <c>(x, arg) => x with { ReturnValues = arg.ReturnItem ? ReturnValue.ALL_NEW : null }</c>. Other settings are kept.
+    /// Changes optional settings based on the argument, for example <c>(x, arg) => x with { ReturnValues = arg.ReturnItem ? ReturnValue.ALL_OLD : null }</c>. Other settings are kept.
     /// </summary>
     /// <remarks>
     /// This function and later <c>Configure</c> functions run for every request, so they must only depend on their parameters.
@@ -98,6 +110,20 @@ public sealed record UpdateRequestHandler<T, TArg, TReferences, TArgumentReferen
     }
 
     /// <summary>
+    /// Returns the item as it is after the update. This is the last step, so add <c>MustExist()</c>, conditions and settings before it.
+    /// </summary>
+    /// <remarks>
+    /// Without <c>MustExist()</c>, the update can create an incomplete item. If the item cannot be converted, sending throws, but the change is saved.
+    /// </remarks>
+    /// <returns>A new handler that returns the updated item.</returns>
+    public UpdateReturnNewRequestHandler<T, TArg> ReturnNew()
+    {
+        var update = Configure(static x => x with { ReturnValues = ReturnValue.ALL_NEW });
+
+        return new(update.Build, update.SendAsync);
+    }
+
+    /// <summary>
     /// Builds the request without sending it.
     /// </summary>
     /// <param name="arg">The argument that the request is built from.</param>
@@ -108,6 +134,9 @@ public sealed record UpdateRequestHandler<T, TArg, TReferences, TArgumentReferen
     {
         var expressions = Expressions.Build(arg);
         var key = _key(arg);
+        if (ItemMustExist)
+            expressions = expressions.RequireItem(key);
+
         var settings = Settings.For(arg);
 
         return new()

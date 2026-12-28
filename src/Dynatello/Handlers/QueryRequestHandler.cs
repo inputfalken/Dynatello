@@ -86,7 +86,14 @@ public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferenc
     }
 
     /// <summary>
-    /// Changes optional settings, for example <c>x => x with { ScanIndexForward = false }</c>. Other settings are kept.
+    /// Sorts the items by range key in descending order, for example to get the latest first.
+    /// </summary>
+    /// <returns>A new handler with the order.</returns>
+    public QueryRequestHandler<T, TArg, TReferences, TArgumentReferences> OrderDescending() =>
+        Configure(static x => x with { ScanIndexForward = false });
+
+    /// <summary>
+    /// Changes optional settings, for example <c>x => x with { ConsistentRead = true }</c>. Other settings are kept.
     /// </summary>
     /// <param name="configure">A function that returns the changed settings.</param>
     /// <returns>A new handler with the changed settings.</returns>
@@ -114,6 +121,65 @@ public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferenc
 
         return this with { Settings = Settings.Configure(configure) };
     }
+
+    /// <summary>
+    /// Returns only the first matching items. This is the last step, so add filters, an index, the order and settings before it.
+    /// </summary>
+    /// <remarks>
+    /// Stops reading when there are enough items. Without a filter, only the returned items are read. With a filter, every item that matches the key condition can be read to find them.
+    /// <see cref="QuerySettings.PageSize"/> is not used.
+    /// </remarks>
+    /// <param name="count">The maximum number of items to return.</param>
+    /// <returns>A new handler that returns the first items.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="count"/> is less than 1.</exception>
+    public QueryTakeRequestHandler<T, TArg> Take(int count)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(count, 1);
+
+        return Take(_ => count);
+    }
+
+    /// <summary>
+    /// Returns only the first matching items, and gets their maximum number from the argument. This is the last step, so add filters, an index, the order and settings before it.
+    /// </summary>
+    /// <remarks>
+    /// Stops reading when there are enough items. <see cref="QuerySettings.PageSize"/> is not used. A number that is less than 1 throws when the request is built or sent.
+    /// </remarks>
+    /// <param name="count">A function that selects the maximum number of items from the argument.</param>
+    /// <returns>A new handler that returns the first items.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="count"/> is <see langword="null"/>.</exception>
+    /// <example>
+    /// <code>
+    /// // LatestByCustomer has ArgumentType = typeof((string CustomerId, int Count))
+    /// var latest = orders
+    ///     .Query(Order.LatestByCustomer, (db, arg) => $"{db.CustomerId} = {arg.CustomerId}")
+    ///     .OnIndex("ByCustomer")
+    ///     .OrderDescending()
+    ///     .Take(arg => arg.Count);
+    /// </code>
+    /// </example>
+    public QueryTakeRequestHandler<T, TArg> Take(Func<TArg, int> count)
+    {
+        ArgumentNullException.ThrowIfNull(count);
+
+        return new(Build, SendRequest, _marshaller.Unmarshall, count);
+    }
+
+    /// <summary>
+    /// Counts the matching items instead of returning them. This is the last step, so add filters, an index and settings before it.
+    /// </summary>
+    /// <remarks>
+    /// Consumes as much capacity as returning the items. <see cref="QuerySettings.PageSize"/> and <see cref="QuerySettings.Select"/> are not used, because they do not change the number.
+    /// Use <c>LongCount()</c> when the number can be larger than <see cref="int.MaxValue"/>.
+    /// </remarks>
+    /// <returns>A new handler that returns the number of items.</returns>
+    public QueryCountRequestHandler<int, TArg> Count() => new(Build, SendRequest);
+
+    /// <summary>
+    /// Counts the matching items like <c>Count()</c>, also when there are more than <see cref="int.MaxValue"/>.
+    /// </summary>
+    /// <returns>A new handler that returns the number of items.</returns>
+    public QueryCountRequestHandler<long, TArg> LongCount() => new(Build, SendRequest);
 
     /// <summary>
     /// Builds the request for the first page without sending it.
@@ -161,7 +227,7 @@ public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferenc
         Dictionary<string, AttributeValue>? startKey = null;
         do
         {
-            var response = await SendRequest(arg, startKey, cancellationToken).ConfigureAwait(false);
+            var response = await SendRequest(Build(arg), startKey, cancellationToken).ConfigureAwait(false);
             foreach (var item in response.Items ?? [])
                 yield return _marshaller.Unmarshall(item);
 
@@ -176,7 +242,7 @@ public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferenc
         CancellationToken cancellationToken
     )
     {
-        var response = await SendRequest(arg, startKey, cancellationToken).ConfigureAwait(false);
+        var response = await SendRequest(Build(arg), startKey, cancellationToken).ConfigureAwait(false);
 
         return new(
             [.. (response.Items ?? []).Select(_marshaller.Unmarshall)],
@@ -185,13 +251,12 @@ public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferenc
     }
 
     private Task<QueryResponse> SendRequest(
-        TArg arg,
+        QueryRequest request,
         IReadOnlyDictionary<string, AttributeValue>? startKey,
         CancellationToken cancellationToken
     )
     {
         // A pipeline can change the request, so every page gets its own, with its own start key.
-        var request = Build(arg);
         request.ExclusiveStartKey = startKey?.ToDictionary(
             x => x.Key,
             // DynamoDB only allows these types in a key.
