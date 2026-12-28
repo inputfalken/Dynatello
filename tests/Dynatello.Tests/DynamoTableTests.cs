@@ -483,8 +483,9 @@ public class DynamoTableTests
         TestTable.Create()
             .Query(Cat.QueryWithCuteness, (x, y) => $"{x.Id} = {y.Id}")
             .Filter((x, _) => $"{x.Name}[0] = {x.Name}.math AND {{}}")
+            .Filter((x, _, _) => $"{x.Cuteness} < :perfect")
             .Build(Argument)
-            .FilterExpression.Should().Be("#Name[0] = #Name.math AND {}");
+            .FilterExpression.Should().Be("(#Name[0] = #Name.math AND {}) AND (#Cuteness < :perfect)");
     }
 
     [Fact]
@@ -669,13 +670,13 @@ public class DynamoTableTests
     {
         TestTable.Create()
             .Query(Cat.QueryWithCuteness, (db, arg) => $"{db.Id} = {arg.Id}")
-            .Filter((db, arg, _) => FormattableStringFactory.Create($"{db.Cuteness} > {arg.MinimumCuteness}"))
+            .Filter((db, arg, _) => FormattableStringFactory.Create($"{db.Cuteness} > {arg.MinimumCuteness} AND {db.HomeId} <> {arg.Id}"))
             .Build(Argument)
             .Should().BeEquivalentTo(
                 new
                 {
                     KeyConditionExpression = "#Id = :p1",
-                    FilterExpression = "#Cuteness > :rp1",
+                    FilterExpression = "#Cuteness > :rp1 AND #HomeId <> :rp2",
                     ExpressionAttributeValues = new Dictionary<string, AttributeValue>
                     {
                         [":p1"] = new() { S = $"{Argument.Id}" },
@@ -688,6 +689,7 @@ public class DynamoTableTests
     [Fact]
     public void Build_FunctionNextToOneWithTheArgument_KeepsTheExpression()
     {
+                        [":rp2"] = new() { S = $"{Argument.Id}" },
         FormattableString expression = $"a = b";
         var table = TestTable.Create();
         var query = table.Query(Cat.GetById, (_, _) => expression).Filter((db, _, _) => $"attribute_exists({db.Name})");

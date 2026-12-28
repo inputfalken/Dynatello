@@ -1,14 +1,18 @@
 using System.Buffers;
 using System.Globalization;
+using System.Text.RegularExpressions;
 using Amazon.DynamoDBv2.Model;
 using DynamoDBGenerator;
 
 namespace Dynatello;
 
-internal static class MarshallerExtensions
+internal static partial class MarshallerExtensions
 {
     private static readonly SearchValues<char> LettersAndDigits =
         SearchValues.Create("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz");
+
+    [GeneratedRegex(@":p(?=\d)")]
+    private static partial Regex TrackedValue { get; }
 
     extension(IDynamoDBKeyMarshaller source)
     {
@@ -27,7 +31,7 @@ internal static class MarshallerExtensions
 
     extension(FormattableString expression)
     {
-        internal string Checked(Dictionary<string, string> names, string paramName)
+        internal string Checked(IReadOnlyDictionary<string, string> names, string paramName)
         {
             var arguments = expression.GetArguments();
             var texts = new string[arguments.Length];
@@ -57,7 +61,7 @@ internal static class MarshallerExtensions
     extension(string expression)
     {
         // Every tracker starts with the same placeholders, so the values of a request need other names than the frozen ones.
-        internal string RenameValues() => expression.Replace(":", ":r", StringComparison.Ordinal);
+        internal string RenameValues() => TrackedValue.Replace(expression, ":rp");
     }
 
     extension(string? first)
