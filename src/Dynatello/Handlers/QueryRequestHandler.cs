@@ -1,3 +1,4 @@
+using System.Numerics;
 using System.Runtime.CompilerServices;
 using Amazon.DynamoDBv2.Model;
 using DynamoDBGenerator;
@@ -170,16 +171,11 @@ public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferenc
     /// </summary>
     /// <remarks>
     /// Consumes as much capacity as returning the items. <see cref="QuerySettings.PageSize"/> and <see cref="QuerySettings.Select"/> are not used, because they do not change the number.
-    /// Use <c>LongCount()</c> when the number can be larger than <see cref="int.MaxValue"/>.
     /// </remarks>
+    /// <typeparam name="TNumber">The integer type of the number, for example <see cref="int"/>. If the number is too large for it, sending throws <see cref="OverflowException"/>.</typeparam>
     /// <returns>A new handler that returns the number of items.</returns>
-    public QueryCountRequestHandler<int, TArg> Count() => new(Build, SendRequest);
-
-    /// <summary>
-    /// Counts the matching items like <c>Count()</c>, also when there are more than <see cref="int.MaxValue"/>.
-    /// </summary>
-    /// <returns>A new handler that returns the number of items.</returns>
-    public QueryCountRequestHandler<long, TArg> LongCount() => new(Build, SendRequest);
+    public QueryCountRequestHandler<TNumber, TArg> Count<TNumber>()
+        where TNumber : IBinaryInteger<TNumber> => new(Build, SendRequest);
 
     /// <summary>
     /// Builds the request for the first page without sending it.

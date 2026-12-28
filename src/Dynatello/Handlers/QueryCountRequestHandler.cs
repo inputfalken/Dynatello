@@ -7,10 +7,10 @@ namespace Dynatello;
 /// <summary>
 /// Counts the items that match a query.
 /// </summary>
-/// <typeparam name="TCount">The type of the number, <see cref="int"/> or <see cref="long"/>.</typeparam>
+/// <typeparam name="TNumber">The integer type of the number.</typeparam>
 /// <typeparam name="TArg">The type of the argument that the request is built from.</typeparam>
-public sealed class QueryCountRequestHandler<TCount, TArg> : IDynamoRequestHandler<TArg, TCount>
-    where TCount : IBinaryInteger<TCount>
+public sealed class QueryCountRequestHandler<TNumber, TArg> : IDynamoRequestHandler<TArg, TNumber>
+    where TNumber : IBinaryInteger<TNumber>
 {
     private readonly Func<TArg, QueryRequest> _query;
     private readonly Func<QueryRequest, IReadOnlyDictionary<string, AttributeValue>?, CancellationToken, Task<QueryResponse>> _send;
@@ -42,16 +42,16 @@ public sealed class QueryCountRequestHandler<TCount, TArg> : IDynamoRequestHandl
 
     /// <returns>A task that, when awaited, produces the number of matching items from every page.</returns>
     /// <inheritdoc />
-    /// <exception cref="OverflowException">The number is too large for <typeparamref name="TCount"/>.</exception>
+    /// <exception cref="OverflowException">The number is too large for <typeparamref name="TNumber"/>.</exception>
     /// <exception cref="InvalidOperationException">A pipeline or a test client returns a response without <c>Count</c>.</exception>
-    public async Task<TCount> SendAsync(TArg arg, CancellationToken cancellationToken)
+    public async Task<TNumber> SendAsync(TArg arg, CancellationToken cancellationToken)
     {
-        var count = TCount.Zero;
+        var count = TNumber.Zero;
         Dictionary<string, AttributeValue>? startKey = null;
         do
         {
             var response = await _send(Build(arg), startKey, cancellationToken).ConfigureAwait(false);
-            count = checked(count + TCount.CreateChecked(response.Count ?? throw new InvalidOperationException("The response must have a Count.")));
+            count = checked(count + TNumber.CreateChecked(response.Count ?? throw new InvalidOperationException("The response must have a Count.")));
             startKey = response.LastEvaluatedKey;
         } while (startKey is { Count: > 0 });
 

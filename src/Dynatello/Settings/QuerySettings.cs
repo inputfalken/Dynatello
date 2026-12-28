@@ -38,7 +38,7 @@ public sealed record QuerySettings
     /// Gets or initializes the attributes to return.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">
-    /// The value is <c>COUNT</c>, which <c>Count()</c> is for, or <c>SPECIFIC_ATTRIBUTES</c>, which needs the names of the attributes.
+    /// The value is <c>COUNT</c>, which <c>Count</c> is for, or <c>SPECIFIC_ATTRIBUTES</c>, which needs the names of the attributes.
     /// </exception>
     public Select? Select
     {
@@ -46,7 +46,7 @@ public sealed record QuerySettings
         init
         {
             if (value == Amazon.DynamoDBv2.Select.COUNT)
-                throw new ArgumentOutOfRangeException(nameof(value), value, "To count items, use Count() instead.");
+                throw new ArgumentOutOfRangeException(nameof(value), value, "To count items, use Count<int>() instead.");
 
             if (value == Amazon.DynamoDBv2.Select.SPECIFIC_ATTRIBUTES)
                 throw new ArgumentOutOfRangeException(nameof(value), value, "To return only some attributes, set ProjectionExpression on the request in a pipeline.");
