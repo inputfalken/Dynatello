@@ -11,7 +11,7 @@ optional steps, and send it with your own types:
 ```mermaid
 flowchart LR
     table["DynamoTable"] --> operation["Get, Query, Put,<br>Update or Delete"]
-    operation --> steps["Steps such as Filter,<br>Condition, OnIndex,<br>Take and Count"]
+    operation --> steps["Steps such as Filter,<br>Condition, OnIndex,<br>MustExist, Take and Count"]
     steps --> use["SendAsync, StreamAsync,<br>SendPageAsync or Build"]
 ```
 
@@ -87,7 +87,7 @@ await foreach (Order found in byCustomer.StreamAsync(("c1", 10m), cancellationTo
 | `Get` | key | `Configure` |
 | `Query` | key condition | `Filter`, `OnIndex`, `OrderDescending`, `Configure`, then `Take`, `Count` or `LongCount` |
 | `Put` | item, when the argument has other values too | `Condition`, `Configure` |
-| `Update` | update expression, key | `Condition`, `Configure` |
+| `Update` | update expression, key | `MustExist`, `Condition`, `Configure`, then `ReturnNew` |
 | `Delete` | key | `Condition`, `Configure` |
 
 Create handlers once and reuse them. Every step returns a new handler, so use the returned value. Expressions are built

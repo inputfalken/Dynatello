@@ -13,7 +13,7 @@ public sealed partial class DynamoDBEmployeeRepository
     > _queryByDepartment;
     private readonly IDynamoRequestHandler<
         (string Department, string Email, string NewLastname),
-        Employee?
+        Employee
     > _updateLastname;
 
     public DynamoDBEmployeeRepository(IAmazonDynamoDB dynamoDB)
@@ -49,8 +49,8 @@ public sealed partial class DynamoDBEmployeeRepository
                 partitionKey: arg => arg.Department,
                 rangeKey: arg => arg.Email
             )
-            .Condition((db, _) => $"attribute_exists({db.Department})")
-            .Configure(x => x with { ReturnValues = ReturnValue.ALL_NEW });
+            .MustExist()
+            .ReturnNew();
     }
 
     public Task<Employee?> GetPersonById(
@@ -74,7 +74,7 @@ public sealed partial class DynamoDBEmployeeRepository
         CancellationToken cancellationToken
     ) => _queryByDepartment.SendAsync((department, emailStartsWith, updatedBefore), cancellationToken);
 
-    public Task<Employee?> UpdateLastName(
+    public Task<Employee> UpdateLastName(
         string department,
         string email,
         string lastname,

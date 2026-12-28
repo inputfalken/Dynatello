@@ -14,7 +14,7 @@ public sealed record WriteSettings
     /// <remarks>
     /// <list type="bullet">
     /// <item><term><c>ALL_OLD</c></term><description>The item before the request.</description></item>
-    /// <item><term><c>ALL_NEW</c></term><description>The item after the update. Not supported by put and delete.</description></item>
+    /// <item><term><c>ALL_NEW</c></term><description>The item after the update, like <c>ReturnNew()</c>. Not supported by put and delete.</description></item>
     /// </list>
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">The value is <c>UPDATED_OLD</c> or <c>UPDATED_NEW</c>, which only return some of the attributes.</exception>
@@ -22,7 +22,7 @@ public sealed record WriteSettings
     {
         get;
         init => field = value == ReturnValue.UPDATED_OLD || value == ReturnValue.UPDATED_NEW
-            ? throw new ArgumentOutOfRangeException(nameof(value), value, "Use ALL_OLD, or ALL_NEW for updates, to return the whole item.")
+            ? throw new ArgumentOutOfRangeException(nameof(value), value, "Use ReturnNew() on an update, or ALL_OLD, to return the whole item.")
             : value;
     }
 
