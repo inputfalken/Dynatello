@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798413233680,
+  "lastUpdate": 1798419608358,
   "repoUrl": "https://github.com/inputfalken/Dynatello",
   "entries": {
     "Comparison": [
@@ -576,6 +576,102 @@ window.BENCHMARK_DATA = {
             "value": 21435.967049734933,
             "unit": "ns",
             "range": "± 163.1506296685579"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "inputfalken@gmail.com",
+            "name": "Robert Andersson",
+            "username": "inputfalken"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "470dbb581cf7a697219c11be2d87fd97d3af09e7",
+          "message": "Let Configure use the argument (#74)\n\nA setting that changes for each call, such as the page size, no longer needs a new handler for each call.",
+          "timestamp": "2026-12-28T01:58:07+01:00",
+          "tree_id": "40442d7257cc8de01476126b0f0d33e8059307ec",
+          "url": "https://github.com/inputfalken/Dynatello/commit/470dbb581cf7a697219c11be2d87fd97d3af09e7"
+        },
+        "date": 1798419607986,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Delete",
+            "value": 16326.12421123798,
+            "unit": "ns",
+            "range": "± 181.73618525536793"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Delete",
+            "value": 16613.225792518027,
+            "unit": "ns",
+            "range": "± 147.2691173229968"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Delete",
+            "value": 19242.262363978796,
+            "unit": "ns",
+            "range": "± 116.64999968948621"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Get",
+            "value": 26452.344046456474,
+            "unit": "ns",
+            "range": "± 126.6631696487652"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Get",
+            "value": 27062.06944861779,
+            "unit": "ns",
+            "range": "± 262.26822233033465"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Get",
+            "value": 50943.74624911221,
+            "unit": "ns",
+            "range": "± 1111.2510193072733"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Query",
+            "value": 176968.11529947916,
+            "unit": "ns",
+            "range": "± 1109.7789162472682"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Query",
+            "value": 175455.7765625,
+            "unit": "ns",
+            "range": "± 1059.8286627014866"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Query",
+            "value": 384005.9393643466,
+            "unit": "ns",
+            "range": "± 14207.195284527455"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Save",
+            "value": 21100.48689152644,
+            "unit": "ns",
+            "range": "± 106.18839625564416"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Save",
+            "value": 20927.898043118992,
+            "unit": "ns",
+            "range": "± 147.46794271132075"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Save",
+            "value": 48444.12196858724,
+            "unit": "ns",
+            "range": "± 182.79299830109608"
           }
         ]
       }
