@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798493226988,
+  "lastUpdate": 1798493524415,
   "repoUrl": "https://github.com/inputfalken/Dynatello",
   "entries": {
     "Creating a Handler Memory": [
@@ -562,6 +562,55 @@ window.BENCHMARK_DATA = {
           "url": "https://github.com/inputfalken/Dynatello/commit/11e02032c0caabb413706a1bb7b116ce6c1f9d13"
         },
         "date": 1798493226427,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.CreationBenchmarks.Create_Get",
+            "value": 368,
+            "unit": "B"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.CreationBenchmarks.Create_Put",
+            "value": 1096,
+            "unit": "B"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.CreationBenchmarks.Create_Update",
+            "value": 2240,
+            "unit": "B"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.CreationBenchmarks.Create_Delete",
+            "value": 328,
+            "unit": "B"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.CreationBenchmarks.Create_Query",
+            "value": 2112,
+            "unit": "B"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "inputfalken@gmail.com",
+            "name": "Robert Andersson",
+            "username": "inputfalken"
+          },
+          "committer": {
+            "email": "inputfalken@gmail.com",
+            "name": "Robert Andersson",
+            "username": "inputfalken"
+          },
+          "distinct": true,
+          "id": "5951250b1e0b016be131564f687c1c19a8460ccc",
+          "message": "Show what each handler returns in editors",
+          "timestamp": "2026-12-28T22:29:29+01:00",
+          "tree_id": "628568559aec9c1382369dc3c3bb774e6d22e478",
+          "url": "https://github.com/inputfalken/Dynatello/commit/5951250b1e0b016be131564f687c1c19a8460ccc"
+        },
+        "date": 1798493524207,
         "tool": "customSmallerIsBetter",
         "benches": [
           {
