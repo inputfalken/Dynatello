@@ -21,7 +21,7 @@ public interface IQueryRequestHandler<in TArg, T> : IDynamoRequestHandler<TArg, 
     /// <summary>
     /// Returns one page, for example to continue in a later call. Set <see cref="QuerySettings.PageSize"/> to limit its size.
     /// </summary>
-    /// <param name="arg">The argument of the query, which must be the same for every page.</param>
+    /// <param name="arg">The argument of the query, which must be the same for every page. Only the page size may change.</param>
     /// <param name="startKey">The <see cref="QueryPage{T}.NextKey"/> of the previous page, or <see langword="null"/> for the first page.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>A task that, when awaited, produces the page.</returns>

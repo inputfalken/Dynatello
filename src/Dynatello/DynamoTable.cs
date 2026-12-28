@@ -135,7 +135,7 @@ public sealed class DynamoTable(string tableName, HandlerOptions options)
     /// Creates a handler that saves an item from the argument and replaces any existing item with the same key.
     /// </summary>
     /// <remarks>
-    /// Use it when a condition needs values that are not saved in the item.
+    /// Use it when a condition or a setting needs values that are not saved in the item.
     /// Sending returns <see langword="null"/> unless <see cref="WriteSettings.ReturnValues"/> is set to <c>ALL_OLD</c>.
     /// </remarks>
     /// <typeparam name="T">The type of the item.</typeparam>
