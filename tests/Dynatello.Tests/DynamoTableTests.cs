@@ -91,6 +91,70 @@ public class DynamoTableTests
     }
 
     [Fact]
+    public void Configure_FromTheArgument_SetsTheSettingsOfEachRequest()
+    {
+        var table = TestTable.Create();
+        var other = Guid.NewGuid();
+        var allNew = Write with { ReturnValues = ReturnValue.ALL_NEW };
+        var query = table
+            .Query(Cat.QueryPage, (x, y) => $"{x.Id} = {y.Id}")
+            .Configure((x, arg) => x with { PageSize = arg.PageSize });
+
+        query.Build((Guid.Empty, 7)).Limit.Should().Be(7);
+        query.Build((Guid.Empty, 8)).Limit.Should().Be(8);
+        table.Get(Cat.GetById, x => x).Configure((x, arg) => x with { ConsistentRead = arg == other }).Build(other)
+            .ConsistentRead.Should().BeTrue();
+        table.Put(Cat.Put).Configure((x, arg) => arg.Name is "" ? Write : x).Build(Cat.Fixture.Create<Cat>() with { Name = "" })
+            .Should().BeEquivalentTo(Write);
+        table.Delete(Cat.GetById, x => x).Configure((x, arg) => arg == other ? Write : x).Build(other)
+            .Should().BeEquivalentTo(Write);
+        table.Update(Cat.UpdateHome, (x, y) => $"SET {x.HomeId} = {y.HomeId}", y => y.Id)
+            .Configure((x, arg) => arg.Id == other ? allNew : x)
+            .Build((other, Guid.Empty))
+            .Should().BeEquivalentTo(allNew);
+    }
+
+    [Fact]
+    public void Configure_WithAndWithoutTheArgument_LastOneWins()
+    {
+        var arg = (Guid.Empty, PageSize: 7);
+        var query = TestTable.Create()
+            .Query(Cat.QueryPage, (x, y) => $"{x.Id} = {y.Id}")
+            .Configure(x => x with { PageSize = 1, ConsistentRead = true })
+            .Configure((x, arg) => x with { PageSize = arg.PageSize, ScanIndexForward = false });
+
+        query.Configure(x => x with { PageSize = 2 }).Build(arg)
+            .Should().BeEquivalentTo(new { Limit = 2, ConsistentRead = true, ScanIndexForward = false });
+        query.Configure((x, _) => x with { PageSize = x.PageSize + 1 }).Build(arg)
+            .Should().BeEquivalentTo(new { Limit = 8, ConsistentRead = true, ScanIndexForward = false });
+        query.Build(arg)
+            .Should().BeEquivalentTo(new { Limit = 7, ConsistentRead = true, ScanIndexForward = false });
+    }
+
+    [Fact]
+    public void Configure_RefusedValueFromTheArgument_ThrowsWhenTheRequestIsBuilt()
+    {
+        var table = TestTable.Create();
+        var query = table
+            .Query(Cat.QueryPage, (x, y) => $"{x.Id} = {y.Id}")
+            .Configure((x, arg) => x with { PageSize = arg.PageSize });
+        var put = table.Put(Cat.Put).Configure((x, _) => x with { ReturnValues = ReturnValue.ALL_NEW });
+        var delete = table.Delete(Cat.GetById, x => x).Configure((x, _) => x with { ReturnValues = ReturnValue.ALL_NEW });
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => query.Build((Guid.Empty, 0)));
+        Assert.Throws<ArgumentException>("configure", () => put.Build(Cat.Fixture.Create<Cat>()));
+        Assert.Throws<ArgumentException>("configure", () => delete.Build(Guid.Empty));
+    }
+
+    [Fact]
+    public void Configure_RefusedValueAfterFunctionWithTheArgument_ThrowsBeforeAnyRequest()
+    {
+        var query = TestTable.Create().Query(Cat.GetById, (x, y) => $"{x.Id} = {y}").Configure((x, _) => x);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => query.Configure(x => x with { PageSize = 0 }));
+    }
+
+    [Fact]
     public void Steps_InAnyOrder_BuildTheSameRequest()
     {
         var table = TestTable.Create();
@@ -160,11 +224,16 @@ public class DynamoTableTests
             ("condition", () => put.Condition(null!)),
             ("condition", () => update.Condition(null!)),
             ("condition", () => delete.Condition(null!)),
-            ("configure", () => get.Configure(null!)),
-            ("configure", () => query.Configure(null!)),
-            ("configure", () => put.Configure(null!)),
-            ("configure", () => update.Configure(null!)),
-            ("configure", () => delete.Configure(null!)),
+            ("configure", () => get.Configure((Func<GetSettings, GetSettings>)null!)),
+            ("configure", () => get.Configure((Func<GetSettings, Guid, GetSettings>)null!)),
+            ("configure", () => query.Configure((Func<QuerySettings, QuerySettings>)null!)),
+            ("configure", () => query.Configure((Func<QuerySettings, Guid, QuerySettings>)null!)),
+            ("configure", () => put.Configure((Func<WriteSettings, WriteSettings>)null!)),
+            ("configure", () => put.Configure((Func<WriteSettings, Cat, WriteSettings>)null!)),
+            ("configure", () => update.Configure((Func<WriteSettings, WriteSettings>)null!)),
+            ("configure", () => update.Configure((Func<WriteSettings, Guid, WriteSettings>)null!)),
+            ("configure", () => delete.Configure((Func<WriteSettings, WriteSettings>)null!)),
+            ("configure", () => delete.Configure((Func<WriteSettings, Guid, WriteSettings>)null!)),
         ];
 
         Assert.All(creates, x => Assert.Throws<ArgumentNullException>(x.Parameter, x.Create));
@@ -410,6 +479,27 @@ public class DynamoTableTests
         Assert.Throws<DynamoDBMarshallingException>(() => delete.Build(null!));
         Assert.Throws<ArgumentNullException>("arg", () => table.Put(Cat.Put, x => x with { Name = "" }).Build(null!));
         Assert.Throws<ArgumentNullException>(() => table.Put(Cat.Replace, x => x.Cat).Build(default));
+    }
+
+    [Fact]
+    public void Build_NullArgument_ThrowsBeforeTheSettingsAreRead()
+    {
+        var table = TestTable.Create();
+        var get = table.Get(Cat.GetByInvalidPartition, x => x).Configure((x, arg) => x with { ConsistentRead = arg.Length > 0 });
+        var query = table
+            .Query(Cat.GetByInvalidPartition, (db, arg) => $"{db.Name} = {arg}")
+            .Configure((x, arg) => x with { PageSize = arg.Length });
+        var update = table
+            .Update(Cat.GetByInvalidPartition, (db, arg) => $"SET {db.Name} = {arg}", x => x)
+            .Configure((x, arg) => arg.Length > 0 ? Write : x);
+        var delete = table.Delete(Cat.GetByInvalidPartition, x => x).Configure((x, arg) => arg.Length > 0 ? Write : x);
+        var put = table.Put(Cat.Replace, x => x.Cat).Configure((x, arg) => arg.Cat.Name is "" ? Write : x);
+
+        Assert.Throws<DynamoDBMarshallingException>(() => get.Build(null!));
+        Assert.Throws<DynamoDBMarshallingException>(() => query.Build(null!));
+        Assert.Throws<DynamoDBMarshallingException>(() => update.Build(null!));
+        Assert.Throws<DynamoDBMarshallingException>(() => delete.Build(null!));
+        Assert.Throws<ArgumentNullException>(() => put.Build(default));
     }
 
     [Fact]

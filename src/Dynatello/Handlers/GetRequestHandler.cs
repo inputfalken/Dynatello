@@ -28,7 +28,7 @@ public sealed record GetRequestHandler<T, TArg> : IDynamoRequestHandler<TArg, T?
         _unmarshall = unmarshall;
     }
 
-    private GetSettings Settings { get; init; } = new();
+    private RequestSettings<TArg, GetSettings> Settings { get; init; } = new(new());
 
     /// <summary>
     /// Changes optional settings, for example <c>x => x with { ConsistentRead = true }</c>. Other settings are kept.
@@ -40,7 +40,23 @@ public sealed record GetRequestHandler<T, TArg> : IDynamoRequestHandler<TArg, T?
     {
         ArgumentNullException.ThrowIfNull(configure);
 
-        return this with { Settings = configure(Settings) };
+        return this with { Settings = Settings.Configure(configure) };
+    }
+
+    /// <summary>
+    /// Changes optional settings based on the argument, for example <c>(x, arg) => x with { ConsistentRead = arg.MustBeLatest }</c>. Other settings are kept.
+    /// </summary>
+    /// <remarks>
+    /// This function and later <c>Configure</c> functions run for every request, so they must only depend on their parameters.
+    /// </remarks>
+    /// <param name="configure">A function that returns the changed settings from the earlier settings and the argument.</param>
+    /// <returns>A new handler with the changed settings.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="configure"/> is <see langword="null"/>.</exception>
+    public GetRequestHandler<T, TArg> Configure(Func<GetSettings, TArg, GetSettings> configure)
+    {
+        ArgumentNullException.ThrowIfNull(configure);
+
+        return this with { Settings = Settings.Configure(configure) };
     }
 
     /// <summary>
@@ -49,14 +65,19 @@ public sealed record GetRequestHandler<T, TArg> : IDynamoRequestHandler<TArg, T?
     /// <param name="arg">The argument that the request is built from.</param>
     /// <returns>The request, before any pipeline runs.</returns>
     /// <exception cref="DynamoDBGenerator.Exceptions.DynamoDBMarshallingException">The argument cannot be converted.</exception>
-    public GetItemRequest Build(TArg arg) =>
-        new()
+    public GetItemRequest Build(TArg arg)
+    {
+        var key = _key(arg);
+        var settings = Settings.For(arg);
+
+        return new()
         {
             TableName = _tableName,
-            Key = _key(arg),
-            ConsistentRead = Settings.ConsistentRead,
-            ReturnConsumedCapacity = Settings.ReturnConsumedCapacity,
+            Key = key,
+            ConsistentRead = settings.ConsistentRead,
+            ReturnConsumedCapacity = settings.ReturnConsumedCapacity,
         };
+    }
 
     /// <inheritdoc />
     /// <returns>A task that, when awaited, produces the item, or <see langword="null"/> when it does not exist.</returns>

@@ -1,4 +1,3 @@
-using Amazon.DynamoDBv2;
 using Amazon.DynamoDBv2.Model;
 using DynamoDBGenerator;
 
@@ -40,7 +39,7 @@ public sealed record PutRequestHandler<T, TArg, TReferences, TArgumentReferences
 
     private RequestExpressions<TArg>? Expressions { get; init; }
 
-    private WriteSettings Settings { get; init; } = new();
+    private RequestSettings<TArg, WriteSettings> Settings { get; init; } = new(new());
 
     /// <summary>
     /// Requires <paramref name="condition"/> to be true for the existing item. Several conditions are combined with AND.
@@ -73,11 +72,24 @@ public sealed record PutRequestHandler<T, TArg, TReferences, TArgumentReferences
     {
         ArgumentNullException.ThrowIfNull(configure);
 
-        var settings = configure(Settings);
-        if (settings.ReturnValues == ReturnValue.ALL_NEW)
-            throw new ArgumentException("Only updates support ALL_NEW. Use ALL_OLD to return the item before the request.", nameof(configure));
+        return this with { Settings = Settings.Configure(x => configure(x).EnsureNotAllNew(nameof(configure))) };
+    }
 
-        return this with { Settings = settings };
+    /// <summary>
+    /// Changes optional settings based on the argument, for example <c>(x, arg) => x with { ReturnValues = arg.ReturnItem ? ReturnValue.ALL_OLD : null }</c>. Other settings are kept.
+    /// </summary>
+    /// <remarks>
+    /// This function and later <c>Configure</c> functions run for every request, so they must only depend on their parameters.
+    /// A value from the argument that is not allowed, such as <c>ALL_NEW</c>, throws when the request is built or sent.
+    /// </remarks>
+    /// <param name="configure">A function that returns the changed settings from the earlier settings and the argument.</param>
+    /// <returns>A new handler with the changed settings.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="configure"/> is <see langword="null"/>.</exception>
+    public PutRequestHandler<T, TArg, TReferences, TArgumentReferences> Configure(Func<WriteSettings, TArg, WriteSettings> configure)
+    {
+        ArgumentNullException.ThrowIfNull(configure);
+
+        return this with { Settings = Settings.Configure((x, arg) => configure(x, arg).EnsureNotAllNew(nameof(configure))) };
     }
 
     /// <summary>
@@ -86,22 +98,26 @@ public sealed record PutRequestHandler<T, TArg, TReferences, TArgumentReferences
     /// <param name="arg">The argument that the request is built from.</param>
     /// <returns>The request, before any pipeline runs.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="arg"/> or its item is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">A setting from the argument has a value that is not allowed.</exception>
     /// <exception cref="DynamoDBGenerator.Exceptions.DynamoDBMarshallingException">The argument cannot be converted.</exception>
     public PutItemRequest Build(TArg arg)
     {
         ArgumentNullException.ThrowIfNull(arg);
+        var item = _marshaller.Marshall(_item(arg));
+        var values = Expressions?.Values(arg);
+        var settings = Settings.For(arg);
 
         return new()
         {
             TableName = _tableName,
-            Item = _marshaller.Marshall(_item(arg)),
+            Item = item,
             ConditionExpression = Expressions?[0],
             ExpressionAttributeNames = Expressions?.Names(),
-            ExpressionAttributeValues = Expressions?.Values(arg),
-            ReturnValues = Settings.ReturnValues,
-            ReturnValuesOnConditionCheckFailure = Settings.ReturnValuesOnConditionCheckFailure,
-            ReturnConsumedCapacity = Settings.ReturnConsumedCapacity,
-            ReturnItemCollectionMetrics = Settings.ReturnItemCollectionMetrics,
+            ExpressionAttributeValues = values,
+            ReturnValues = settings.ReturnValues,
+            ReturnValuesOnConditionCheckFailure = settings.ReturnValuesOnConditionCheckFailure,
+            ReturnConsumedCapacity = settings.ReturnConsumedCapacity,
+            ReturnItemCollectionMetrics = settings.ReturnItemCollectionMetrics,
         };
     }
 

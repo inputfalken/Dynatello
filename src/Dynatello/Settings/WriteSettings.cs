@@ -41,4 +41,9 @@ public sealed record WriteSettings
     /// Gets or initializes whether to request item collection metrics, which a pipeline can read from the response.
     /// </summary>
     public ReturnItemCollectionMetrics? ReturnItemCollectionMetrics { get; init; }
+
+    internal WriteSettings EnsureNotAllNew(string paramName) =>
+        ReturnValues == ReturnValue.ALL_NEW
+            ? throw new ArgumentException("Only updates support ALL_NEW. Use ALL_OLD to return the item before the request.", paramName)
+            : this;
 }

@@ -42,7 +42,7 @@ public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferenc
 
     private string? IndexName { get; init; }
 
-    private QuerySettings Settings { get; init; } = new();
+    private RequestSettings<TArg, QuerySettings> Settings { get; init; } = new(new());
 
     /// <summary>
     /// Leaves out items that do not match, after they are read. Several filters are combined with AND.
@@ -92,7 +92,24 @@ public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferenc
     {
         ArgumentNullException.ThrowIfNull(configure);
 
-        return this with { Settings = configure(Settings) };
+        return this with { Settings = Settings.Configure(configure) };
+    }
+
+    /// <summary>
+    /// Changes optional settings based on the argument, for example <c>(x, arg) => x with { PageSize = arg.PageSize }</c>. Other settings are kept.
+    /// </summary>
+    /// <remarks>
+    /// This function and later <c>Configure</c> functions run for every request, so they must only depend on their parameters.
+    /// A value from the argument that is not allowed throws when the request is built or sent.
+    /// </remarks>
+    /// <param name="configure">A function that returns the changed settings from the earlier settings and the argument.</param>
+    /// <returns>A new handler with the changed settings.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="configure"/> is <see langword="null"/>.</exception>
+    public QueryRequestHandler<T, TArg, TReferences, TArgumentReferences> Configure(Func<QuerySettings, TArg, QuerySettings> configure)
+    {
+        ArgumentNullException.ThrowIfNull(configure);
+
+        return this with { Settings = Settings.Configure(configure) };
     }
 
     /// <summary>
@@ -100,22 +117,28 @@ public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferenc
     /// </summary>
     /// <param name="arg">The argument that the request is built from.</param>
     /// <returns>The request for the first page, before any pipeline runs.</returns>
+    /// <exception cref="ArgumentException">A setting from the argument has a value that is not allowed.</exception>
     /// <exception cref="DynamoDBGenerator.Exceptions.DynamoDBMarshallingException">The argument cannot be converted.</exception>
-    public QueryRequest Build(TArg arg) =>
-        new()
+    public QueryRequest Build(TArg arg)
+    {
+        var values = Expressions.Values(arg);
+        var settings = Settings.For(arg);
+
+        return new()
         {
             TableName = _tableName,
             IndexName = IndexName,
             KeyConditionExpression = Expressions[0],
             FilterExpression = FilterBuilder is null ? null : Expressions[1],
             ExpressionAttributeNames = Expressions.Names(),
-            ExpressionAttributeValues = Expressions.Values(arg),
-            Limit = Settings.PageSize,
-            ConsistentRead = Settings.ConsistentRead,
-            ScanIndexForward = Settings.ScanIndexForward,
-            Select = Settings.Select,
-            ReturnConsumedCapacity = Settings.ReturnConsumedCapacity,
+            ExpressionAttributeValues = values,
+            Limit = settings.PageSize,
+            ConsistentRead = settings.ConsistentRead,
+            ScanIndexForward = settings.ScanIndexForward,
+            Select = settings.Select,
+            ReturnConsumedCapacity = settings.ReturnConsumedCapacity,
         };
+    }
 
     /// <inheritdoc />
     /// <returns>A task that, when awaited, produces the matching items from every page, or an empty list when there are none.</returns>

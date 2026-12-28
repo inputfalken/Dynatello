@@ -8,6 +8,7 @@ namespace Dynatello.Tests;
     AccessName = "QueryWithCuteness",
     ArgumentType = typeof((Guid Id, double MinimumCuteness))
 )]
+[DynamoDBMarshaller(AccessName = "QueryPage", ArgumentType = typeof((Guid Id, int PageSize)))]
 [DynamoDBMarshaller(
     AccessName = "GetByCompositeKey",
     ArgumentType = typeof((Guid Id, Guid HomeId))

@@ -42,7 +42,7 @@ public sealed record UpdateRequestHandler<T, TArg, TReferences, TArgumentReferen
 
     private RequestExpressions<TArg> Expressions { get; init; }
 
-    private WriteSettings Settings { get; init; } = new();
+    private RequestSettings<TArg, WriteSettings> Settings { get; init; } = new(new());
 
     /// <summary>
     /// Requires <paramref name="condition"/> to be true for the existing item. Several conditions are combined with AND.
@@ -74,7 +74,24 @@ public sealed record UpdateRequestHandler<T, TArg, TReferences, TArgumentReferen
     {
         ArgumentNullException.ThrowIfNull(configure);
 
-        return this with { Settings = configure(Settings) };
+        return this with { Settings = Settings.Configure(configure) };
+    }
+
+    /// <summary>
+    /// Changes optional settings based on the argument, for example <c>(x, arg) => x with { ReturnValues = arg.ReturnItem ? ReturnValue.ALL_NEW : null }</c>. Other settings are kept.
+    /// </summary>
+    /// <remarks>
+    /// This function and later <c>Configure</c> functions run for every request, so they must only depend on their parameters.
+    /// A value from the argument that is not allowed throws when the request is built or sent.
+    /// </remarks>
+    /// <param name="configure">A function that returns the changed settings from the earlier settings and the argument.</param>
+    /// <returns>A new handler with the changed settings.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="configure"/> is <see langword="null"/>.</exception>
+    public UpdateRequestHandler<T, TArg, TReferences, TArgumentReferences> Configure(Func<WriteSettings, TArg, WriteSettings> configure)
+    {
+        ArgumentNullException.ThrowIfNull(configure);
+
+        return this with { Settings = Settings.Configure(configure) };
     }
 
     /// <summary>
@@ -82,21 +99,28 @@ public sealed record UpdateRequestHandler<T, TArg, TReferences, TArgumentReferen
     /// </summary>
     /// <param name="arg">The argument that the request is built from.</param>
     /// <returns>The request, before any pipeline runs.</returns>
+    /// <exception cref="ArgumentException">A setting from the argument has a value that is not allowed.</exception>
     /// <exception cref="DynamoDBGenerator.Exceptions.DynamoDBMarshallingException">The argument cannot be converted.</exception>
-    public UpdateItemRequest Build(TArg arg) =>
-        new()
+    public UpdateItemRequest Build(TArg arg)
+    {
+        var values = Expressions.Values(arg);
+        var key = _key(arg);
+        var settings = Settings.For(arg);
+
+        return new()
         {
             TableName = _tableName,
             UpdateExpression = Expressions[0],
             ConditionExpression = ConditionBuilder is null ? null : Expressions[1],
             ExpressionAttributeNames = Expressions.Names(),
-            ExpressionAttributeValues = Expressions.Values(arg),
-            Key = _key(arg),
-            ReturnValues = Settings.ReturnValues,
-            ReturnValuesOnConditionCheckFailure = Settings.ReturnValuesOnConditionCheckFailure,
-            ReturnConsumedCapacity = Settings.ReturnConsumedCapacity,
-            ReturnItemCollectionMetrics = Settings.ReturnItemCollectionMetrics,
+            ExpressionAttributeValues = values,
+            Key = key,
+            ReturnValues = settings.ReturnValues,
+            ReturnValuesOnConditionCheckFailure = settings.ReturnValuesOnConditionCheckFailure,
+            ReturnConsumedCapacity = settings.ReturnConsumedCapacity,
+            ReturnItemCollectionMetrics = settings.ReturnItemCollectionMetrics,
         };
+    }
 
     /// <inheritdoc />
     /// <returns>A task that, when awaited, produces the item selected by <see cref="WriteSettings.ReturnValues"/>, or <see langword="null"/> when there is none.</returns>
