@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798493221322,
+  "lastUpdate": 1798493546748,
   "repoUrl": "https://github.com/inputfalken/Dynatello",
   "entries": {
     "Sending a Request": [
@@ -720,6 +720,66 @@ window.BENCHMARK_DATA = {
             "value": 13217.385560099285,
             "unit": "ns",
             "range": "± 35.2760390719074"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "inputfalken@gmail.com",
+            "name": "Robert Andersson",
+            "username": "inputfalken"
+          },
+          "committer": {
+            "email": "inputfalken@gmail.com",
+            "name": "Robert Andersson",
+            "username": "inputfalken"
+          },
+          "distinct": true,
+          "id": "5951250b1e0b016be131564f687c1c19a8460ccc",
+          "message": "Show what each handler returns in editors",
+          "timestamp": "2026-12-28T22:29:29+01:00",
+          "tree_id": "628568559aec9c1382369dc3c3bb774e6d22e478",
+          "url": "https://github.com/inputfalken/Dynatello/commit/5951250b1e0b016be131564f687c1c19a8460ccc"
+        },
+        "date": 1798493545484,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Get_NoPipeline",
+            "value": 570.9859907150269,
+            "unit": "ns",
+            "range": "± 2.5577262798479703"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Get_OnePipeline",
+            "value": 620.0724773406982,
+            "unit": "ns",
+            "range": "± 2.2487120735313595"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Get_ThreePipelines",
+            "value": 622.5740868886312,
+            "unit": "ns",
+            "range": "± 1.973041985144692"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Query_Send",
+            "value": 43150.101327078686,
+            "unit": "ns",
+            "range": "± 128.0394767771096"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Query_Stream",
+            "value": 41175.9202718099,
+            "unit": "ns",
+            "range": "± 89.11127545464699"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Query_SendPage",
+            "value": 10260.620595296225,
+            "unit": "ns",
+            "range": "± 34.90353577377099"
           }
         ]
       }
