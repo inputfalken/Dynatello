@@ -85,7 +85,7 @@ await foreach (Order found in byCustomer.StreamAsync(("c1", 10m), cancellationTo
 | Operation | Required | Steps |
 |---|---|---|
 | `Get` | key | `Configure` |
-| `Query` | key condition | `Filter`, `OnIndex`, `OrderDescending`, `Configure`, then `Take`, `Count` or `LongCount` |
+| `Query` | key condition | `Filter`, `OnIndex`, `OrderDescending`, `Configure`, then `Take` or `Count` |
 | `Put` | item, when the argument has other values too | `Condition`, `Configure` |
 | `Update` | update expression, key | `MustExist`, `Condition`, `Configure`, then `ReturnNew` |
 | `Delete` | key | `Condition`, `Configure` |
