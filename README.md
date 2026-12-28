@@ -94,6 +94,11 @@ Create handlers once and reuse them. Every step returns a new handler, so use th
 when the handler is created. Only `db` and `arg` can be used in their braces, so add every other value to the argument,
 also constants.
 
+Does the expression itself depend on the argument, for example on a `bool`? Add a third parameter, as in
+`(db, arg, input) =>`, and choose the expression with `switch`, because `?:` needs a cast. The function then runs for
+every request. Use `db` and `arg` only inside the expression that it returns, because DynamoDB refuses unused names and
+values.
+
 ## Documentation
 
 The [wiki](https://github.com/inputfalken/Dynatello/wiki) has diagrams and more examples:

@@ -18,27 +18,22 @@ public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferenc
     private readonly string _tableName;
     private readonly Func<QueryRequest, CancellationToken, Task<QueryResponse>> _send;
     private readonly IDynamoDBMarshaller<T, TArg, TReferences, TArgumentReferences> _marshaller;
-    private readonly Func<TReferences, TArgumentReferences, string> _keyCondition;
 
     internal QueryRequestHandler(
         string tableName,
         HandlerOptions options,
         IDynamoDBMarshaller<T, TArg, TReferences, TArgumentReferences> marshaller,
-        Func<TReferences, TArgumentReferences, FormattableString> keyCondition
+        ExpressionFunction<TArg, TReferences, TArgumentReferences> keyCondition
     )
     {
         ArgumentNullException.ThrowIfNull(marshaller);
-        ArgumentNullException.ThrowIfNull(keyCondition);
         _tableName = tableName;
         _send = options.Sender<QueryRequest, QueryResponse>(static (x, y, z) => x.QueryAsync(y, z));
         _marshaller = marshaller;
-        _keyCondition = keyCondition.Checked(nameof(keyCondition));
-        Expressions = marshaller.BuildExpressions([_keyCondition]);
+        Expressions = new(marshaller, keyCondition);
     }
 
-    private Func<TReferences, TArgumentReferences, string>? FilterBuilder { get; init; }
-
-    private RequestExpressions<TArg> Expressions { get; init; }
+    private ExpressionBuilder<T, TArg, TReferences, TArgumentReferences> Expressions { get; init; }
 
     private string? IndexName { get; init; }
 
@@ -56,13 +51,21 @@ public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferenc
     /// <exception cref="ArgumentException">The function returns <see langword="null"/>, or its braces contain anything other than names, values and <see cref="FormattableString"/> parts.</exception>
     public QueryRequestHandler<T, TArg, TReferences, TArgumentReferences> Filter(
         Func<TReferences, TArgumentReferences, FormattableString> filter
-    )
-    {
-        ArgumentNullException.ThrowIfNull(filter);
+    ) => this with { Expressions = Expressions.And(new(filter, nameof(filter))) };
 
-        var combined = FilterBuilder.And(filter.Checked(nameof(filter)));
-        return this with { FilterBuilder = combined, Expressions = _marshaller.BuildExpressions([_keyCondition, combined]) };
-    }
+    /// <summary>
+    /// Chooses a filter based on the argument, and leaves out items that do not match, after they are read. Several filters are combined with AND.
+    /// </summary>
+    /// <remarks>
+    /// The function runs for every page, so mistakes in it are only found then. Choose the expression with <c>switch</c>, and never put values of the argument itself in braces.
+    /// Return the same expression for every page, and read names and values only inside it, because DynamoDB refuses unused ones.
+    /// </remarks>
+    /// <param name="filter">A function that builds the filter from the attribute names, the values of the argument and the argument itself.</param>
+    /// <returns>A new handler with the filter.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="filter"/> is <see langword="null"/>.</exception>
+    public QueryRequestHandler<T, TArg, TReferences, TArgumentReferences> Filter(
+        Func<TReferences, TArgumentReferences, TArg, FormattableString> filter
+    ) => this with { Expressions = Expressions.And(new(filter, nameof(filter))) };
 
     /// <summary>
     /// Queries a local or global secondary index instead of the table.
@@ -117,21 +120,21 @@ public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferenc
     /// </summary>
     /// <param name="arg">The argument that the request is built from.</param>
     /// <returns>The request for the first page, before any pipeline runs.</returns>
-    /// <exception cref="ArgumentException">A setting from the argument has a value that is not allowed.</exception>
+    /// <exception cref="ArgumentException">A function that gets the argument itself returns <see langword="null"/> instead of an expression, puts anything other than names, values and <see cref="FormattableString"/> parts in braces, or returns a setting that is not allowed.</exception>
     /// <exception cref="DynamoDBGenerator.Exceptions.DynamoDBMarshallingException">The argument cannot be converted.</exception>
     public QueryRequest Build(TArg arg)
     {
-        var values = Expressions.Values(arg);
+        var expressions = Expressions.Build(arg);
         var settings = Settings.For(arg);
 
         return new()
         {
             TableName = _tableName,
             IndexName = IndexName,
-            KeyConditionExpression = Expressions[0],
-            FilterExpression = FilterBuilder is null ? null : Expressions[1],
-            ExpressionAttributeNames = Expressions.Names(),
-            ExpressionAttributeValues = values,
+            KeyConditionExpression = expressions.Main,
+            FilterExpression = expressions.Condition,
+            ExpressionAttributeNames = expressions.Names,
+            ExpressionAttributeValues = expressions.Values,
             Limit = settings.PageSize,
             ConsistentRead = settings.ConsistentRead,
             ScanIndexForward = settings.ScanIndexForward,
@@ -144,19 +147,26 @@ public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferenc
     /// <returns>A task that, when awaited, produces the matching items from every page, or an empty list when there are none.</returns>
     public async Task<IReadOnlyList<T>> SendAsync(TArg arg, CancellationToken cancellationToken)
     {
-        var list = new List<T>();
-        await foreach (var page in Pages(arg, cancellationToken).ConfigureAwait(false))
-            list.AddRange(page.Select(_marshaller.Unmarshall));
+        var items = new List<T>();
+        // ToListAsync would return to the caller's context for every page.
+        await foreach (var item in StreamAsync(arg, cancellationToken).ConfigureAwait(false))
+            items.Add(item);
 
-        return list;
+        return items;
     }
 
     /// <inheritdoc />
     public async IAsyncEnumerable<T> StreamAsync(TArg arg, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
-        await foreach (var page in Pages(arg, cancellationToken).ConfigureAwait(false))
-        foreach (var item in page)
-            yield return _marshaller.Unmarshall(item);
+        Dictionary<string, AttributeValue>? startKey = null;
+        do
+        {
+            var response = await SendRequest(arg, startKey, cancellationToken).ConfigureAwait(false);
+            foreach (var item in response.Items ?? [])
+                yield return _marshaller.Unmarshall(item);
+
+            startKey = response.LastEvaluatedKey;
+        } while (startKey is { Count: > 0 });
     }
 
     /// <inheritdoc />
@@ -172,22 +182,6 @@ public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferenc
             [.. (response.Items ?? []).Select(_marshaller.Unmarshall)],
             response.LastEvaluatedKey is { Count: > 0 } key ? key : null
         );
-    }
-
-    private async IAsyncEnumerable<IEnumerable<Dictionary<string, AttributeValue>>> Pages(
-        TArg arg,
-        [EnumeratorCancellation] CancellationToken cancellationToken
-    )
-    {
-        Dictionary<string, AttributeValue>? startKey = null;
-        do
-        {
-            var response = await SendRequest(arg, startKey, cancellationToken).ConfigureAwait(false);
-
-            yield return response.Items ?? [];
-
-            startKey = response.LastEvaluatedKey;
-        } while (startKey is { Count: > 0 });
     }
 
     private Task<QueryResponse> SendRequest(

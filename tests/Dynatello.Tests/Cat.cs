@@ -16,6 +16,7 @@ namespace Dynatello.Tests;
 [DynamoDBMarshaller(AccessName = "GetById", ArgumentType = typeof(Guid))]
 [DynamoDBMarshaller(AccessName = "Put")]
 [DynamoDBMarshaller(AccessName = "Replace", ArgumentType = typeof((Cat Cat, string ExpectedName)))]
+[DynamoDBMarshaller(AccessName = "Rename", ArgumentType = typeof((Guid Id, string Name, bool OnlyIfCute, double Cuteness)))]
 [DynamoDBMarshaller(AccessName = "UpdateHome", ArgumentType = typeof((Guid Id, Guid HomeId)))]
 [DynamoDBMarshaller(AccessName = "GetByInvalidPartition", ArgumentType = typeof(string))]
 [DynamoDBMarshaller(

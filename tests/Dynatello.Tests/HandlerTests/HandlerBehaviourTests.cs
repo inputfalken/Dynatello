@@ -287,6 +287,46 @@ public class HandlerBehaviourTests
             .SendAsync(QueryArgument, CancellationToken.None);
 
         Assert.Equal(["DEV_TABLE", "DEV_TABLE", "DEV_TABLE"], client.Requests.Cast<QueryRequest>().Select(x => x.TableName));
+        Assert.Distinct(client.Requests.Cast<QueryRequest>().Select(x => x.ExpressionAttributeNames));
+    }
+
+    private sealed class Delayer : IRequestPipeline
+    {
+        public async Task<AmazonWebServiceResponse> InvokeAsync(
+            RequestContext requestContext,
+            Func<RequestContext, Task<AmazonWebServiceResponse>> continuation
+        )
+        {
+            await Task.Delay(1).ConfigureAwait(false);
+            return await continuation(requestContext).ConfigureAwait(false);
+        }
+    }
+
+    private sealed class PostCounter : SynchronizationContext
+    {
+        public int Posts { get; private set; }
+
+        public override void Post(SendOrPostCallback d, object? state)
+        {
+            Posts++;
+            base.Post(d, state);
+        }
+    }
+
+    [Fact]
+    public async Task Query_SeveralPages_StaysOffTheContextOfTheCaller()
+    {
+        var original = SynchronizationContext.Current;
+        var context = new PostCounter();
+        var client = new FakeClient(Cat.Fixture.CreateMany<Cat>(3).Chunk(1));
+        var handler = Query(new() { AmazonDynamoDB = client, RequestPipelines = [new Delayer()] });
+
+        SynchronizationContext.SetSynchronizationContext(context);
+        var send = handler.SendAsync(QueryArgument, CancellationToken.None);
+        SynchronizationContext.SetSynchronizationContext(original);
+        await send;
+
+        Assert.Equal(0, context.Posts);
     }
 
     private sealed class Canceller : IRequestPipeline

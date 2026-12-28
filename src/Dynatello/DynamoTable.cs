@@ -7,9 +7,17 @@ namespace Dynatello;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Expressions are built when the handler is created. Only the names and values that the function gets can be used in braces,
-/// so add every other value to the argument, also constants. A method that builds a part of an expression must return
-/// <see cref="FormattableString"/>. Put the part in parentheses when it contains <c>OR</c>.
+/// Expressions are built when the handler is created. A function that gets the argument itself runs for every request instead,
+/// so it must only depend on its parameters. Only use it when the expression itself changes, because it is slower, and mistakes
+/// in it are only found when a request is built or sent.
+/// </para>
+/// <para>
+/// Only names and values can be used in braces, so add every other value to the argument, also constants. Read names and values
+/// only inside the expression that is returned, because DynamoDB refuses unused ones. A method that builds a part of an
+/// expression must return <see cref="FormattableString"/>. Put the part in parentheses when it contains <c>OR</c>.
+/// </para>
+/// <para>
+/// The argument can be read more than once for a request, so a sequence in it must give the same items every time.
 /// </para>
 /// <para>
 /// Never use text from a user in an expression, because text that equals a used name, such as <c>#Id</c>, or that looks like
@@ -75,7 +83,32 @@ public sealed class DynamoTable(string tableName, HandlerOptions options)
         where TReferences : IAttributeExpressionNameTracker
         where TArgumentReferences : IAttributeExpressionValueTracker<TArg>
     {
-        return new(_tableName, _options, marshaller, keyCondition);
+        return new(_tableName, _options, marshaller, new(keyCondition, nameof(keyCondition)));
+    }
+
+    /// <summary>
+    /// Creates a handler that chooses the key condition based on the argument, and returns every item matching it.
+    /// </summary>
+    /// <remarks>
+    /// The function runs for every page, so mistakes in it are only found then. Choose the expression with <c>switch</c>, and never put values of the argument itself in braces.
+    /// The argument must stay the same, and the function must return the same expression, until the last page is read.
+    /// </remarks>
+    /// <typeparam name="T">The type of the items.</typeparam>
+    /// <typeparam name="TArg">The type of the argument that the request is built from.</typeparam>
+    /// <typeparam name="TReferences">The generated type with the attribute names of <typeparamref name="T"/>.</typeparam>
+    /// <typeparam name="TArgumentReferences">The generated type with the values of <typeparamref name="TArg"/>.</typeparam>
+    /// <param name="marshaller">The marshaller that is generated for the type, such as <c>Order.FindByCustomer</c>.</param>
+    /// <param name="keyCondition">A function that builds the key condition from the attribute names, the values of the argument and the argument itself. Every choice must use the key of the same table or index.</param>
+    /// <returns>The new handler.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="marshaller"/> or <paramref name="keyCondition"/> is <see langword="null"/>.</exception>
+    public QueryRequestHandler<T, TArg, TReferences, TArgumentReferences> Query<T, TArg, TReferences, TArgumentReferences>(
+        IDynamoDBMarshaller<T, TArg, TReferences, TArgumentReferences> marshaller,
+        Func<TReferences, TArgumentReferences, TArg, FormattableString> keyCondition
+    )
+        where TReferences : IAttributeExpressionNameTracker
+        where TArgumentReferences : IAttributeExpressionValueTracker<TArg>
+    {
+        return new(_tableName, _options, marshaller, new(keyCondition, nameof(keyCondition)));
     }
 
     /// <summary>
@@ -207,7 +240,61 @@ public sealed class DynamoTable(string tableName, HandlerOptions options)
             _tableName,
             _options,
             marshaller,
-            update,
+            new(update, nameof(update)),
+            marshaller.PrimaryKeyMarshaller.ComposeKeys(partitionKey, rangeKey)
+        );
+    }
+
+    /// <summary>
+    /// Creates a handler that chooses the update expression based on the argument, and updates the item with the key.
+    /// </summary>
+    /// <remarks>
+    /// The function runs for every request, so mistakes in it are only found then. Choose the expression with <c>switch</c>, and never put values of the argument itself in braces.
+    /// DynamoDB creates the item when it does not exist, unless a condition such as <c>attribute_exists</c> prevents it.
+    /// </remarks>
+    /// <typeparam name="T">The type of the item.</typeparam>
+    /// <typeparam name="TArg">The type of the argument that the request is built from.</typeparam>
+    /// <typeparam name="TReferences">The generated type with the attribute names of <typeparamref name="T"/>.</typeparam>
+    /// <typeparam name="TArgumentReferences">The generated type with the values of <typeparamref name="TArg"/>.</typeparam>
+    /// <param name="marshaller">The marshaller that is generated for the type, such as <c>Order.ChangeTotal</c>.</param>
+    /// <param name="update">A function that builds the update expression from the attribute names, the values of the argument and the argument itself.</param>
+    /// <param name="partitionKey">A function that selects the partition key from the argument, with the same type as in <typeparamref name="T"/>.</param>
+    /// <param name="rangeKey">A function that selects the range key from the argument, with the same type as in <typeparamref name="T"/>. Required when the table has a range key.</param>
+    /// <returns>The new handler.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="marshaller"/>, <paramref name="update"/> or <paramref name="partitionKey"/> is <see langword="null"/>.</exception>
+    /// <example>
+    /// <code>
+    /// // Order also has string? Note, and ChangeNote has ArgumentType = typeof((string Id, string? Note))
+    /// var changeNote = orders
+    ///     .Update(
+    ///         Order.ChangeNote,
+    ///         (db, arg, input) => input.Note switch
+    ///         {
+    ///             null => $"REMOVE {db.Note}",
+    ///             _ => $"SET {db.Note} = {arg.Note}",
+    ///         },
+    ///         arg => arg.Id
+    ///     )
+    ///     .Condition((db, _) => $"attribute_exists({db.Id})");
+    /// </code>
+    /// </example>
+    public UpdateRequestHandler<T, TArg, TReferences, TArgumentReferences> Update<T, TArg, TReferences, TArgumentReferences>(
+        IDynamoDBMarshaller<T, TArg, TReferences, TArgumentReferences> marshaller,
+        Func<TReferences, TArgumentReferences, TArg, FormattableString> update,
+        Func<TArg, object> partitionKey,
+        Func<TArg, object>? rangeKey = null
+    )
+        where T : class
+        where TReferences : IAttributeExpressionNameTracker
+        where TArgumentReferences : IAttributeExpressionValueTracker<TArg>
+    {
+        ArgumentNullException.ThrowIfNull(marshaller);
+
+        return new(
+            _tableName,
+            _options,
+            marshaller,
+            new(update, nameof(update)),
             marshaller.PrimaryKeyMarshaller.ComposeKeys(partitionKey, rangeKey)
         );
     }

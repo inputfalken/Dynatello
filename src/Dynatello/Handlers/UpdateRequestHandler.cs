@@ -18,29 +18,24 @@ public sealed record UpdateRequestHandler<T, TArg, TReferences, TArgumentReferen
     private readonly string _tableName;
     private readonly Func<UpdateItemRequest, CancellationToken, Task<UpdateItemResponse>> _send;
     private readonly IDynamoDBMarshaller<T, TArg, TReferences, TArgumentReferences> _marshaller;
-    private readonly Func<TReferences, TArgumentReferences, string> _update;
     private readonly Func<TArg, Dictionary<string, AttributeValue>> _key;
 
     internal UpdateRequestHandler(
         string tableName,
         HandlerOptions options,
         IDynamoDBMarshaller<T, TArg, TReferences, TArgumentReferences> marshaller,
-        Func<TReferences, TArgumentReferences, FormattableString> update,
+        ExpressionFunction<TArg, TReferences, TArgumentReferences> update,
         Func<TArg, Dictionary<string, AttributeValue>> key
     )
     {
-        ArgumentNullException.ThrowIfNull(update);
         _tableName = tableName;
         _send = options.Sender<UpdateItemRequest, UpdateItemResponse>(static (x, y, z) => x.UpdateItemAsync(y, z));
         _marshaller = marshaller;
-        _update = update.Checked(nameof(update));
         _key = key;
-        Expressions = marshaller.BuildExpressions([_update]);
+        Expressions = new(marshaller, update);
     }
 
-    private Func<TReferences, TArgumentReferences, string>? ConditionBuilder { get; init; }
-
-    private RequestExpressions<TArg> Expressions { get; init; }
+    private ExpressionBuilder<T, TArg, TReferences, TArgumentReferences> Expressions { get; init; }
 
     private RequestSettings<TArg, WriteSettings> Settings { get; init; } = new(new());
 
@@ -56,13 +51,21 @@ public sealed record UpdateRequestHandler<T, TArg, TReferences, TArgumentReferen
     /// <exception cref="ArgumentException">The function returns <see langword="null"/>, or its braces contain anything other than names, values and <see cref="FormattableString"/> parts.</exception>
     public UpdateRequestHandler<T, TArg, TReferences, TArgumentReferences> Condition(
         Func<TReferences, TArgumentReferences, FormattableString> condition
-    )
-    {
-        ArgumentNullException.ThrowIfNull(condition);
+    ) => this with { Expressions = Expressions.And(new(condition, nameof(condition))) };
 
-        var combined = ConditionBuilder.And(condition.Checked(nameof(condition)));
-        return this with { ConditionBuilder = combined, Expressions = _marshaller.BuildExpressions([_update, combined]) };
-    }
+    /// <summary>
+    /// Chooses a condition based on the argument, and requires it to be true for the existing item. Several conditions are combined with AND.
+    /// </summary>
+    /// <remarks>
+    /// The function runs for every request, so mistakes in it are only found then. Choose the expression with <c>switch</c>, and never put values of the argument itself in braces.
+    /// Read names and values only inside the expression that is returned, because DynamoDB refuses unused ones.
+    /// </remarks>
+    /// <param name="condition">A function that builds the condition from the attribute names, the values of the argument and the argument itself.</param>
+    /// <returns>A new handler with the condition.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="condition"/> is <see langword="null"/>.</exception>
+    public UpdateRequestHandler<T, TArg, TReferences, TArgumentReferences> Condition(
+        Func<TReferences, TArgumentReferences, TArg, FormattableString> condition
+    ) => this with { Expressions = Expressions.And(new(condition, nameof(condition))) };
 
     /// <summary>
     /// Changes optional settings, for example <c>x => x with { ReturnValues = ReturnValue.ALL_NEW }</c>. Other settings are kept.
@@ -99,21 +102,21 @@ public sealed record UpdateRequestHandler<T, TArg, TReferences, TArgumentReferen
     /// </summary>
     /// <param name="arg">The argument that the request is built from.</param>
     /// <returns>The request, before any pipeline runs.</returns>
-    /// <exception cref="ArgumentException">A setting from the argument has a value that is not allowed.</exception>
+    /// <exception cref="ArgumentException">A function that gets the argument itself returns <see langword="null"/> instead of an expression, puts anything other than names, values and <see cref="FormattableString"/> parts in braces, or returns a setting that is not allowed.</exception>
     /// <exception cref="DynamoDBGenerator.Exceptions.DynamoDBMarshallingException">The argument cannot be converted.</exception>
     public UpdateItemRequest Build(TArg arg)
     {
-        var values = Expressions.Values(arg);
+        var expressions = Expressions.Build(arg);
         var key = _key(arg);
         var settings = Settings.For(arg);
 
         return new()
         {
             TableName = _tableName,
-            UpdateExpression = Expressions[0],
-            ConditionExpression = ConditionBuilder is null ? null : Expressions[1],
-            ExpressionAttributeNames = Expressions.Names(),
-            ExpressionAttributeValues = values,
+            UpdateExpression = expressions.Main,
+            ConditionExpression = expressions.Condition,
+            ExpressionAttributeNames = expressions.Names,
+            ExpressionAttributeValues = expressions.Values,
             Key = key,
             ReturnValues = settings.ReturnValues,
             ReturnValuesOnConditionCheckFailure = settings.ReturnValuesOnConditionCheckFailure,
