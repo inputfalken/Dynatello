@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798491574846,
+  "lastUpdate": 1798493170686,
   "repoUrl": "https://github.com/inputfalken/Dynatello",
   "entries": {
     "Comparison": [
@@ -864,6 +864,102 @@ window.BENCHMARK_DATA = {
             "value": 25438.519025530135,
             "unit": "ns",
             "range": "± 117.89738620312474"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "inputfalken@gmail.com",
+            "name": "Robert Andersson",
+            "username": "inputfalken"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "11e02032c0caabb413706a1bb7b116ce6c1f9d13",
+          "message": "Let callers choose the integer type of a count (#78)\n\nCount still returns an int. Count<TNumber> replaces LongCount and works with any integer type. A number that is too large for the type throws.",
+          "timestamp": "2026-12-28T22:24:01+01:00",
+          "tree_id": "51ab226766d934b3a9a91495d5459d80793fd6cb",
+          "url": "https://github.com/inputfalken/Dynatello/commit/11e02032c0caabb413706a1bb7b116ce6c1f9d13"
+        },
+        "date": 1798493170168,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Delete",
+            "value": 16456.270517202523,
+            "unit": "ns",
+            "range": "± 127.27811290484154"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Delete",
+            "value": 17650.844587053572,
+            "unit": "ns",
+            "range": "± 89.34131619449633"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Delete",
+            "value": 19668.35330636161,
+            "unit": "ns",
+            "range": "± 92.49739866375221"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Get",
+            "value": 26897.04062906901,
+            "unit": "ns",
+            "range": "± 64.7016021598433"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Get",
+            "value": 27570.419227013223,
+            "unit": "ns",
+            "range": "± 126.63500570023272"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Get",
+            "value": 51743.88525390625,
+            "unit": "ns",
+            "range": "± 446.21989342590183"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Query",
+            "value": 176259.05189732142,
+            "unit": "ns",
+            "range": "± 510.75437653245547"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Query",
+            "value": 173046.08225661056,
+            "unit": "ns",
+            "range": "± 766.4428806641417"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Query",
+            "value": 377590.56689453125,
+            "unit": "ns",
+            "range": "± 889.2592783206546"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Save",
+            "value": 21663.62995793269,
+            "unit": "ns",
+            "range": "± 90.78828608298403"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Save",
+            "value": 20923.309720552883,
+            "unit": "ns",
+            "range": "± 114.05811371240769"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Save",
+            "value": 50909.50153459822,
+            "unit": "ns",
+            "range": "± 212.66468257159002"
           }
         ]
       }
