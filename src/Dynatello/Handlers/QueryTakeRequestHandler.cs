@@ -61,7 +61,7 @@ public sealed class QueryTakeRequestHandler<T, TArg> : IDynamoRequestHandler<TAr
                 return items;
 
             // A filter can leave items out, so read more each time instead of sending many small requests.
-            factor = response.ScannedCount - response.Items?.Count is 0 ? 1 : factor * 2;
+            factor = response.ScannedCount <= response.Items?.Count ? 1 : factor * 2;
             request = _query(arg);
             request.Limit = int.CreateSaturating((count - items.Count) * factor);
         }
