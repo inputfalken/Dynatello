@@ -96,7 +96,8 @@ also constants.
 
 Does the expression itself depend on the argument, for example on a `bool`? Add a third parameter, as in
 `(db, arg, input) =>`, and choose the expression with `switch`, because `?:` needs a cast. The function then runs for
-every request.
+every request. Use `db` and `arg` only inside the expression that it returns, because DynamoDB refuses unused names and
+values.
 
 ## Documentation
 

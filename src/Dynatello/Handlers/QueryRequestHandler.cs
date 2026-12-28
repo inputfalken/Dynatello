@@ -57,14 +57,8 @@ public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferenc
     /// Chooses a filter based on the argument, and leaves out items that do not match, after they are read. Several filters are combined with AND.
     /// </summary>
     /// <remarks>
-    /// <para>
-    /// Use the argument itself only to choose the expression, for example with <c>switch</c>, and never put its values in braces.
-    /// Text from a user that looks like a name or a value, such as <c>#Id</c> or <c>:p1</c>, is not refused.
-    /// </para>
-    /// <para>
-    /// The function runs for every request, which is slower, and mistakes in it are only found when a request is built.
-    /// Prefer the overload without the argument itself when it is enough. The function must return the same expression for every page.
-    /// </para>
+    /// The function runs for every page, so mistakes in it are only found then. Choose the expression with <c>switch</c>, and never put values of the argument itself in braces.
+    /// Return the same expression for every page, and read names and values only inside it, because DynamoDB refuses unused ones.
     /// </remarks>
     /// <param name="filter">A function that builds the filter from the attribute names, the values of the argument and the argument itself.</param>
     /// <returns>A new handler with the filter.</returns>
