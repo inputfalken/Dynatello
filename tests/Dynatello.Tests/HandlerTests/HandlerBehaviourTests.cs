@@ -51,7 +51,7 @@ public class HandlerBehaviourTests
                 x => Query(options).SendPageAsync(QueryArgument, null, x),
                 x => Query(options).StreamAsync(QueryArgument, x).ToArrayAsync().AsTask(),
                 x => Query(options).Take(1).SendAsync(QueryArgument, x),
-                x => Query(options).Count<int>().SendAsync(QueryArgument, x),
+                x => Query(options).Count().SendAsync(QueryArgument, x),
             ];
         }
     }
@@ -260,7 +260,7 @@ public class HandlerBehaviourTests
         {
             var client = new FakeClient(cats.Chunk(2)) { Filter = x => cats[3..].Contains(x), KeyAfterLastPage = lastKey };
 
-            Assert.Equal(2, await Query(new() { AmazonDynamoDB = client }).Count<int>().SendAsync(QueryArgument, CancellationToken.None));
+            Assert.Equal(2, await Query(new() { AmazonDynamoDB = client }).Count().SendAsync(QueryArgument, CancellationToken.None));
             Assert.All(client.Requests.Cast<QueryRequest>(), x => Assert.Equal(Select.COUNT, x.Select));
         }
     }
@@ -285,7 +285,7 @@ public class HandlerBehaviourTests
     public async Task Count_ResponseWithoutCount_Throws()
     {
         var pipeline = new PageChanger(x => x.Count = null);
-        var handler = Query(new() { AmazonDynamoDB = new FakeClient(), RequestPipelines = [pipeline] }).Count<int>();
+        var handler = Query(new() { AmazonDynamoDB = new FakeClient(), RequestPipelines = [pipeline] }).Count();
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => handler.SendAsync(QueryArgument, CancellationToken.None));
     }
@@ -435,7 +435,7 @@ public class HandlerBehaviourTests
 
         await query.SendAsync(QueryArgument, CancellationToken.None);
         await query.Take(3).SendAsync(QueryArgument, CancellationToken.None);
-        await query.Count<int>().SendAsync(QueryArgument, CancellationToken.None);
+        await query.Count().SendAsync(QueryArgument, CancellationToken.None);
 
         Assert.Equal(Enumerable.Repeat("DEV_TABLE", 9), client.Requests.Cast<QueryRequest>().Select(x => x.TableName));
         Assert.Distinct(client.Requests.Cast<QueryRequest>().Select(x => x.ExpressionAttributeNames));
@@ -601,7 +601,7 @@ public class HandlerBehaviourTests
             .Query(Cat.QueryWithCuteness, (db, arg) => $"{db.Id} = {arg.Id}")
             .Configure(x => x with { ConsistentRead = true, ScanIndexForward = false, ReturnConsumedCapacity = ReturnConsumedCapacity.TOTAL });
         var take = query.Take(3);
-        var count = query.Count<int>();
+        var count = query.Count();
         var put = table.Put(Cat.Put);
         var delete = table.Delete(Cat.GetByCompositeKey, x => x.Id, x => x.HomeId);
         var update = table.Update(Cat.GetByCompositeKey, (db, arg) => $"SET {db.HomeId} = {arg.HomeId}", x => x.Id);

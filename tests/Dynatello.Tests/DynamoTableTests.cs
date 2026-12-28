@@ -198,7 +198,7 @@ public class DynamoTableTests
         query.Take(10).Build(Argument).Should().BeEquivalentTo(expected);
         expected.Limit = null;
         expected.Select = Select.COUNT;
-        query.Count<int>().Build(Argument).Should().BeEquivalentTo(expected);
+        query.Count().Build(Argument).Should().BeEquivalentTo(expected);
     }
 
     [Fact]
