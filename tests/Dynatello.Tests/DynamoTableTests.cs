@@ -1,7 +1,9 @@
 using System.Runtime.CompilerServices;
 using Amazon.DynamoDBv2;
+using Amazon.DynamoDBv2.DataModel;
 using Amazon.DynamoDBv2.Model;
 using AutoFixture;
+using DynamoDBGenerator.Attributes;
 using DynamoDBGenerator.Exceptions;
 using Dynatello.Tests.HandlerTests;
 using FluentAssertions;
@@ -162,18 +164,87 @@ public class DynamoTableTests
         var query = table.Query(Cat.QueryWithCuteness, (x, y) => $"{x.Id} = {y.Id}");
         var put = table.Put(Cat.Put);
         var delete = table.Delete(Cat.GetById, x => x);
+        var update = table.Update(Cat.UpdateHome, (x, y) => $"SET {x.HomeId} = {y.HomeId}", y => y.Id);
 
-        query.Configure(x => x with { PageSize = 7 }).OnIndex("INDEX").Filter((x, _) => $"attribute_exists({x.Name})").Build(Argument)
+        query.OrderDescending().Configure((x, _) => x with { PageSize = 7 }).OnIndex("INDEX").Filter((x, _) => $"attribute_exists({x.Name})").Build(Argument)
             .Should().BeEquivalentTo(
-                query.Filter((x, _) => $"attribute_exists({x.Name})").OnIndex("INDEX").Configure(x => x with { PageSize = 7 }).Build(Argument)
+                query.Filter((x, _) => $"attribute_exists({x.Name})").OnIndex("INDEX").Configure((x, _) => x with { PageSize = 7 }).OrderDescending().Build(Argument)
             )
-            .And.BeEquivalentTo(new { Limit = 7, IndexName = "INDEX", FilterExpression = "attribute_exists(#Name)" });
+            .And.BeEquivalentTo(new { Limit = 7, ScanIndexForward = false, IndexName = "INDEX", FilterExpression = "attribute_exists(#Name)" });
         put.Configure(_ => Write).Condition((x, _) => $"attribute_exists({x.Id})").Build(cat)
             .Should().BeEquivalentTo(put.Condition((x, _) => $"attribute_exists({x.Id})").Configure(_ => Write).Build(cat))
             .And.BeEquivalentTo(Write);
         delete.Configure(_ => Write).Condition((x, _) => $"attribute_exists({x.Id})").Build(cat.Id)
             .Should().BeEquivalentTo(delete.Condition((x, _) => $"attribute_exists({x.Id})").Configure(_ => Write).Build(cat.Id))
             .And.BeEquivalentTo(Write);
+        update.MustExist().Configure(_ => Write).Condition((x, _) => $"attribute_exists({x.Name})").Build(default)
+            .Should().BeEquivalentTo(update.Condition((x, _) => $"attribute_exists({x.Name})").Configure(_ => Write).MustExist().Build(default))
+            .And.BeEquivalentTo(Write)
+            .And.BeEquivalentTo(new { ConditionExpression = "(attribute_exists(#Name)) AND (attribute_exists(#key0))" });
+    }
+
+    [Fact]
+    public void TakeAndCount_AfterEveryOtherStep_KeepTheRestOfTheRequest()
+    {
+        var query = TestTable.Create()
+            .Query(Cat.QueryWithCuteness, (x, y) => $"{x.Id} = {y.Id}")
+            .Filter((x, y) => $"{x.Cuteness} > {y.MinimumCuteness}")
+            .OnIndex("INDEX")
+            .Configure((x, _) => x with { PageSize = 7, ConsistentRead = true, Select = Select.ALL_ATTRIBUTES })
+            .OrderDescending();
+        var expected = query.Build(Argument);
+
+        expected.Limit = 10;
+        query.Take(10).Build(Argument).Should().BeEquivalentTo(expected);
+        expected.Limit = null;
+        expected.Select = Select.COUNT;
+        query.Count().Build(Argument).Should().BeEquivalentTo(expected);
+        query.LongCount().Build(Argument).Should().BeEquivalentTo(expected);
+    }
+
+    [Fact]
+    public void ReturnNew_AfterOtherSteps_OnlyReplacesReturnValues()
+    {
+        var update = TestTable.Create()
+            .Update(Cat.UpdateHome, (x, y) => $"SET {x.HomeId} = {y.HomeId}", y => y.Id)
+            .MustExist()
+            .Configure((_, _) => Write);
+        var expected = update.Build(default);
+        expected.ReturnValues = ReturnValue.ALL_NEW;
+
+        update.ReturnNew().Build(default).Should().BeEquivalentTo(expected);
+    }
+
+    [Fact]
+    public void MustExist_NoOtherNames_RequiresTheKeyWithoutChangingTheFirstHandler()
+    {
+        var update = TestTable.Create().Update(Cat.UpdateHome, (_, y) => $"SET Home = {y.HomeId}", y => y.Id, y => y.HomeId);
+
+        update.MustExist().Build(default).Should().BeEquivalentTo(
+            new
+            {
+                ConditionExpression = "attribute_exists(#key0)",
+                ExpressionAttributeNames = new Dictionary<string, string> { ["#key0"] = "Id" },
+            }
+        );
+        update.Build(default).ConditionExpression.Should().BeNull();
+    }
+
+    [Fact]
+    public void MustExist_MembersWithTheSamePlaceholder_UsesAnother()
+    {
+        TestTable.Create()
+            .Update(Dog.Rename, (x, y) => $"SET {x.Name} = {y.Name}, {x.Nickname} = {y.Nickname}", y => y.Id)
+            .MustExist()
+            .Build(new("1", "Rex", "R"))
+            .Should().BeEquivalentTo(
+                new
+                {
+                    UpdateExpression = "SET #key0 = :p1, #key1 = :p2",
+                    ConditionExpression = "attribute_exists(#key2)",
+                    ExpressionAttributeNames = new Dictionary<string, string> { ["#key0"] = "key0", ["#key1"] = "key1", ["#key2"] = "Id" },
+                }
+            );
     }
 
     [Fact]
@@ -235,6 +306,7 @@ public class DynamoTableTests
             ("filter", () => query.Filter((Func<Cat.CatNames, Cat.GuidValues, FormattableString>)null!)),
             ("filter", () => query.Filter((Func<Cat.CatNames, Cat.GuidValues, Guid, FormattableString>)null!)),
             ("indexName", () => query.OnIndex(null!)),
+            ("count", () => query.Take(null!)),
             ("condition", () => put.Condition((Func<Cat.CatNames, Cat.CatValues, FormattableString>)null!)),
             ("condition", () => put.Condition((Func<Cat.CatNames, Cat.CatValues, Cat, FormattableString>)null!)),
             ("condition", () => update.Condition((Func<Cat.CatNames, Cat.GuidValues, FormattableString>)null!)),
@@ -281,6 +353,19 @@ public class DynamoTableTests
 
         Assert.Throws<ArgumentOutOfRangeException>(() => query.Configure(x => x with { PageSize = pageSize }));
         query.Configure(x => x with { PageSize = 1 }).Build(Guid.Empty).Limit.Should().Be(1);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public async Task Take_LessThanOne_Throws(int count)
+    {
+        var query = TestTable.Create().Query(Cat.QueryPage, (x, y) => $"{x.Id} = {y.Id}");
+        var fromArgument = query.Take(x => x.PageSize);
+
+        Assert.Throws<ArgumentOutOfRangeException>("count", () => query.Take(count));
+        Assert.Throws<ArgumentOutOfRangeException>("count", () => fromArgument.Build((Guid.Empty, count)));
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>("count", () => fromArgument.SendAsync((Guid.Empty, count), CancellationToken.None));
     }
 
     [Theory]
@@ -748,3 +833,10 @@ public class DynamoTableTests
         Assert.Throws<ArgumentException>("condition", () => delete.Condition((x, _) => $"{x.Name} = {"Misty"}"));
     }
 }
+
+[DynamoDBMarshaller(AccessName = "Rename")]
+public sealed partial record Dog(
+    [property: DynamoDBHashKey] string Id,
+    [property: DynamoDBProperty("key0")] string Name,
+    [property: DynamoDBProperty("key1")] string Nickname
+);
