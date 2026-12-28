@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798465872553,
+  "lastUpdate": 1798491756327,
   "repoUrl": "https://github.com/inputfalken/Dynatello",
   "entries": {
     "Creating a Request": [
@@ -846,6 +846,96 @@ window.BENCHMARK_DATA = {
             "value": 270.8938692410787,
             "unit": "ns",
             "range": "± 1.6246208411151126"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "inputfalken@gmail.com",
+            "name": "Robert Andersson",
+            "username": "inputfalken"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "6534c1d8f6e5aa60d480788f1ec938191e5fb335",
+          "message": "Add steps to count, get the first items and only update existing ones (#76)\n\n* Add steps to count and to get the first items of a query\n\nCounting needed the raw client, and stopping early still read a whole page unless the page size was set too.\n\n* Add steps to only update an existing item and to return it\n\nWithout a condition, an update can create an incomplete item. Asking for the updated item gave a result that could be null.\n\n* Read only the missing items after a pipeline added some\n\nNothing was left out of such a page, so the next request doesn't need to read more.\n\n* Test the new steps",
+          "timestamp": "2026-12-28T21:57:43+01:00",
+          "tree_id": "1bf2bef423b4acfd30952ae037b8633c8574d94d",
+          "url": "https://github.com/inputfalken/Dynatello/commit/6534c1d8f6e5aa60d480788f1ec938191e5fb335"
+        },
+        "date": 1798491755750,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Delete",
+            "value": 71.6787134885788,
+            "unit": "ns",
+            "range": "± 1.7002914547655796"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.HandWritten_Delete",
+            "value": 66.8398266248405,
+            "unit": "ns",
+            "range": "± 2.147260118567219"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Get",
+            "value": 68.6411055782262,
+            "unit": "ns",
+            "range": "± 2.2884465399267664"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.HandWritten_Get",
+            "value": 64.23848060632156,
+            "unit": "ns",
+            "range": "± 2.900404769769723"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Put",
+            "value": 551.9369980948312,
+            "unit": "ns",
+            "range": "± 5.399526547439241"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.HandWritten_Put",
+            "value": 538.1124005684486,
+            "unit": "ns",
+            "range": "± 14.218640172155956"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Query",
+            "value": 167.43886528696333,
+            "unit": "ns",
+            "range": "± 2.0642126432953827"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.HandWritten_Query",
+            "value": 132.79522897402447,
+            "unit": "ns",
+            "range": "± 2.2728009473200856"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Update",
+            "value": 178.12090967251703,
+            "unit": "ns",
+            "range": "± 2.606130678756147"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Update_FromArgument",
+            "value": 473.15548975327437,
+            "unit": "ns",
+            "range": "± 9.65064652336728"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.HandWritten_Update",
+            "value": 142.3581125282106,
+            "unit": "ns",
+            "range": "± 3.3322804359817306"
           }
         ]
       }
