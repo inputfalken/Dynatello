@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798419608358,
+  "lastUpdate": 1798465720972,
   "repoUrl": "https://github.com/inputfalken/Dynatello",
   "entries": {
     "Comparison": [
@@ -672,6 +672,102 @@ window.BENCHMARK_DATA = {
             "value": 48444.12196858724,
             "unit": "ns",
             "range": "± 182.79299830109608"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "inputfalken@gmail.com",
+            "name": "Robert Andersson",
+            "username": "inputfalken"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "95497319759d922597b8837835b5dcbe579d6633",
+          "message": "Choose expressions from the argument and create handlers with less memory (#75)\n\n* Choose expressions from the argument and create handlers with less memory\n\n* Keep own placeholders in functions that get the argument\n\n* Check the whole second request and name a test after what it checks\n\n* Explain functions that get the argument in fewer words\n\n* Shorten the title of a benchmark",
+          "timestamp": "2026-12-28T14:46:38+01:00",
+          "tree_id": "90fba1a83d747dc9b09d3300e6f51f79f5d25ecf",
+          "url": "https://github.com/inputfalken/Dynatello/commit/95497319759d922597b8837835b5dcbe579d6633"
+        },
+        "date": 1798465720288,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Delete",
+            "value": 8028.161529541016,
+            "unit": "ns",
+            "range": "± 86.46218770387424"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Delete",
+            "value": 7912.514339192709,
+            "unit": "ns",
+            "range": "± 134.32988558632005"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Delete",
+            "value": 8672.863202263326,
+            "unit": "ns",
+            "range": "± 174.49725743276707"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Get",
+            "value": 11833.817496163505,
+            "unit": "ns",
+            "range": "± 83.47201544668138"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Get",
+            "value": 11642.470623309795,
+            "unit": "ns",
+            "range": "± 44.581534673471545"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Get",
+            "value": 16743.44215611049,
+            "unit": "ns",
+            "range": "± 84.3452491859116"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Query",
+            "value": 90408.58133951823,
+            "unit": "ns",
+            "range": "± 687.1023857627345"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Query",
+            "value": 89609.8396484375,
+            "unit": "ns",
+            "range": "± 1455.1482158874612"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Query",
+            "value": 187149.0147235577,
+            "unit": "ns",
+            "range": "± 2211.5013614070217"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Save",
+            "value": 9423.902461460659,
+            "unit": "ns",
+            "range": "± 48.70387765204561"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Save",
+            "value": 9354.601384089543,
+            "unit": "ns",
+            "range": "± 46.43350998690398"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Save",
+            "value": 16906.775591169084,
+            "unit": "ns",
+            "range": "± 97.88108635879586"
           }
         ]
       }
