@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798465767148,
+  "lastUpdate": 1798491627758,
   "repoUrl": "https://github.com/inputfalken/Dynatello",
   "entries": {
     "Sending a Request": [
@@ -600,6 +600,66 @@ window.BENCHMARK_DATA = {
             "value": 11712.595646449498,
             "unit": "ns",
             "range": "± 40.165043208155375"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "inputfalken@gmail.com",
+            "name": "Robert Andersson",
+            "username": "inputfalken"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "6534c1d8f6e5aa60d480788f1ec938191e5fb335",
+          "message": "Add steps to count, get the first items and only update existing ones (#76)\n\n* Add steps to count and to get the first items of a query\n\nCounting needed the raw client, and stopping early still read a whole page unless the page size was set too.\n\n* Add steps to only update an existing item and to return it\n\nWithout a condition, an update can create an incomplete item. Asking for the updated item gave a result that could be null.\n\n* Read only the missing items after a pipeline added some\n\nNothing was left out of such a page, so the next request doesn't need to read more.\n\n* Test the new steps",
+          "timestamp": "2026-12-28T21:57:43+01:00",
+          "tree_id": "1bf2bef423b4acfd30952ae037b8633c8574d94d",
+          "url": "https://github.com/inputfalken/Dynatello/commit/6534c1d8f6e5aa60d480788f1ec938191e5fb335"
+        },
+        "date": 1798491627312,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Get_NoPipeline",
+            "value": 821.0245616776602,
+            "unit": "ns",
+            "range": "± 3.843695701720307"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Get_OnePipeline",
+            "value": 927.3144957224528,
+            "unit": "ns",
+            "range": "± 8.91338110994147"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Get_ThreePipelines",
+            "value": 909.6330404281616,
+            "unit": "ns",
+            "range": "± 5.941437986890216"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Query_Send",
+            "value": 73558.58849225726,
+            "unit": "ns",
+            "range": "± 353.3006665696716"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Query_Stream",
+            "value": 71542.15841471354,
+            "unit": "ns",
+            "range": "± 285.6561386935284"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Query_SendPage",
+            "value": 17329.34697312575,
+            "unit": "ns",
+            "range": "± 38.280062162810275"
           }
         ]
       }
