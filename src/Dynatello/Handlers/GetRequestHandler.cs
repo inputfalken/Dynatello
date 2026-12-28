@@ -79,8 +79,8 @@ public sealed record GetRequestHandler<T, TArg> : IDynamoRequestHandler<TArg, T?
         };
     }
 
-    /// <inheritdoc />
     /// <returns>A task that, when awaited, produces the item, or <see langword="null"/> when it does not exist.</returns>
+    /// <inheritdoc />
     public async Task<T?> SendAsync(TArg arg, CancellationToken cancellationToken)
     {
         var response = await _send(Build(arg), cancellationToken).ConfigureAwait(false);

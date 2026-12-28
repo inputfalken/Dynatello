@@ -154,8 +154,8 @@ public sealed record UpdateRequestHandler<T, TArg, TReferences, TArgumentReferen
         };
     }
 
-    /// <inheritdoc />
     /// <returns>A task that, when awaited, produces the item selected by <see cref="WriteSettings.ReturnValues"/>, or <see langword="null"/> when there is none.</returns>
+    /// <inheritdoc />
     public async Task<T?> SendAsync(TArg arg, CancellationToken cancellationToken)
     {
         var response = await _send(Build(arg), cancellationToken).ConfigureAwait(false);

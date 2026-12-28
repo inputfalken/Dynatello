@@ -212,8 +212,8 @@ public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferenc
         };
     }
 
-    /// <inheritdoc />
     /// <returns>A task that, when awaited, produces the matching items from every page, or an empty list when there are none.</returns>
+    /// <inheritdoc />
     public async Task<IReadOnlyList<T>> SendAsync(TArg arg, CancellationToken cancellationToken)
     {
         var items = new List<T>();
