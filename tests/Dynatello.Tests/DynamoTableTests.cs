@@ -489,7 +489,7 @@ public class DynamoTableTests
     }
 
     [Fact]
-    public void Build_NullArgument_ThrowsBeforeTheKeyIsRead()
+    public void Build_NullArgument_ThrowsBeforeTheFunctionsRun()
     {
         var table = TestTable.Create();
         var update = table.Update(Cat.GetByInvalidPartition, (db, arg) => $"SET {db.Name} = {arg}", x => x.ToString());
@@ -634,7 +634,15 @@ public class DynamoTableTests
             }
         );
         filter.Build(other).FilterExpression.Should().Be("attribute_exists(#Name)");
-        filter.Build(Guid.Empty).FilterExpression.Should().Be("attribute_exists(#Cuteness)");
+        filter.Build(Guid.Empty).Should().BeEquivalentTo(
+            new
+            {
+                KeyConditionExpression = "#Id = :p1",
+                FilterExpression = "attribute_exists(#Cuteness)",
+                ExpressionAttributeNames = new Dictionary<string, string> { ["#Id"] = "Id", ["#Cuteness"] = "Cuteness" },
+                ExpressionAttributeValues = new Dictionary<string, AttributeValue> { [":p1"] = new() { S = $"{Guid.Empty}" } },
+            }
+        );
         delete.Build(other).ConditionExpression.Should().Be("#HomeId = :rp1");
         delete.Build(Guid.Empty).ConditionExpression.Should().Be("attribute_exists(#Id)");
         put.Build((cat, "")).ConditionExpression.Should().Be("attribute_not_exists(#Id)");
@@ -681,6 +689,7 @@ public class DynamoTableTests
                     {
                         [":p1"] = new() { S = $"{Argument.Id}" },
                         [":rp1"] = new() { N = "2" },
+                        [":rp2"] = new() { S = $"{Argument.Id}" },
                     },
                 }
             );
@@ -689,7 +698,6 @@ public class DynamoTableTests
     [Fact]
     public void Build_FunctionNextToOneWithTheArgument_KeepsTheExpression()
     {
-                        [":rp2"] = new() { S = $"{Argument.Id}" },
         FormattableString expression = $"a = b";
         var table = TestTable.Create();
         var query = table.Query(Cat.GetById, (_, _) => expression).Filter((db, _, _) => $"attribute_exists({db.Name})");
