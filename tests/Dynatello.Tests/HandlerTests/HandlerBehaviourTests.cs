@@ -265,20 +265,36 @@ public class HandlerBehaviourTests
         }
     }
 
+    private static Task<TNumber> CountPages<TNumber>(params int[] pages)
+        where TNumber : IBinaryInteger<TNumber>
+    {
+        var counts = new Queue<int>(pages);
+        var client = new FakeClient(pages.Select(_ => Array.Empty<Cat>()));
+
+        return Query(new() { AmazonDynamoDB = client, RequestPipelines = [new PageChanger(x => x.Count = counts.Dequeue())] })
+            .Count<TNumber>()
+            .SendAsync(QueryArgument, CancellationToken.None);
+    }
+
+    [Fact]
+    public async Task Count_NumberFitsTheType_ReturnsItAsThatType()
+    {
+        Assert.Equal(byte.MaxValue, await CountPages<byte>(127, 128));
+        Assert.Equal(sbyte.MaxValue, await CountPages<sbyte>(127));
+        Assert.Equal(short.MaxValue, await CountPages<short>(32_000, 767));
+        Assert.Equal(int.MaxValue, await CountPages<int>(int.MaxValue - 1, 1));
+        Assert.Equal(uint.MaxValue, await CountPages<uint>(int.MaxValue, int.MaxValue, 1));
+        Assert.Equal(2L * int.MaxValue, await CountPages<long>(int.MaxValue, int.MaxValue));
+        Assert.Equal(new BigInteger(2L * int.MaxValue), await CountPages<BigInteger>(int.MaxValue, int.MaxValue));
+    }
+
     [Fact]
     public async Task Count_MoreThanTheTypeCanHold_ThrowsInsteadOfAWrongNumber()
     {
-        Assert.Equal(2L * int.MaxValue, await CountPages<long>(2, int.MaxValue));
-        await Assert.ThrowsAsync<OverflowException>(() => CountPages<int>(2, int.MaxValue));
-        Assert.Equal(254, await CountPages<byte>(2, 127));
-        await Assert.ThrowsAsync<OverflowException>(() => CountPages<byte>(2, 128));
-        await Assert.ThrowsAsync<OverflowException>(() => CountPages<byte>(1, 256));
-
-        static Task<TNumber> CountPages<TNumber>(int pages, int itemsPerPage)
-            where TNumber : IBinaryInteger<TNumber> =>
-            Query(new() { AmazonDynamoDB = new FakeClient(Enumerable.Repeat<Cat[]>([], pages)), RequestPipelines = [new PageChanger(x => x.Count = itemsPerPage)] })
-                .Count<TNumber>()
-                .SendAsync(QueryArgument, CancellationToken.None);
+        await Assert.ThrowsAsync<OverflowException>(() => CountPages<byte>(256));
+        await Assert.ThrowsAsync<OverflowException>(() => CountPages<byte>(127, 129));
+        await Assert.ThrowsAsync<OverflowException>(() => CountPages<sbyte>(128));
+        await Assert.ThrowsAsync<OverflowException>(() => CountPages<int>(int.MaxValue, 1));
     }
 
     [Fact]
