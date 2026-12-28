@@ -28,6 +28,19 @@ public class RequestBenchmarks
         .Update(Order.ChangeStatus, (db, arg) => $"SET {db.Status} = {arg.Status}", x => x.Id)
         .Condition((db, arg) => $"{db.Status} = {arg.Expected}");
 
+    private readonly UpdateRequestHandler<
+        Order,
+        (string Id, string Status, string Expected),
+        Order.OrderNames,
+        Order.stringIdstringStatusstringExpectedValues
+    > _updateFromArgument = Table
+        .Update(Order.ChangeStatus, (db, arg) => $"SET {db.Status} = {arg.Status}", x => x.Id)
+        .Condition((db, arg, input) => input.Expected switch
+        {
+            "" => $"attribute_exists({db.Id})",
+            _ => $"{db.Status} = {arg.Expected}",
+        });
+
     private readonly DeleteRequestHandler<Order, string, Order.OrderNames, Order.stringValues> _delete =
         Table.Delete(Order.ById, x => x);
 
@@ -65,6 +78,9 @@ public class RequestBenchmarks
 
     [Benchmark, BenchmarkCategory("Update")]
     public UpdateItemRequest Update() => _update.Build((Order.Id, "Shipped", "Paid"));
+
+    [Benchmark, BenchmarkCategory("Update")]
+    public UpdateItemRequest Update_FromArgument() => _updateFromArgument.Build((Order.Id, "Shipped", "Paid"));
 
     [Benchmark(Baseline = true), BenchmarkCategory("Update")]
     public UpdateItemRequest HandWritten_Update() => new()

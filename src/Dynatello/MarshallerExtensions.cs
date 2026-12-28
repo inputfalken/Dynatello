@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Globalization;
 using Amazon.DynamoDBv2.Model;
 using DynamoDBGenerator;
@@ -6,6 +7,9 @@ namespace Dynatello;
 
 internal static class MarshallerExtensions
 {
+    private static readonly SearchValues<char> LettersAndDigits =
+        SearchValues.Create("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz");
+
     extension(IDynamoDBKeyMarshaller source)
     {
         internal Func<TArg, Dictionary<string, AttributeValue>> ComposeKeys<TArg>(
@@ -21,65 +25,46 @@ internal static class MarshallerExtensions
         }
     }
 
-    extension<T, TArg, TReferences, TArgumentReferences>(
-        IDynamoDBMarshaller<T, TArg, TReferences, TArgumentReferences> source
-    )
-        where TReferences : IAttributeExpressionNameTracker
-        where TArgumentReferences : IAttributeExpressionValueTracker<TArg>
+    extension(FormattableString expression)
     {
-        internal RequestExpressions<TArg> BuildExpressions(
-            IEnumerable<Func<TReferences, TArgumentReferences, string>> builders
-        )
+        internal string Checked(Dictionary<string, string> names, string paramName)
         {
-            var names = source.AttributeExpressionNameTracker();
-            var values = source.AttributeExpressionValueTracker();
-            // The trackers only know what is used after the expressions are built.
-            string[] expressions = [.. builders.Select(x => x(names, values))];
-
-            return new(expressions, names.AccessedNames().ToDictionary(), values);
-        }
-    }
-
-    extension<TReferences, TArgumentReferences>(Func<TReferences, TArgumentReferences, FormattableString> source)
-        where TReferences : IAttributeExpressionNameTracker
-    {
-        internal Func<TReferences, TArgumentReferences, string> Checked(string paramName)
-        {
-            return (names, values) => source(names, values) is { } expression
-                ? Format(expression, names)
-                : throw new ArgumentException("The function must return an expression.", paramName);
-
-            string Format(FormattableString expression, TReferences names) =>
-                string.Format(
-                    CultureInfo.InvariantCulture,
-                    expression.Format,
-                    [.. expression.GetArguments().Select((x, i) => x switch
+            var arguments = expression.GetArguments();
+            var texts = new string[arguments.Length];
+            for (var i = 0; i < texts.Length; i++)
+                texts[i] = arguments[i] is FormattableString part
+                    ? part.Checked(names, paramName)
+                    : arguments[i]?.ToString() switch
                     {
-                        FormattableString part => Format(part, names),
-                        _ when x?.ToString() is { } text && (IsValue(text) || IsName(text, names)) => text,
+                        { } text when IsValue(text) || IsName(text) => text,
                         _ => throw new ArgumentException(
-                            $"Only names and values from the parameters of the function can be used in braces, but {{{i}}} in '{expression.Format}' is something else. " +
+                            $"Only names and values from the first two parameters can be used in braces, but {{{i}}} in '{expression.Format}' is something else. " +
                             "Add other values to the argument. A method that builds a part of the expression must return FormattableString, and a list position needs FormattableStringFactory.Create.",
                             paramName
                         ),
-                    })]
-                );
+                    };
+
+            return string.Format(CultureInfo.InvariantCulture, expression.Format, texts);
 
             static bool IsValue(string text) =>
-                text is [':', _, ..] && text.Skip(1).All(char.IsAsciiLetterOrDigit);
+                text is [':', _, ..] && text.AsSpan(1).ContainsAnyExcept(LettersAndDigits) is false;
 
-            static bool IsName(string text, TReferences names) =>
-                text.Split('.').All(x => names.AccessedNames().Any(y => y.Key == x));
+            bool IsName(string text) =>
+                names.ContainsKey(text) || text.Split('.').All(names.ContainsKey);
         }
     }
 
-    extension<TReferences, TArgumentReferences>(Func<TReferences, TArgumentReferences, string>? first)
+    extension(string expression)
     {
-        internal Func<TReferences, TArgumentReferences, string> And(
-            Func<TReferences, TArgumentReferences, string> second
-        )
+        // Every tracker starts with the same placeholders, so the values of a request need other names than the frozen ones.
+        internal string RenameValues() => expression.Replace(":", ":r", StringComparison.Ordinal);
+    }
+
+    extension(string? first)
+    {
+        internal string? And(string? second)
         {
-            return first is null ? second : (x, y) => $"{Group(first(x, y))} AND {Group(second(x, y))}";
+            return (first, second) is ({ } x, { } y) ? $"{Group(x)} AND {Group(y)}" : first ?? second;
 
             // DynamoDB rejects redundant parentheses.
             static string Group(string expression) =>

@@ -195,6 +195,17 @@ public class DynamoTableTests
     }
 
     [Fact]
+    public void Update_WithTheArgument_SetsBothKeys()
+    {
+        var arg = (Id: Guid.NewGuid(), HomeId: Guid.NewGuid());
+
+        TestTable.Create().Update(Cat.GetByCompositeKey, (x, _, _) => $"REMOVE {x.Name}", y => y.Id, y => y.HomeId).Build(arg)
+            .Key.Should().BeEquivalentTo(
+                new Dictionary<string, AttributeValue> { ["Id"] = new() { S = $"{arg.Id}" }, ["HomeId"] = new() { S = $"{arg.HomeId}" } }
+            );
+    }
+
+    [Fact]
     public void Create_NullArgument_ThrowsBeforeAnyRequest()
     {
         var table = TestTable.Create();
@@ -217,13 +228,19 @@ public class DynamoTableTests
             ("marshaller", () => table.Put<Cat, Cat, Cat.CatNames, Cat.CatValues>(null!, x => x)),
             ("item", () => table.Put(Cat.Put, null!)),
             ("partitionKey", () => table.Get(Cat.GetById, null!)),
-            ("keyCondition", () => table.Query(Cat.GetById, null!)),
-            ("update", () => table.Update(Cat.GetById, null!, x => x)),
-            ("filter", () => query.Filter(null!)),
+            ("keyCondition", () => table.Query(Cat.GetById, (Func<Cat.CatNames, Cat.GuidValues, FormattableString>)null!)),
+            ("keyCondition", () => table.Query(Cat.GetById, (Func<Cat.CatNames, Cat.GuidValues, Guid, FormattableString>)null!)),
+            ("update", () => table.Update(Cat.GetById, (Func<Cat.CatNames, Cat.GuidValues, FormattableString>)null!, x => x)),
+            ("update", () => table.Update(Cat.GetById, (Func<Cat.CatNames, Cat.GuidValues, Guid, FormattableString>)null!, x => x)),
+            ("filter", () => query.Filter((Func<Cat.CatNames, Cat.GuidValues, FormattableString>)null!)),
+            ("filter", () => query.Filter((Func<Cat.CatNames, Cat.GuidValues, Guid, FormattableString>)null!)),
             ("indexName", () => query.OnIndex(null!)),
-            ("condition", () => put.Condition(null!)),
-            ("condition", () => update.Condition(null!)),
-            ("condition", () => delete.Condition(null!)),
+            ("condition", () => put.Condition((Func<Cat.CatNames, Cat.CatValues, FormattableString>)null!)),
+            ("condition", () => put.Condition((Func<Cat.CatNames, Cat.CatValues, Cat, FormattableString>)null!)),
+            ("condition", () => update.Condition((Func<Cat.CatNames, Cat.GuidValues, FormattableString>)null!)),
+            ("condition", () => update.Condition((Func<Cat.CatNames, Cat.GuidValues, Guid, FormattableString>)null!)),
+            ("condition", () => delete.Condition((Func<Cat.CatNames, Cat.GuidValues, FormattableString>)null!)),
+            ("condition", () => delete.Condition((Func<Cat.CatNames, Cat.GuidValues, Guid, FormattableString>)null!)),
             ("configure", () => get.Configure((Func<GetSettings, GetSettings>)null!)),
             ("configure", () => get.Configure((Func<GetSettings, Guid, GetSettings>)null!)),
             ("configure", () => query.Configure((Func<QuerySettings, QuerySettings>)null!)),
@@ -311,19 +328,19 @@ public class DynamoTableTests
         table.Delete(Cat.GetById, x => x)
             .Condition((x, _) => $"attribute_exists({x.Id})")
             .Condition((x, _) => $"attribute_exists({x.Name})")
-            .Condition((x, _) => $"attribute_exists({x.Cuteness})")
+            .Condition((x, _, _) => $"attribute_exists({x.Cuteness})")
             .Build(Guid.Empty)
             .ConditionExpression.Should().Be(expected);
         table.Put(Cat.Put)
             .Condition((x, _) => $"attribute_exists({x.Id})")
             .Condition((x, _) => $"attribute_exists({x.Name})")
-            .Condition((x, _) => $"attribute_exists({x.Cuteness})")
+            .Condition((x, _, _) => $"attribute_exists({x.Cuteness})")
             .Build(Cat.Fixture.Create<Cat>())
             .ConditionExpression.Should().Be(expected);
         table.Update(Cat.UpdateHome, (x, y) => $"SET {x.HomeId} = {y.HomeId}", y => y.Id)
             .Condition((x, _) => $"attribute_exists({x.Id})")
             .Condition((x, _) => $"attribute_exists({x.Name})")
-            .Condition((x, _) => $"attribute_exists({x.Cuteness})")
+            .Condition((x, _, _) => $"attribute_exists({x.Cuteness})")
             .Build(default)
             .ConditionExpression.Should().Be(expected);
     }
@@ -337,6 +354,8 @@ public class DynamoTableTests
             .ExpressionAttributeNames.Should().BeNull();
         table.Update(Cat.UpdateHome, (_, y) => $"SET HomeId = {y.HomeId}", y => y.Id).Build(default)
             .ExpressionAttributeNames.Should().BeNull();
+        table.Update(Cat.UpdateHome, (_, y, _) => $"SET HomeId = {y.HomeId}", y => y.Id).Build(default)
+            .ExpressionAttributeNames.Should().BeNull();
         table.Delete(Cat.GetById, x => x).Condition((_, y) => $"Id = {y}").Build(Guid.Empty)
             .ExpressionAttributeNames.Should().BeNull();
         table.Put(Cat.Put).Condition((_, y) => $"Id <> {y.Id}").Build(Cat.Fixture.Create<Cat>())
@@ -346,13 +365,13 @@ public class DynamoTableTests
     [Fact]
     public void Filter_CalledThreeTimes_CombinesWithoutChangingTheFirstHandler()
     {
-        var first = TestTable.Create()
-            .Query(Cat.QueryWithCuteness, (x, y) => $"{x.Id} = {y.Id}")
-            .Filter((x, y) => $"{x.Cuteness} > {y.MinimumCuteness} OR {x.Cuteness} = {y.MinimumCuteness}");
+        var query = TestTable.Create().Query(Cat.QueryWithCuteness, (x, y) => $"{x.Id} = {y.Id}");
+        var first = query.Filter((x, y) => $"{x.Cuteness} > {y.MinimumCuteness} OR {x.Cuteness} = {y.MinimumCuteness}");
         var third = first
             .Filter((x, _) => $"attribute_exists({x.Name})")
             .Filter((x, _) => $"attribute_exists({x.Cuteness})");
 
+        query.Build(Argument).ExpressionAttributeValues.Should().ContainSingle();
         first.Build(Argument).FilterExpression.Should().Be("#Cuteness > :p2 OR #Cuteness = :p2");
         third.Build(Argument).FilterExpression
             .Should().Be("((#Cuteness > :p2 OR #Cuteness = :p2) AND (attribute_exists(#Name))) AND (attribute_exists(#Cuteness))");
@@ -474,11 +493,14 @@ public class DynamoTableTests
         var table = TestTable.Create();
         var update = table.Update(Cat.GetByInvalidPartition, (db, arg) => $"SET {db.Name} = {arg}", x => x.ToString());
         var delete = table.Delete(Cat.GetByInvalidPartition, x => x.ToString()).Condition((db, arg) => $"{db.Name} = {arg}");
+        var query = table.Query(Cat.GetByInvalidPartition, (db, arg, input) => input.Length switch { _ => $"{db.Name} = {arg}" });
+        var put = table.Put(Cat.Replace, x => x.Cat).Condition((db, _, input) => input.Cat.Name switch { _ => $"attribute_exists({db.Id})" });
 
         Assert.Throws<DynamoDBMarshallingException>(() => update.Build(null!));
         Assert.Throws<DynamoDBMarshallingException>(() => delete.Build(null!));
+        Assert.Throws<DynamoDBMarshallingException>(() => query.Build(null!));
         Assert.Throws<ArgumentNullException>("arg", () => table.Put(Cat.Put, x => x with { Name = "" }).Build(null!));
-        Assert.Throws<ArgumentNullException>(() => table.Put(Cat.Replace, x => x.Cat).Build(default));
+        Assert.Throws<ArgumentNullException>(() => put.Build(default));
     }
 
     [Fact]
@@ -529,5 +551,190 @@ public class DynamoTableTests
         delete.ExpressionAttributeNames.Should().HaveCount(1);
         put.ExpressionAttributeNames.Should().HaveCount(1);
         query.ExpressionAttributeNames.Should().HaveCount(2);
+    }
+
+    [Fact]
+    public void Build_ExpressionsFromTheArgument_AreChosenForEachRequest()
+    {
+        var update = TestTable.Create()
+            .Update(
+                Cat.Rename,
+                (db, arg, input) => input.Name switch
+                {
+                    "" => $"REMOVE {db.Name}",
+                    _ => $"SET {db.Name} = {arg.Name}",
+                },
+                x => x.Id
+            )
+            .Condition((db, arg, input) => input.OnlyIfCute switch
+            {
+                true => $"attribute_exists({db.Id}) AND {IsCute(db, arg)}",
+                false => $"attribute_exists({db.Id})",
+            });
+
+        update.Build((Guid.Empty, "Misty", true, 2)).Should().BeEquivalentTo(
+            new
+            {
+                UpdateExpression = "SET #Name = :rp1",
+                ConditionExpression = "attribute_exists(#Id) AND #Cuteness >= :rp2",
+                ExpressionAttributeNames = new Dictionary<string, string> { ["#Name"] = "Name", ["#Id"] = "Id", ["#Cuteness"] = "Cuteness" },
+                ExpressionAttributeValues = new Dictionary<string, AttributeValue>
+                {
+                    [":rp1"] = new() { S = "Misty" },
+                    [":rp2"] = new() { N = "2" },
+                },
+            }
+        );
+        update.Build((Guid.Empty, "", false, 2)).Should().BeEquivalentTo(
+            new
+            {
+                UpdateExpression = "REMOVE #Name",
+                ConditionExpression = "attribute_exists(#Id)",
+                ExpressionAttributeNames = new Dictionary<string, string> { ["#Name"] = "Name", ["#Id"] = "Id" },
+                ExpressionAttributeValues = default(Dictionary<string, AttributeValue>),
+            }
+        );
+
+        static FormattableString IsCute(Cat.CatNames names, Cat.GuidIdstringNameboolOnlyIfCutedoubleCutenessValues values) =>
+            $"{names.Cuteness} >= {values.Cuteness}";
+    }
+
+    [Fact]
+    public void Build_EveryStepWithTheArgument_ChoosesTheExpression()
+    {
+        var table = TestTable.Create();
+        var other = Guid.NewGuid();
+        var query = table.Query(Cat.GetById, (db, arg, input) => input == other ? (FormattableString)$"{db.Id} = {arg}" : $"{db.HomeId} = {arg}");
+        var filter = table
+            .Query(Cat.GetById, (db, arg) => $"{db.Id} = {arg}")
+            .Filter((db, _, input) => input == other ? (FormattableString)$"attribute_exists({db.Name})" : $"attribute_exists({db.Cuteness})");
+        var delete = table
+            .Delete(Cat.GetById, x => x)
+            .Condition((db, arg, input) => input == other ? (FormattableString)$"{db.HomeId} = {arg}" : $"attribute_exists({db.Id})");
+        var put = table
+            .Put(Cat.Replace, x => x.Cat)
+            .Condition((db, arg, input) => input.ExpectedName is "" ? (FormattableString)$"attribute_not_exists({db.Id})" : $"{db.Name} = {arg.ExpectedName}");
+        var cat = Cat.Fixture.Create<Cat>();
+
+        query.Build(other).Should().BeEquivalentTo(
+            new
+            {
+                KeyConditionExpression = "#Id = :rp1",
+                ExpressionAttributeNames = new Dictionary<string, string> { ["#Id"] = "Id" },
+                ExpressionAttributeValues = new Dictionary<string, AttributeValue> { [":rp1"] = new() { S = $"{other}" } },
+            }
+        );
+        query.Filter((db, _) => $"attribute_exists({db.Name})").Build(Guid.Empty).Should().BeEquivalentTo(
+            new
+            {
+                KeyConditionExpression = "#HomeId = :rp1",
+                FilterExpression = "attribute_exists(#Name)",
+                ExpressionAttributeNames = new Dictionary<string, string> { ["#HomeId"] = "HomeId", ["#Name"] = "Name" },
+            }
+        );
+        filter.Build(other).FilterExpression.Should().Be("attribute_exists(#Name)");
+        filter.Build(Guid.Empty).FilterExpression.Should().Be("attribute_exists(#Cuteness)");
+        delete.Build(other).ConditionExpression.Should().Be("#HomeId = :rp1");
+        delete.Build(Guid.Empty).ConditionExpression.Should().Be("attribute_exists(#Id)");
+        put.Build((cat, "")).ConditionExpression.Should().Be("attribute_not_exists(#Id)");
+        put.Build((cat, "Misty")).ConditionExpression.Should().Be("#Name = :rp1");
+    }
+
+    [Fact]
+    public void Build_FunctionsWithAndWithoutTheArgument_AreCombined()
+    {
+        TestTable.Create()
+            .Update(Cat.Rename, (db, arg) => $"SET {db.Name} = {arg.Name}", x => x.Id)
+            .Condition((db, arg, _) => $"{db.Cuteness} >= {arg.Cuteness}")
+            .Condition((db, _, _) => $"attribute_exists({db.HomeId})")
+            .Condition((db, _) => $"attribute_exists({db.Id})")
+            .Build((Guid.Empty, "Misty", true, 2))
+            .Should().BeEquivalentTo(
+                new
+                {
+                    UpdateExpression = "SET #Name = :p1",
+                    ConditionExpression = "((attribute_exists(#Id)) AND (#Cuteness >= :rp1)) AND (attribute_exists(#HomeId))",
+                    ExpressionAttributeNames = new Dictionary<string, string> { ["#Name"] = "Name", ["#Id"] = "Id", ["#Cuteness"] = "Cuteness", ["#HomeId"] = "HomeId" },
+                    ExpressionAttributeValues = new Dictionary<string, AttributeValue>
+                    {
+                        [":p1"] = new() { S = "Misty" },
+                        [":rp1"] = new() { N = "2" },
+                    },
+                }
+            );
+    }
+
+    [Fact]
+    public void Build_FinishedTextFromFunctionWithTheArgument_KeepsItsValues()
+    {
+        TestTable.Create()
+            .Query(Cat.QueryWithCuteness, (db, arg) => $"{db.Id} = {arg.Id}")
+            .Filter((db, arg, _) => FormattableStringFactory.Create($"{db.Cuteness} > {arg.MinimumCuteness}"))
+            .Build(Argument)
+            .Should().BeEquivalentTo(
+                new
+                {
+                    KeyConditionExpression = "#Id = :p1",
+                    FilterExpression = "#Cuteness > :rp1",
+                    ExpressionAttributeValues = new Dictionary<string, AttributeValue>
+                    {
+                        [":p1"] = new() { S = $"{Argument.Id}" },
+                        [":rp1"] = new() { N = "2" },
+                    },
+                }
+            );
+    }
+
+    [Fact]
+    public void Build_FunctionNextToOneWithTheArgument_KeepsTheExpression()
+    {
+        FormattableString expression = $"a = b";
+        var table = TestTable.Create();
+        var query = table.Query(Cat.GetById, (_, _) => expression).Filter((db, _, _) => $"attribute_exists({db.Name})");
+        var delete = table.Delete(Cat.GetById, x => x).Condition((_, _) => expression).Condition((_, _, _) => $"e = f");
+
+        expression = $"c = d";
+
+        query.Build(Guid.Empty).KeyConditionExpression.Should().Be("a = b");
+        delete.Build(Guid.Empty).ConditionExpression.Should().Be("(a = b) AND (e = f)");
+    }
+
+    [Theory]
+    [MemberData(nameof(NotFromTheParameters))]
+    public void Build_OtherValueInBracesOfFunctionWithTheArgument_Throws(object? value)
+    {
+        var table = TestTable.Create();
+        var query = table.Query(Cat.GetById, (x, _, _) => $"{x.Id} = {value}");
+        var filter = table.Query(Cat.GetById, (x, y) => $"{x.Id} = {y}").Filter((x, _, _) => $"{x.Id} = {value}");
+        var update = table.Update(Cat.GetById, (x, _, _) => $"SET {x.Id} = {value}", x => x);
+        var updateCondition = table.Update(Cat.GetById, (x, y) => $"SET {x.HomeId} = {y}", x => x).Condition((x, _, _) => $"{x.Id} = {value}");
+        var delete = table.Delete(Cat.GetById, x => x).Condition((x, _, _) => $"{x.Id} = {value}");
+        var put = table.Put(Cat.Put).Condition((x, _, _) => $"{x.Id} = {value}");
+
+        Assert.Throws<ArgumentException>("keyCondition", () => query.Build(Guid.Empty));
+        Assert.Throws<ArgumentException>("filter", () => filter.Build(Guid.Empty));
+        Assert.Throws<ArgumentException>("update", () => update.Build(Guid.Empty));
+        Assert.Throws<ArgumentException>("condition", () => updateCondition.Build(Guid.Empty));
+        Assert.Throws<ArgumentException>("condition", () => delete.Build(Guid.Empty));
+        Assert.Throws<ArgumentException>("condition", () => put.Build(Cat.Fixture.Create<Cat>()));
+    }
+
+    [Fact]
+    public void Build_FunctionWithTheArgumentReturnsNull_Throws()
+    {
+        var delete = TestTable.Create().Delete(Cat.GetById, x => x).Condition((_, _, _) => null!);
+
+        Assert.Throws<ArgumentException>("condition", () => delete.Build(Guid.Empty));
+    }
+
+    [Fact]
+    public void Create_MistakeNextToFunctionWithTheArgument_ThrowsBeforeAnyRequest()
+    {
+        var table = TestTable.Create();
+        var query = table.Query(Cat.GetById, (x, y, _) => $"{x.Id} = {y}");
+        var delete = table.Delete(Cat.GetById, x => x).Condition((x, _, _) => $"attribute_exists({x.Id})");
+
+        Assert.Throws<ArgumentException>("filter", () => query.Filter((x, _) => $"{x.Name} = {"Misty"}"));
+        Assert.Throws<ArgumentException>("condition", () => delete.Condition((x, _) => $"{x.Name} = {"Misty"}"));
     }
 }

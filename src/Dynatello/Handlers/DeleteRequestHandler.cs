@@ -33,9 +33,7 @@ public sealed record DeleteRequestHandler<T, TArg, TReferences, TArgumentReferen
         _key = key;
     }
 
-    private Func<TReferences, TArgumentReferences, string>? ConditionBuilder { get; init; }
-
-    private RequestExpressions<TArg>? Expressions { get; init; }
+    private ExpressionBuilder<T, TArg, TReferences, TArgumentReferences>? Expressions { get; init; }
 
     private RequestSettings<TArg, WriteSettings> Settings { get; init; } = new(new());
 
@@ -51,13 +49,27 @@ public sealed record DeleteRequestHandler<T, TArg, TReferences, TArgumentReferen
     /// <exception cref="ArgumentException">The function returns <see langword="null"/>, or its braces contain anything other than names, values and <see cref="FormattableString"/> parts.</exception>
     public DeleteRequestHandler<T, TArg, TReferences, TArgumentReferences> Condition(
         Func<TReferences, TArgumentReferences, FormattableString> condition
-    )
-    {
-        ArgumentNullException.ThrowIfNull(condition);
+    ) => With(new(condition, nameof(condition)));
 
-        var combined = ConditionBuilder.And(condition.Checked(nameof(condition)));
-        return this with { ConditionBuilder = combined, Expressions = _marshaller.BuildExpressions([combined]) };
-    }
+    /// <summary>
+    /// Chooses a condition based on the argument, and requires it to be true for the existing item. Several conditions are combined with AND.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Use the argument itself only to choose the expression, for example with <c>switch</c>, and never put its values in braces.
+    /// Text from a user that looks like a name or a value, such as <c>#Id</c> or <c>:p1</c>, is not refused.
+    /// </para>
+    /// <para>
+    /// The function runs for every request, which is slower, and mistakes in it are only found when a request is built.
+    /// Prefer the overload without the argument itself when it is enough.
+    /// </para>
+    /// </remarks>
+    /// <param name="condition">A function that builds the condition from the attribute names, the values of the argument and the argument itself.</param>
+    /// <returns>A new handler with the condition.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="condition"/> is <see langword="null"/>.</exception>
+    public DeleteRequestHandler<T, TArg, TReferences, TArgumentReferences> Condition(
+        Func<TReferences, TArgumentReferences, TArg, FormattableString> condition
+    ) => With(new(condition, nameof(condition)));
 
     /// <summary>
     /// Changes optional settings, for example <c>x => x with { ReturnValues = ReturnValue.ALL_OLD }</c>. Other settings are kept.
@@ -95,20 +107,20 @@ public sealed record DeleteRequestHandler<T, TArg, TReferences, TArgumentReferen
     /// </summary>
     /// <param name="arg">The argument that the request is built from.</param>
     /// <returns>The request, before any pipeline runs.</returns>
-    /// <exception cref="ArgumentException">A setting from the argument has a value that is not allowed.</exception>
+    /// <exception cref="ArgumentException">A function that gets the argument itself returns <see langword="null"/> instead of an expression, puts anything other than names, values and <see cref="FormattableString"/> parts in braces, or returns a setting that is not allowed.</exception>
     /// <exception cref="DynamoDBGenerator.Exceptions.DynamoDBMarshallingException">The argument cannot be converted.</exception>
     public DeleteItemRequest Build(TArg arg)
     {
-        var values = Expressions?.Values(arg);
+        var expressions = Expressions?.Build(arg);
         var key = _key(arg);
         var settings = Settings.For(arg);
 
         return new()
         {
             TableName = _tableName,
-            ConditionExpression = Expressions?[0],
-            ExpressionAttributeNames = Expressions?.Names(),
-            ExpressionAttributeValues = values,
+            ConditionExpression = expressions?.Condition,
+            ExpressionAttributeNames = expressions?.Names,
+            ExpressionAttributeValues = expressions?.Values,
             Key = key,
             ReturnValues = settings.ReturnValues,
             ReturnValuesOnConditionCheckFailure = settings.ReturnValuesOnConditionCheckFailure,
@@ -125,4 +137,7 @@ public sealed record DeleteRequestHandler<T, TArg, TReferences, TArgumentReferen
 
         return response.Attributes is { Count: > 0 } attributes ? _marshaller.Unmarshall(attributes) : null;
     }
+
+    private DeleteRequestHandler<T, TArg, TReferences, TArgumentReferences> With(ExpressionFunction<TArg, TReferences, TArgumentReferences> condition) =>
+        this with { Expressions = Expressions?.And(condition) ?? new(_marshaller, main: null, condition) };
 }
