@@ -12,7 +12,7 @@ public sealed record QuerySettings
     /// </summary>
     /// <remarks>
     /// <see cref="IDynamoRequestHandler{TArg, T}.SendAsync"/> still reads all pages, so a small page mainly helps
-    /// <see cref="IQueryRequestHandler{TArg, T}.SendPageAsync"/> or a stream that stops early.
+    /// <see cref="IQueryRequestHandler{TArg, T}.SendPageAsync"/> or a stream that stops early. <c>Take</c> and <c>Count</c> do not use it.
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">The value is less than 1.</exception>
     public int? PageSize
@@ -38,7 +38,7 @@ public sealed record QuerySettings
     /// Gets or initializes the attributes to return.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">
-    /// The value is <c>COUNT</c>, which returns no items, or <c>SPECIFIC_ATTRIBUTES</c>, which needs the names of the attributes.
+    /// The value is <c>COUNT</c>, which <c>Count()</c> is for, or <c>SPECIFIC_ATTRIBUTES</c>, which needs the names of the attributes.
     /// </exception>
     public Select? Select
     {
@@ -46,7 +46,7 @@ public sealed record QuerySettings
         init
         {
             if (value == Amazon.DynamoDBv2.Select.COUNT)
-                throw new ArgumentOutOfRangeException(nameof(value), value, "To count items, set COUNT on the request from Build, send it with the client and add up every page.");
+                throw new ArgumentOutOfRangeException(nameof(value), value, "To count items, use Count() instead.");
 
             if (value == Amazon.DynamoDBv2.Select.SPECIFIC_ATTRIBUTES)
                 throw new ArgumentOutOfRangeException(nameof(value), value, "To return only some attributes, set ProjectionExpression on the request in a pipeline.");
