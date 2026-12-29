@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798568196979,
+  "lastUpdate": 1798569771160,
   "repoUrl": "https://github.com/inputfalken/Dynatello",
   "entries": {
     "Creating a Handler": [
@@ -864,6 +864,60 @@ window.BENCHMARK_DATA = {
             "value": 586.6655466079712,
             "unit": "ns",
             "range": "± 5.639003734990455"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "inputfalken@gmail.com",
+            "name": "Robert Andersson",
+            "username": "inputfalken"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "a7d294f36662a0b5c76f463f796366e991389afb",
+          "message": "Refuse empty expressions before a request is sent (#83)\n\nDynamoDB refused every such request, sometimes with an unclear message.",
+          "timestamp": "2026-12-29T19:40:05+01:00",
+          "tree_id": "bdf1b88c21ac88109314441d7e809aeab09a7e0b",
+          "url": "https://github.com/inputfalken/Dynatello/commit/a7d294f36662a0b5c76f463f796366e991389afb"
+        },
+        "date": 1798569766156,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.CreationBenchmarks.Create_Get",
+            "value": 51.93293283666883,
+            "unit": "ns",
+            "range": "± 0.6250047609742753"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.CreationBenchmarks.Create_Put",
+            "value": 233.02644294102987,
+            "unit": "ns",
+            "range": "± 2.979700649221246"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.CreationBenchmarks.Create_Update",
+            "value": 634.5751535551889,
+            "unit": "ns",
+            "range": "± 4.077613095228076"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.CreationBenchmarks.Create_Delete",
+            "value": 45.24799697995186,
+            "unit": "ns",
+            "range": "± 0.47800296226819466"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.CreationBenchmarks.Create_Query",
+            "value": 660.8412069956462,
+            "unit": "ns",
+            "range": "± 4.227670664143661"
           }
         ]
       }
