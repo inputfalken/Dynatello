@@ -12,7 +12,7 @@ public class ToGetItemRequestTests
     {
         var act = () =>
             TestTable.Create()
-                .Get(Cat.GetByCompositeInvalidRange, x => x.Id, x => x.HomeId)
+                .Get(Dog.GetByCompositeInvalidRange, x => x.Id, x => x.HomeId)
                 .Build((Guid.Empty, ""));
 
         act.Should()
@@ -64,13 +64,13 @@ public class ToGetItemRequestTests
     [Fact]
     public void Build_Request_CompositeKeys()
     {
-        var getCatByCompositeKeys = TestTable.Create()
-            .Get(Cat.GetByCompositeKey, x => x.Id, x => x.HomeId);
+        var getDogByCompositeKeys = TestTable.Create()
+            .Get(Dog.GetByCompositeKey, x => x.Id, x => x.HomeId);
 
         Cat.Fixture.CreateMany<(Guid PartitionKey, Guid RangeKey)>()
             .Should()
             .AllSatisfy(x =>
-                getCatByCompositeKeys
+                getDogByCompositeKeys
                     .Build(x)
                     .Should()
                     .BeEquivalentTo(
@@ -79,11 +79,11 @@ public class ToGetItemRequestTests
                             Key = new Dictionary<string, AttributeValue>
                             {
                                 {
-                                    nameof(Cat.Id),
+                                    nameof(Dog.Id),
                                     new AttributeValue { S = x.PartitionKey.ToString() }
                                 },
                                 {
-                                    nameof(Cat.HomeId),
+                                    nameof(Dog.HomeId),
                                     new AttributeValue { S = x.RangeKey.ToString() }
                                 },
                             },

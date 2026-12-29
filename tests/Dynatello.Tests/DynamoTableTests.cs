@@ -251,6 +251,23 @@ public class DynamoTableTests
         Assert.Throws<InvalidOperationException>(() => TestTable.Create().Put(Toy.Put).MustBeNew());
 
     [Fact]
+    public void Create_KeyDoesNotMatchTheType_ThrowsBeforeAnyRequest()
+    {
+        var table = TestTable.Create();
+        Func<object>[] withoutRangeKey =
+        [
+            () => table.Get(Dog.GetByCompositeKey, x => x.Id),
+            () => table.Update(Dog.GetByCompositeKey, (x, _) => $"REMOVE {x.Name}", x => x.Id),
+            () => table.Update(Dog.GetByCompositeKey, (x, _, _) => $"REMOVE {x.Name}", x => x.Id),
+            () => table.Delete(Dog.GetByCompositeKey, x => x.Id),
+        ];
+
+        Assert.All(withoutRangeKey, x => Assert.Throws<ArgumentException>("rangeKey", x));
+        Assert.Throws<ArgumentException>("rangeKey", () => table.Get(Cat.UpdateHome, x => x.Id, x => x.HomeId));
+        Assert.Throws<InvalidOperationException>(() => table.Get(Toy.Put, x => x.Name));
+    }
+
+    [Fact]
     public void Update_WholeArgumentAsValue_BuildsMapAndPartitionKey()
     {
         var arg = (Id: Guid.NewGuid(), HomeId: Guid.NewGuid());
@@ -273,7 +290,7 @@ public class DynamoTableTests
     {
         var arg = (Id: Guid.NewGuid(), HomeId: Guid.NewGuid());
 
-        TestTable.Create().Update(Cat.GetByCompositeKey, (x, _, _) => $"REMOVE {x.Name}", y => y.Id, y => y.HomeId).Build(arg)
+        TestTable.Create().Update(Dog.GetByCompositeKey, (x, _, _) => $"REMOVE {x.Name}", y => y.Id, y => y.HomeId).Build(arg)
             .Key.Should().BeEquivalentTo(
                 new Dictionary<string, AttributeValue> { ["Id"] = new() { S = $"{arg.Id}" }, ["HomeId"] = new() { S = $"{arg.HomeId}" } }
             );

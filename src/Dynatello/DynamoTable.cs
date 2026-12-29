@@ -120,9 +120,11 @@ public sealed class DynamoTable(string tableName, HandlerOptions options)
     /// <typeparam name="TArgumentReferences">The generated type with the values of <typeparamref name="TArg"/>.</typeparam>
     /// <param name="marshaller">The marshaller that is generated for the type, such as <c>Order.ById</c>.</param>
     /// <param name="partitionKey">A function that selects the partition key from the argument, with the same type as in <typeparamref name="T"/>.</param>
-    /// <param name="rangeKey">A function that selects the range key from the argument, with the same type as in <typeparamref name="T"/>. Required when the table has a range key.</param>
+    /// <param name="rangeKey">A function that selects the range key from the argument, with the same type as in <typeparamref name="T"/>. Required when <typeparamref name="T"/> has a range key, and not allowed otherwise.</param>
     /// <returns>The new handler.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="marshaller"/> or <paramref name="partitionKey"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><typeparamref name="T"/> has a range key, but <paramref name="rangeKey"/> is left out, or the other way around.</exception>
+    /// <exception cref="InvalidOperationException"><typeparamref name="T"/> has no partition key.</exception>
     public GetRequestHandler<T, TArg> Get<T, TArg, TReferences, TArgumentReferences>(
         IDynamoDBMarshaller<T, TArg, TReferences, TArgumentReferences> marshaller,
         Func<TArg, object> partitionKey,
@@ -137,7 +139,7 @@ public sealed class DynamoTable(string tableName, HandlerOptions options)
         return new(
             _tableName,
             _options,
-            marshaller.PrimaryKeyMarshaller.ComposeKeys(partitionKey, rangeKey),
+            marshaller.ComposeKeys(partitionKey, rangeKey),
             marshaller.Unmarshall
         );
     }
@@ -214,10 +216,12 @@ public sealed class DynamoTable(string tableName, HandlerOptions options)
     /// <param name="marshaller">The marshaller that is generated for the type, such as <c>Order.ChangeTotal</c>.</param>
     /// <param name="update">A function that builds the update expression from the attribute names and the values of the argument.</param>
     /// <param name="partitionKey">A function that selects the partition key from the argument, with the same type as in <typeparamref name="T"/>.</param>
-    /// <param name="rangeKey">A function that selects the range key from the argument, with the same type as in <typeparamref name="T"/>. Required when the table has a range key.</param>
+    /// <param name="rangeKey">A function that selects the range key from the argument, with the same type as in <typeparamref name="T"/>. Required when <typeparamref name="T"/> has a range key, and not allowed otherwise.</param>
     /// <returns>The new handler.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="marshaller"/>, <paramref name="update"/> or <paramref name="partitionKey"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The function returns <see langword="null"/>, or its braces contain anything other than names, values and <see cref="FormattableString"/> parts.</exception>
+    /// <exception cref="ArgumentException"><typeparamref name="T"/> has a range key, but <paramref name="rangeKey"/> is left out, or the other way around.</exception>
+    /// <exception cref="InvalidOperationException"><typeparamref name="T"/> has no partition key.</exception>
     /// <example>
     /// <code>
     /// // ChangeTotal has ArgumentType = typeof((string Id, decimal Total))
@@ -243,7 +247,7 @@ public sealed class DynamoTable(string tableName, HandlerOptions options)
             _options,
             marshaller,
             new(update, nameof(update)),
-            marshaller.PrimaryKeyMarshaller.ComposeKeys(partitionKey, rangeKey)
+            marshaller.ComposeKeys(partitionKey, rangeKey)
         );
     }
 
@@ -261,9 +265,11 @@ public sealed class DynamoTable(string tableName, HandlerOptions options)
     /// <param name="marshaller">The marshaller that is generated for the type, such as <c>Order.ChangeTotal</c>.</param>
     /// <param name="update">A function that builds the update expression from the attribute names, the values of the argument and the argument itself.</param>
     /// <param name="partitionKey">A function that selects the partition key from the argument, with the same type as in <typeparamref name="T"/>.</param>
-    /// <param name="rangeKey">A function that selects the range key from the argument, with the same type as in <typeparamref name="T"/>. Required when the table has a range key.</param>
+    /// <param name="rangeKey">A function that selects the range key from the argument, with the same type as in <typeparamref name="T"/>. Required when <typeparamref name="T"/> has a range key, and not allowed otherwise.</param>
     /// <returns>The new handler.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="marshaller"/>, <paramref name="update"/> or <paramref name="partitionKey"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><typeparamref name="T"/> has a range key, but <paramref name="rangeKey"/> is left out, or the other way around.</exception>
+    /// <exception cref="InvalidOperationException"><typeparamref name="T"/> has no partition key.</exception>
     /// <example>
     /// <code>
     /// // Order also has string? Note, and ChangeNote has ArgumentType = typeof((string Id, string? Note))
@@ -297,7 +303,7 @@ public sealed class DynamoTable(string tableName, HandlerOptions options)
             _options,
             marshaller,
             new(update, nameof(update)),
-            marshaller.PrimaryKeyMarshaller.ComposeKeys(partitionKey, rangeKey)
+            marshaller.ComposeKeys(partitionKey, rangeKey)
         );
     }
 
@@ -313,9 +319,11 @@ public sealed class DynamoTable(string tableName, HandlerOptions options)
     /// <typeparam name="TArgumentReferences">The generated type with the values of <typeparamref name="TArg"/>.</typeparam>
     /// <param name="marshaller">The marshaller that is generated for the type, such as <c>Order.ById</c>.</param>
     /// <param name="partitionKey">A function that selects the partition key from the argument, with the same type as in <typeparamref name="T"/>.</param>
-    /// <param name="rangeKey">A function that selects the range key from the argument, with the same type as in <typeparamref name="T"/>. Required when the table has a range key.</param>
+    /// <param name="rangeKey">A function that selects the range key from the argument, with the same type as in <typeparamref name="T"/>. Required when <typeparamref name="T"/> has a range key, and not allowed otherwise.</param>
     /// <returns>The new handler.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="marshaller"/> or <paramref name="partitionKey"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><typeparamref name="T"/> has a range key, but <paramref name="rangeKey"/> is left out, or the other way around.</exception>
+    /// <exception cref="InvalidOperationException"><typeparamref name="T"/> has no partition key.</exception>
     public DeleteRequestHandler<T, TArg, TReferences, TArgumentReferences> Delete<T, TArg, TReferences, TArgumentReferences>(
         IDynamoDBMarshaller<T, TArg, TReferences, TArgumentReferences> marshaller,
         Func<TArg, object> partitionKey,
@@ -331,7 +339,7 @@ public sealed class DynamoTable(string tableName, HandlerOptions options)
             _tableName,
             _options,
             marshaller,
-            marshaller.PrimaryKeyMarshaller.ComposeKeys(partitionKey, rangeKey)
+            marshaller.ComposeKeys(partitionKey, rangeKey)
         );
     }
 }

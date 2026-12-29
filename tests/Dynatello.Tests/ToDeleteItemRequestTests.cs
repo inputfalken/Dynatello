@@ -9,14 +9,14 @@ public class ToDeleteItemRequestTests
     [Fact]
     public void Build_CondtionalRequest_CompositeKeys()
     {
-        var getCatByCompositeKeys = TestTable.Create()
-            .Delete(Cat.GetByCompositeKey, x => x.Id, x => x.HomeId)
+        var getDogByCompositeKeys = TestTable.Create()
+            .Delete(Dog.GetByCompositeKey, x => x.Id, x => x.HomeId)
             .Condition((x, y) => $"{x.Id} = {y.Id} AND {x.HomeId} = {y.HomeId}");
 
         Cat.Fixture.CreateMany<(Guid PartitionKey, Guid RangeKey)>()
             .Should()
             .AllSatisfy(x =>
-                getCatByCompositeKeys
+                getDogByCompositeKeys
                     .Build(x)
                     .Should()
                     .BeEquivalentTo(
@@ -25,11 +25,11 @@ public class ToDeleteItemRequestTests
                             Key = new Dictionary<string, AttributeValue>
                             {
                                 {
-                                    nameof(Cat.Id),
+                                    nameof(Dog.Id),
                                     new AttributeValue { S = x.PartitionKey.ToString() }
                                 },
                                 {
-                                    nameof(Cat.HomeId),
+                                    nameof(Dog.HomeId),
                                     new AttributeValue { S = x.RangeKey.ToString() }
                                 },
                             },
