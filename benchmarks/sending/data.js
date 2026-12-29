@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798493546748,
+  "lastUpdate": 1798555539328,
   "repoUrl": "https://github.com/inputfalken/Dynatello",
   "entries": {
     "Sending a Request": [
@@ -780,6 +780,66 @@ window.BENCHMARK_DATA = {
             "value": 10260.620595296225,
             "unit": "ns",
             "range": "± 34.90353577377099"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "inputfalken@gmail.com",
+            "name": "Robert Andersson",
+            "username": "inputfalken"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "3a1d0e4ceab71a200dafe9f8581f76a8716d1315",
+          "message": "Add a step to only save new items and find a forgotten range key early (#79)\n\n* Add a step to only save new items\n\nPut replaces an existing item without an error, so callers had to write the condition themselves. The generator now gives the partition key of every type, and MustExist uses it too.\n\n* Refuse a forgotten range key when the handler is created\n\nDynamoDB only refused it at the first request, with an unclear message.\n\n* Name both keys in the sample\n\nTwo keys in the wrong order give no error.\n\n* Test updates that DynamoDB accepts\n\nThe tests changed an attribute of the key, which DynamoDB always refuses.",
+          "timestamp": "2026-12-29T15:42:58+01:00",
+          "tree_id": "cbdd15c5f64b3c9df30312bdcf283876dc27a070",
+          "url": "https://github.com/inputfalken/Dynatello/commit/3a1d0e4ceab71a200dafe9f8581f76a8716d1315"
+        },
+        "date": 1798555538627,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Get_NoPipeline",
+            "value": 555.9288330759321,
+            "unit": "ns",
+            "range": "± 7.516069301942933"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Get_OnePipeline",
+            "value": 602.5227896826608,
+            "unit": "ns",
+            "range": "± 4.2195447269379605"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Get_ThreePipelines",
+            "value": 617.3910743849618,
+            "unit": "ns",
+            "range": "± 4.927076579865863"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Query_Send",
+            "value": 42532.98881022135,
+            "unit": "ns",
+            "range": "± 222.23045285052106"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Query_Stream",
+            "value": 41019.881038411455,
+            "unit": "ns",
+            "range": "± 128.92773599656533"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Query_SendPage",
+            "value": 10097.467612130302,
+            "unit": "ns",
+            "range": "± 29.768130304808572"
           }
         ]
       }
