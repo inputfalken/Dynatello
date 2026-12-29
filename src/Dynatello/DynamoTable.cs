@@ -31,7 +31,7 @@ namespace Dynatello;
 /// public partial record Order([property: DynamoDBHashKey] string Id, string CustomerId, decimal Total);
 ///
 /// var orders = new DynamoTable("Orders", new() { AmazonDynamoDB = client });
-/// var create = orders.Put(Order.Save).Condition((db, _) => $"attribute_not_exists({db.Id})");
+/// var create = orders.Put(Order.Save).MustBeNew();
 /// var get = orders.Get(Order.ById, id => id);
 ///
 /// await create.SendAsync(new Order("1", "c1", 50m), cancellationToken);
@@ -147,6 +147,7 @@ public sealed class DynamoTable(string tableName, HandlerOptions options)
     /// </summary>
     /// <remarks>
     /// Sending returns <see langword="null"/> unless <see cref="WriteSettings.ReturnValues"/> is set to <c>ALL_OLD</c>.
+    /// Add <c>MustBeNew()</c> to never replace an item.
     /// </remarks>
     /// <typeparam name="T">The type of the item.</typeparam>
     /// <typeparam name="TReferences">The generated type with the attribute names of <typeparamref name="T"/>.</typeparam>
@@ -170,6 +171,7 @@ public sealed class DynamoTable(string tableName, HandlerOptions options)
     /// <remarks>
     /// Use it when a condition or a setting needs values that are not saved in the item.
     /// Sending returns <see langword="null"/> unless <see cref="WriteSettings.ReturnValues"/> is set to <c>ALL_OLD</c>.
+    /// Add <c>MustBeNew()</c> to never replace an item.
     /// </remarks>
     /// <typeparam name="T">The type of the item.</typeparam>
     /// <typeparam name="TArg">The type of the argument that the request is built from.</typeparam>

@@ -38,8 +38,6 @@ public sealed record UpdateRequestHandler<T, TArg, TReferences, TArgumentReferen
 
     private ExpressionBuilder<T, TArg, TReferences, TArgumentReferences> Expressions { get; init; }
 
-    private bool ItemMustExist { get; init; }
-
     private RequestSettings<TArg, WriteSettings> Settings { get; init; } = new(new());
 
     /// <summary>
@@ -77,7 +75,8 @@ public sealed record UpdateRequestHandler<T, TArg, TReferences, TArgumentReferen
     /// Sending throws a <see cref="ConditionalCheckFailedException"/> when the item does not exist.
     /// </remarks>
     /// <returns>A new handler that only updates an existing item.</returns>
-    public UpdateRequestHandler<T, TArg, TReferences, TArgumentReferences> MustExist() => this with { ItemMustExist = true };
+    public UpdateRequestHandler<T, TArg, TReferences, TArgumentReferences> MustExist() =>
+        Condition(static (db, _) => $"attribute_exists({db.PartitionKey})");
 
     /// <summary>
     /// Changes optional settings, for example <c>x => x with { ReturnValues = ReturnValue.ALL_OLD }</c>. Other settings are kept.
@@ -134,9 +133,6 @@ public sealed record UpdateRequestHandler<T, TArg, TReferences, TArgumentReferen
     {
         var expressions = Expressions.Build(arg);
         var key = _key(arg);
-        if (ItemMustExist)
-            expressions = expressions.RequireItem(key);
-
         var settings = Settings.For(arg);
 
         return new()

@@ -1,6 +1,5 @@
 using System.Runtime.CompilerServices;
 using Amazon.DynamoDBv2;
-using Amazon.DynamoDBv2.DataModel;
 using Amazon.DynamoDBv2.Model;
 using AutoFixture;
 using DynamoDBGenerator.Attributes;
@@ -157,7 +156,7 @@ public class DynamoTableTests
     }
 
     [Fact]
-    public void Steps_InAnyOrder_BuildTheSameRequest()
+    public void Configure_BeforeOrAfterOtherSteps_BuildsTheSameRequest()
     {
         var table = TestTable.Create();
         var cat = Cat.Fixture.Create<Cat>();
@@ -171,16 +170,17 @@ public class DynamoTableTests
                 query.Filter((x, _) => $"attribute_exists({x.Name})").OnIndex("INDEX").Configure((x, _) => x with { PageSize = 7 }).OrderDescending().Build(Argument)
             )
             .And.BeEquivalentTo(new { Limit = 7, ScanIndexForward = false, IndexName = "INDEX", FilterExpression = "attribute_exists(#Name)" });
-        put.Configure(_ => Write).Condition((x, _) => $"attribute_exists({x.Id})").Build(cat)
-            .Should().BeEquivalentTo(put.Condition((x, _) => $"attribute_exists({x.Id})").Configure(_ => Write).Build(cat))
-            .And.BeEquivalentTo(Write);
+        put.Configure(_ => Write).MustBeNew().Condition((x, _) => $"attribute_not_exists({x.Name})").Build(cat)
+            .Should().BeEquivalentTo(put.MustBeNew().Condition((x, _) => $"attribute_not_exists({x.Name})").Configure(_ => Write).Build(cat))
+            .And.BeEquivalentTo(Write)
+            .And.BeEquivalentTo(new { ConditionExpression = "(attribute_not_exists(#Id)) AND (attribute_not_exists(#Name))" });
         delete.Configure(_ => Write).Condition((x, _) => $"attribute_exists({x.Id})").Build(cat.Id)
             .Should().BeEquivalentTo(delete.Condition((x, _) => $"attribute_exists({x.Id})").Configure(_ => Write).Build(cat.Id))
             .And.BeEquivalentTo(Write);
-        update.MustExist().Configure(_ => Write).Condition((x, _) => $"attribute_exists({x.Name})").Build(default)
-            .Should().BeEquivalentTo(update.Condition((x, _) => $"attribute_exists({x.Name})").Configure(_ => Write).MustExist().Build(default))
+        update.Configure(_ => Write).MustExist().Condition((x, _) => $"attribute_exists({x.Name})").Build(default)
+            .Should().BeEquivalentTo(update.MustExist().Condition((x, _) => $"attribute_exists({x.Name})").Configure(_ => Write).Build(default))
             .And.BeEquivalentTo(Write)
-            .And.BeEquivalentTo(new { ConditionExpression = "(attribute_exists(#Name)) AND (attribute_exists(#key0))" });
+            .And.BeEquivalentTo(new { ConditionExpression = "(attribute_exists(#Id)) AND (attribute_exists(#Name))" });
     }
 
     [Fact]
@@ -215,36 +215,40 @@ public class DynamoTableTests
     }
 
     [Fact]
-    public void MustExist_NoOtherNames_RequiresTheKeyWithoutChangingTheFirstHandler()
+    public void MustExist_TypeWithRangeKey_RequiresTheKeyWithoutChangingTheFirstHandler()
     {
-        var update = TestTable.Create().Update(Cat.UpdateHome, (_, y) => $"SET Home = {y.HomeId}", y => y.Id, y => y.HomeId);
+        var update = TestTable.Create().Update(Dog.GetByCompositeKey, (_, y) => $"SET Home = {y.HomeId}", y => y.Id, y => y.HomeId);
 
         update.MustExist().Build(default).Should().BeEquivalentTo(
             new
             {
-                ConditionExpression = "attribute_exists(#key0)",
-                ExpressionAttributeNames = new Dictionary<string, string> { ["#key0"] = "Id" },
+                ConditionExpression = "attribute_exists(#Id)",
+                ExpressionAttributeNames = new Dictionary<string, string> { ["#Id"] = "Id" },
             }
         );
         update.Build(default).ConditionExpression.Should().BeNull();
     }
 
     [Fact]
-    public void MustExist_MembersWithTheSamePlaceholder_UsesAnother()
+    public void MustBeNew_TypeWithRangeKey_RequiresAFreeKeyWithoutChangingTheFirstHandler()
     {
-        TestTable.Create()
-            .Update(Dog.Rename, (x, y) => $"SET {x.Name} = {y.Name}, {x.Nickname} = {y.Nickname}", y => y.Id)
-            .MustExist()
-            .Build(new("1", "Rex", "R"))
-            .Should().BeEquivalentTo(
-                new
-                {
-                    UpdateExpression = "SET #key0 = :p1, #key1 = :p2",
-                    ConditionExpression = "attribute_exists(#key2)",
-                    ExpressionAttributeNames = new Dictionary<string, string> { ["#key0"] = "key0", ["#key1"] = "key1", ["#key2"] = "Id" },
-                }
-            );
+        var dog = Cat.Fixture.Create<Dog>();
+        var put = TestTable.Create().Put(Dog.Put);
+
+        put.MustBeNew().Build(dog).Should().BeEquivalentTo(
+            new
+            {
+                ConditionExpression = "attribute_not_exists(#Id)",
+                ExpressionAttributeNames = new Dictionary<string, string> { ["#Id"] = "Id" },
+                ExpressionAttributeValues = default(Dictionary<string, AttributeValue>),
+            }
+        );
+        put.Build(dog).ConditionExpression.Should().BeNull();
     }
+
+    [Fact]
+    public void MustBeNew_TypeWithoutPartitionKey_Throws() =>
+        Assert.Throws<InvalidOperationException>(() => TestTable.Create().Put(Toy.Put).MustBeNew());
 
     [Fact]
     public void Update_WholeArgumentAsValue_BuildsMapAndPartitionKey()
@@ -833,9 +837,5 @@ public class DynamoTableTests
     }
 }
 
-[DynamoDBMarshaller(AccessName = "Rename")]
-public sealed partial record Dog(
-    [property: DynamoDBHashKey] string Id,
-    [property: DynamoDBProperty("key0")] string Name,
-    [property: DynamoDBProperty("key1")] string Nickname
-);
+[DynamoDBMarshaller(AccessName = "Put")]
+public sealed partial record Toy(string Name);

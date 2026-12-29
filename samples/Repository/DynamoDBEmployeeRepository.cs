@@ -31,9 +31,7 @@ public sealed partial class DynamoDBEmployeeRepository
             .Query(Employee.GetByEmail, (db, arg) => $"{db.Email} = {arg}")
             .OnIndex("EmailLookup");
 
-        _createEmployee = employees
-            .Put(Employee.Create)
-            .Condition((db, _) => $"attribute_not_exists({db.Department})");
+        _createEmployee = employees.Put(Employee.Create).MustBeNew();
 
         _queryByDepartment = employees
             .Query(

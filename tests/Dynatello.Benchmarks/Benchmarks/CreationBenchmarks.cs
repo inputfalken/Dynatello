@@ -11,7 +11,7 @@ public class CreationBenchmarks
     public object Create_Get() => _table.Get(Order.ById, x => x);
 
     [Benchmark]
-    public object Create_Put() => _table.Put(Order.Save).Condition((db, _) => $"attribute_not_exists({db.Id})");
+    public object Create_Put() => _table.Put(Order.Save).MustBeNew();
 
     [Benchmark]
     public object Create_Update() => _table
