@@ -9,6 +9,11 @@
 optional steps, and send it with your own types:
 
 ```mermaid
+---
+config:
+  elk:
+    layeringStrategy: LONGEST_PATH_SOURCE
+---
 flowchart LR
     DynamoTable --> Get & Delete & Put & Update & Query
     Get & Delete & Put & Update --> every
