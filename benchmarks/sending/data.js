@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798555539328,
+  "lastUpdate": 1798555819071,
   "repoUrl": "https://github.com/inputfalken/Dynatello",
   "entries": {
     "Sending a Request": [
@@ -840,6 +840,66 @@ window.BENCHMARK_DATA = {
             "value": 10097.467612130302,
             "unit": "ns",
             "range": "± 29.768130304808572"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "inputfalken@gmail.com",
+            "name": "Robert Andersson",
+            "username": "inputfalken"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "b8920a88732e08e90bdd837ec3e1ea1285a8c4a8",
+          "message": "Remove repeated code from Configure and the pipeline tests (#80)\n\n* Check the function of Configure in one place\n\n* Replace five pipeline classes in the tests with one\n\nEach was used by one test and repeated the same signature.",
+          "timestamp": "2026-12-29T15:43:09+01:00",
+          "tree_id": "45b6756313b92ab5f4fdb3039f73e0d28c4a2af7",
+          "url": "https://github.com/inputfalken/Dynatello/commit/b8920a88732e08e90bdd837ec3e1ea1285a8c4a8"
+        },
+        "date": 1798555818717,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Get_NoPipeline",
+            "value": 607.2249658448355,
+            "unit": "ns",
+            "range": "± 4.924150995227498"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Get_OnePipeline",
+            "value": 660.1567044939313,
+            "unit": "ns",
+            "range": "± 4.683826747023348"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Get_ThreePipelines",
+            "value": 653.6963263920376,
+            "unit": "ns",
+            "range": "± 5.627192624369654"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Query_Send",
+            "value": 51711.44760366587,
+            "unit": "ns",
+            "range": "± 230.42088502385485"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Query_Stream",
+            "value": 50502.353942871094,
+            "unit": "ns",
+            "range": "± 256.9248322182401"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Query_SendPage",
+            "value": 11570.587459019252,
+            "unit": "ns",
+            "range": "± 47.96153239009459"
           }
         ]
       }
