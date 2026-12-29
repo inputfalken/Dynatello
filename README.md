@@ -10,32 +10,55 @@ optional steps, and send it with your own types:
 
 ```mermaid
 flowchart LR
-    DynamoTable --> operation --> steps --> use
+    DynamoTable --> Get & Delete & Put & Update & Query
+    Get & Delete & Put & Update --> every
+    Update --> ReturnNew --> every
+    Query --> last --> every
+    Query --> every
+    Query --> only
 
-    subgraph operation["Operation"]
-        direction TB
-        Get ~~~ Query ~~~ Put ~~~ Update ~~~ Delete
+    subgraph Delete
+        d1["Condition"]
     end
 
-    subgraph steps["Optional steps, such as"]
+    subgraph Put
         direction TB
-        Filter ~~~ OnIndex ~~~ Take ~~~ Count ~~~ Condition ~~~ MustExist
+        MustBeNew ~~~ p1["Condition"]
     end
 
-    subgraph use["Send or build"]
+    subgraph Update
         direction TB
-        SendAsync ~~~ StreamAsync ~~~ SendPageAsync ~~~ Build
+        MustExist ~~~ u1["Condition"]
+    end
+
+    subgraph Query
+        direction TB
+        Filter ~~~ OnIndex ~~~ OrderDescending
+    end
+
+    subgraph last["Last step"]
+        direction TB
+        Take ~~~ Count
+    end
+
+    subgraph every["Every operation"]
+        direction TB
+        SendAsync ~~~ Build
+    end
+
+    subgraph only["Only Query"]
+        direction TB
+        StreamAsync ~~~ SendPageAsync
     end
 ```
+
+The boxes inside an operation are optional steps. `ReturnNew`, and either `Take` or `Count`, are optional too and come
+last. Every operation also has the step `Configure`, for settings.
 
 Dynatello is built on [DynamoDBGenerator](https://github.com/inputfalken/DynamoDB.SourceGenerator), which writes the
 mapping code for your types at compile time.
 
 ## Installation
-
-> [!NOTE]
-> This page describes 1.0.0, which is not released yet. The command below still installs 0.15.3, which has
-> [another API](https://github.com/inputfalken/Dynatello/tree/v0.15.3#readme).
 
 Requires .NET 10. Install the package, which includes the source generator:
 
