@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798555638384,
+  "lastUpdate": 1798555999741,
   "repoUrl": "https://github.com/inputfalken/Dynatello",
   "entries": {
     "Creating a Request Memory": [
@@ -1005,6 +1005,85 @@ window.BENCHMARK_DATA = {
           "url": "https://github.com/inputfalken/Dynatello/commit/3a1d0e4ceab71a200dafe9f8581f76a8716d1315"
         },
         "date": 1798555638044,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Delete",
+            "value": 640,
+            "unit": "B"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.HandWritten_Delete",
+            "value": 640,
+            "unit": "B"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Get",
+            "value": 608,
+            "unit": "B"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.HandWritten_Get",
+            "value": 608,
+            "unit": "B"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Put",
+            "value": 3520,
+            "unit": "B"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.HandWritten_Put",
+            "value": 3416,
+            "unit": "B"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Query",
+            "value": 1152,
+            "unit": "B"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.HandWritten_Query",
+            "value": 1016,
+            "unit": "B"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Update",
+            "value": 1400,
+            "unit": "B"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Update_FromArgument",
+            "value": 2080,
+            "unit": "B"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.HandWritten_Update",
+            "value": 1264,
+            "unit": "B"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "inputfalken@gmail.com",
+            "name": "Robert Andersson",
+            "username": "inputfalken"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "b8920a88732e08e90bdd837ec3e1ea1285a8c4a8",
+          "message": "Remove repeated code from Configure and the pipeline tests (#80)\n\n* Check the function of Configure in one place\n\n* Replace five pipeline classes in the tests with one\n\nEach was used by one test and repeated the same signature.",
+          "timestamp": "2026-12-29T15:43:09+01:00",
+          "tree_id": "45b6756313b92ab5f4fdb3039f73e0d28c4a2af7",
+          "url": "https://github.com/inputfalken/Dynatello/commit/b8920a88732e08e90bdd837ec3e1ea1285a8c4a8"
+        },
+        "date": 1798555999343,
         "tool": "customSmallerIsBetter",
         "benches": [
           {
