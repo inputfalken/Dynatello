@@ -74,12 +74,8 @@ public sealed record PutRequestHandler<T, TArg, TReferences, TArgumentReferences
     /// <returns>A new handler with the changed settings.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="configure"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><see cref="WriteSettings.ReturnValues"/> is <c>ALL_NEW</c>, which only updates support.</exception>
-    public PutRequestHandler<T, TArg, TReferences, TArgumentReferences> Configure(Func<WriteSettings, WriteSettings> configure)
-    {
-        ArgumentNullException.ThrowIfNull(configure);
-
-        return this with { Settings = Settings.Configure(x => configure(x).EnsureNotAllNew(nameof(configure))) };
-    }
+    public PutRequestHandler<T, TArg, TReferences, TArgumentReferences> Configure(Func<WriteSettings, WriteSettings> configure) =>
+        this with { Settings = Settings.Configure(configure).Configure(static x => x.EnsureNotAllNew(nameof(configure))) };
 
     /// <summary>
     /// Changes optional settings based on the argument, for example <c>(x, arg) => x with { ReturnValues = arg.ReturnItem ? ReturnValue.ALL_OLD : null }</c>. Other settings are kept.
@@ -91,12 +87,8 @@ public sealed record PutRequestHandler<T, TArg, TReferences, TArgumentReferences
     /// <param name="configure">A function that returns the changed settings from the earlier settings and the argument.</param>
     /// <returns>A new handler with the changed settings.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="configure"/> is <see langword="null"/>.</exception>
-    public PutRequestHandler<T, TArg, TReferences, TArgumentReferences> Configure(Func<WriteSettings, TArg, WriteSettings> configure)
-    {
-        ArgumentNullException.ThrowIfNull(configure);
-
-        return this with { Settings = Settings.Configure((x, arg) => configure(x, arg).EnsureNotAllNew(nameof(configure))) };
-    }
+    public PutRequestHandler<T, TArg, TReferences, TArgumentReferences> Configure(Func<WriteSettings, TArg, WriteSettings> configure) =>
+        this with { Settings = Settings.Configure(configure).Configure(static x => x.EnsureNotAllNew(nameof(configure))) };
 
     /// <summary>
     /// Builds the request without sending it.

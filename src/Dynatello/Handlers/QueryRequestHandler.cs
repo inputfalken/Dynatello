@@ -99,12 +99,8 @@ public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferenc
     /// <param name="configure">A function that returns the changed settings.</param>
     /// <returns>A new handler with the changed settings.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="configure"/> is <see langword="null"/>.</exception>
-    public QueryRequestHandler<T, TArg, TReferences, TArgumentReferences> Configure(Func<QuerySettings, QuerySettings> configure)
-    {
-        ArgumentNullException.ThrowIfNull(configure);
-
-        return this with { Settings = Settings.Configure(configure) };
-    }
+    public QueryRequestHandler<T, TArg, TReferences, TArgumentReferences> Configure(Func<QuerySettings, QuerySettings> configure) =>
+        this with { Settings = Settings.Configure(configure) };
 
     /// <summary>
     /// Changes optional settings based on the argument, for example <c>(x, arg) => x with { PageSize = arg.PageSize }</c>. Other settings are kept.
@@ -116,12 +112,8 @@ public sealed record QueryRequestHandler<T, TArg, TReferences, TArgumentReferenc
     /// <param name="configure">A function that returns the changed settings from the earlier settings and the argument.</param>
     /// <returns>A new handler with the changed settings.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="configure"/> is <see langword="null"/>.</exception>
-    public QueryRequestHandler<T, TArg, TReferences, TArgumentReferences> Configure(Func<QuerySettings, TArg, QuerySettings> configure)
-    {
-        ArgumentNullException.ThrowIfNull(configure);
-
-        return this with { Settings = Settings.Configure(configure) };
-    }
+    public QueryRequestHandler<T, TArg, TReferences, TArgumentReferences> Configure(Func<QuerySettings, TArg, QuerySettings> configure) =>
+        this with { Settings = Settings.Configure(configure) };
 
     /// <summary>
     /// Returns only the first matching items. This is the last step, so add filters, an index, the order and settings before it.

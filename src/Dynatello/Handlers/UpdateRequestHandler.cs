@@ -85,12 +85,8 @@ public sealed record UpdateRequestHandler<T, TArg, TReferences, TArgumentReferen
     /// <param name="configure">A function that returns the changed settings.</param>
     /// <returns>A new handler with the changed settings.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="configure"/> is <see langword="null"/>.</exception>
-    public UpdateRequestHandler<T, TArg, TReferences, TArgumentReferences> Configure(Func<WriteSettings, WriteSettings> configure)
-    {
-        ArgumentNullException.ThrowIfNull(configure);
-
-        return this with { Settings = Settings.Configure(configure) };
-    }
+    public UpdateRequestHandler<T, TArg, TReferences, TArgumentReferences> Configure(Func<WriteSettings, WriteSettings> configure) =>
+        this with { Settings = Settings.Configure(configure) };
 
     /// <summary>
     /// Changes optional settings based on the argument, for example <c>(x, arg) => x with { ReturnValues = arg.ReturnItem ? ReturnValue.ALL_OLD : null }</c>. Other settings are kept.
@@ -102,12 +98,8 @@ public sealed record UpdateRequestHandler<T, TArg, TReferences, TArgumentReferen
     /// <param name="configure">A function that returns the changed settings from the earlier settings and the argument.</param>
     /// <returns>A new handler with the changed settings.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="configure"/> is <see langword="null"/>.</exception>
-    public UpdateRequestHandler<T, TArg, TReferences, TArgumentReferences> Configure(Func<WriteSettings, TArg, WriteSettings> configure)
-    {
-        ArgumentNullException.ThrowIfNull(configure);
-
-        return this with { Settings = Settings.Configure(configure) };
-    }
+    public UpdateRequestHandler<T, TArg, TReferences, TArgumentReferences> Configure(Func<WriteSettings, TArg, WriteSettings> configure) =>
+        this with { Settings = Settings.Configure(configure) };
 
     /// <summary>
     /// Returns the item as it is after the update. This is the last step, so add <c>MustExist()</c>, conditions and settings before it.
