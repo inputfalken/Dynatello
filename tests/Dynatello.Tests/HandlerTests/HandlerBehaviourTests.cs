@@ -42,9 +42,9 @@ public class HandlerBehaviourTests
             var table = new DynamoTable("TABLE", options);
             return
             [
-                x => table.Get(Cat.GetByCompositeKey, y => y.Id, y => y.HomeId).SendAsync(Key, x),
+                x => table.Get(Dog.GetByCompositeKey, y => y.Id, y => y.HomeId).SendAsync(Key, x),
                 x => table.Put(Cat.Put).SendAsync(Cat.Fixture.Create<Cat>(), x),
-                x => table.Delete(Cat.GetByCompositeKey, y => y.Id, y => y.HomeId).SendAsync(Key, x),
+                x => table.Delete(Dog.GetByCompositeKey, y => y.Id, y => y.HomeId).SendAsync(Key, x),
                 x => table.Update(Cat.UpdateHome, (db, arg) => $"SET {db.HomeId} = {arg.HomeId}", y => y.Id).SendAsync(Key, x),
                 x => table.Update(Cat.UpdateHome, (db, arg) => $"SET {db.HomeId} = {arg.HomeId}", y => y.Id).ReturnNew().SendAsync(Key, x),
                 x => Query(options).SendAsync(QueryArgument, x),
@@ -104,7 +104,7 @@ public class HandlerBehaviourTests
         foreach (var attributes in NullAndEmpty)
             Assert.Null(
                 await new DynamoTable("TABLE", new() { AmazonDynamoDB = new FakeClient { Attributes = attributes } })
-                    .Delete(Cat.GetByCompositeKey, x => x.Id, x => x.HomeId)
+                    .Delete(Dog.GetByCompositeKey, x => x.Id, x => x.HomeId)
                     .Configure(x => x with { ReturnValues = returnValue })
                     .SendAsync(Key, CancellationToken.None)
             );
@@ -612,15 +612,15 @@ public class HandlerBehaviourTests
         var table = new DynamoTable("TABLE", new() { AmazonDynamoDB = client, RequestPipelines = pipelines });
         pipelines.Clear();
 
-        var get = table.Get(Cat.GetByCompositeKey, x => x.Id, x => x.HomeId);
+        var get = table.Get(Dog.GetByCompositeKey, x => x.Id, x => x.HomeId);
         var query = table
             .Query(Cat.QueryWithCuteness, (db, arg) => $"{db.Id} = {arg.Id}")
             .Configure(x => x with { ConsistentRead = true, ScanIndexForward = false, ReturnConsumedCapacity = ReturnConsumedCapacity.TOTAL });
         var take = query.Take(3);
         var count = query.Count();
         var put = table.Put(Cat.Put);
-        var delete = table.Delete(Cat.GetByCompositeKey, x => x.Id, x => x.HomeId);
-        var update = table.Update(Cat.GetByCompositeKey, (db, arg) => $"SET {db.HomeId} = {arg.HomeId}", x => x.Id);
+        var delete = table.Delete(Dog.GetByCompositeKey, x => x.Id, x => x.HomeId);
+        var update = table.Update(Cat.UpdateHome, (db, arg) => $"SET {db.HomeId} = {arg.HomeId}", x => x.Id);
         var returnNew = update.ReturnNew();
 
         await get.SendAsync(Key, CancellationToken.None);

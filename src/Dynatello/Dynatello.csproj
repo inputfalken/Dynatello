@@ -23,7 +23,7 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="DynamoDBGenerator" Version="3.0.0" PrivateAssets="none"/>
+        <PackageReference Include="DynamoDBGenerator" Version="3.1.0" PrivateAssets="none"/>
     </ItemGroup>
 
     <ItemGroup>

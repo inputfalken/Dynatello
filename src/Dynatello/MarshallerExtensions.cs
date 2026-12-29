@@ -14,18 +14,28 @@ internal static partial class MarshallerExtensions
     [GeneratedRegex(@":p(?=\d)")]
     private static partial Regex TrackedValue { get; }
 
-    extension(IDynamoDBKeyMarshaller source)
+    extension<T, TArg, TReferences, TArgumentReferences>(IDynamoDBMarshaller<T, TArg, TReferences, TArgumentReferences> marshaller)
+        where TReferences : IAttributeExpressionNameTracker
+        where TArgumentReferences : IAttributeExpressionValueTracker<TArg>
     {
-        internal Func<TArg, Dictionary<string, AttributeValue>> ComposeKeys<TArg>(
+        internal Func<TArg, Dictionary<string, AttributeValue>> ComposeKeys(
             Func<TArg, object> partitionKey,
             Func<TArg, object>? rangeKey
         )
         {
             ArgumentNullException.ThrowIfNull(partitionKey);
 
+            var hasRangeKey = marshaller.AttributeExpressionNameTracker().RangeKey is not null;
+            if (hasRangeKey && rangeKey is null)
+                throw new ArgumentException($"'{typeof(T)}' has a range key. Select it from the argument too, or change [DynamoDBRangeKey] to [DynamoDBProperty] if the table has none.", nameof(rangeKey));
+            if (hasRangeKey is false && rangeKey is not null)
+                throw new ArgumentException($"'{typeof(T)}' has no range key. Add [DynamoDBRangeKey] to its member, or leave out this function.", nameof(rangeKey));
+
+            var keys = marshaller.PrimaryKeyMarshaller;
+
             return rangeKey is null
-                ? x => source.PartitionKey(partitionKey(x))
-                : x => source.Keys(partitionKey(x), rangeKey(x));
+                ? x => keys.PartitionKey(partitionKey(x))
+                : x => keys.Keys(partitionKey(x), rangeKey(x));
         }
     }
 

@@ -15,9 +15,8 @@ public class RequestBenchmarks
 
     private readonly GetRequestHandler<Order, string> _get = Table.Get(Order.ById, x => x);
 
-    private readonly PutRequestHandler<Order, Order, Order.OrderNames, Order.OrderValues> _put = Table
-        .Put(Order.Save)
-        .Condition((db, _) => $"attribute_not_exists({db.Id})");
+    private readonly PutRequestHandler<Order, Order, Order.OrderNames, Order.OrderValues> _put =
+        Table.Put(Order.Save).MustBeNew();
 
     private readonly UpdateRequestHandler<
         Order,

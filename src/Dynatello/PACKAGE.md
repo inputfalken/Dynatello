@@ -16,7 +16,7 @@ var getById = cats.Get(Cat.ById, id => id);
 
 var create = cats
     .Put(Cat.Create)
-    .Condition((db, _) => $"attribute_not_exists({db.Id})")
+    .MustBeNew()
     .Configure(x => x with { ReturnConsumedCapacity = ReturnConsumedCapacity.TOTAL });
 
 await create.SendAsync(new Cat("1", "Misty"), CancellationToken.None);

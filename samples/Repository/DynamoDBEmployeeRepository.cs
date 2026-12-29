@@ -23,17 +23,15 @@ public sealed partial class DynamoDBEmployeeRepository
             new() { AmazonDynamoDB = dynamoDB, RequestPipelines = [new RequestLogAnalyzer()] }
         );
 
-        _deleteEmployee = employees.Delete(Employee.GetEmployee, arg => arg.department, arg => arg.email);
+        _deleteEmployee = employees.Delete(Employee.GetEmployee, partitionKey: arg => arg.department, rangeKey: arg => arg.email);
 
-        _getEmployee = employees.Get(Employee.GetEmployee, arg => arg.department, arg => arg.email);
+        _getEmployee = employees.Get(Employee.GetEmployee, partitionKey: arg => arg.department, rangeKey: arg => arg.email);
 
         _queryByEmail = employees
             .Query(Employee.GetByEmail, (db, arg) => $"{db.Email} = {arg}")
             .OnIndex("EmailLookup");
 
-        _createEmployee = employees
-            .Put(Employee.Create)
-            .Condition((db, _) => $"attribute_not_exists({db.Department})");
+        _createEmployee = employees.Put(Employee.Create).MustBeNew();
 
         _queryByDepartment = employees
             .Query(

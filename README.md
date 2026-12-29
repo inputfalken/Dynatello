@@ -59,9 +59,7 @@ using Dynatello;
 var orders = new DynamoTable("Orders", new() { AmazonDynamoDB = new AmazonDynamoDBClient() });
 
 // Save, but only new items
-var create = orders
-    .Put(Order.Save)
-    .Condition((db, _) => $"attribute_not_exists({db.Id})");
+var create = orders.Put(Order.Save).MustBeNew();
 
 await create.SendAsync(new Order("1", "c1", 50m), cancellationToken);
 
@@ -86,7 +84,7 @@ await foreach (Order found in byCustomer.StreamAsync(("c1", 10m), cancellationTo
 |---|---|---|
 | `Get` | key | `Configure` |
 | `Query` | key condition | `Filter`, `OnIndex`, `OrderDescending`, `Configure`, then `Take` or `Count` |
-| `Put` | item, when the argument has other values too | `Condition`, `Configure` |
+| `Put` | item, when the argument has other values too | `MustBeNew`, `Condition`, `Configure` |
 | `Update` | update expression, key | `MustExist`, `Condition`, `Configure`, then `ReturnNew` |
 | `Delete` | key | `Condition`, `Configure` |
 

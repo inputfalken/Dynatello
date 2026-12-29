@@ -68,6 +68,18 @@ public sealed record PutRequestHandler<T, TArg, TReferences, TArgumentReferences
     ) => With(new(condition, nameof(condition)));
 
     /// <summary>
+    /// Requires that no item with the same key exists, so that the put cannot replace an item.
+    /// </summary>
+    /// <remarks>
+    /// Sending throws a <see cref="ConditionalCheckFailedException"/> when an item with the same key exists.
+    /// </remarks>
+    /// <returns>A new handler that only saves new items.</returns>
+    /// <exception cref="InvalidOperationException"><typeparamref name="T"/> has no partition key.</exception>
+    public PutRequestHandler<T, TArg, TReferences, TArgumentReferences> MustBeNew() =>
+        // DynamoDB only checks the item with the same whole key, so this also works with a range key.
+        Condition(static (db, _) => $"attribute_not_exists({db.PartitionKey})");
+
+    /// <summary>
     /// Changes optional settings, for example <c>x => x with { ReturnValues = ReturnValue.ALL_OLD }</c>. Other settings are kept.
     /// </summary>
     /// <param name="configure">A function that returns the changed settings.</param>
