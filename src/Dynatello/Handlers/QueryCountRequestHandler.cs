@@ -29,7 +29,7 @@ public sealed class QueryCountRequestHandler<TNumber, TArg> : IDynamoRequestHand
     /// </summary>
     /// <param name="arg">The argument that the request is built from.</param>
     /// <returns>The request for the first page, before any pipeline runs.</returns>
-    /// <exception cref="ArgumentException">A function that gets the argument itself returns <see langword="null"/> instead of an expression, puts anything other than names, values and <see cref="FormattableString"/> parts in braces, or returns a setting that is not allowed.</exception>
+    /// <exception cref="ArgumentException">A function that gets the argument itself returns <see langword="null"/> or an empty expression, puts anything other than names, values and <see cref="FormattableString"/> parts in braces, or returns a setting that is not allowed.</exception>
     /// <exception cref="DynamoDBGenerator.Exceptions.DynamoDBMarshallingException">The argument cannot be converted.</exception>
     public QueryRequest Build(TArg arg)
     {
