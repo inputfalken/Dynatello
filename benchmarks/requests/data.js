@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798568362385,
+  "lastUpdate": 1798570012511,
   "repoUrl": "https://github.com/inputfalken/Dynatello",
   "entries": {
     "Creating a Request": [
@@ -1386,6 +1386,96 @@ window.BENCHMARK_DATA = {
             "value": 259.87509113809335,
             "unit": "ns",
             "range": "± 5.770776245962994"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "inputfalken@gmail.com",
+            "name": "Robert Andersson",
+            "username": "inputfalken"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "a7d294f36662a0b5c76f463f796366e991389afb",
+          "message": "Refuse empty expressions before a request is sent (#83)\n\nDynamoDB refused every such request, sometimes with an unclear message.",
+          "timestamp": "2026-12-29T19:40:05+01:00",
+          "tree_id": "bdf1b88c21ac88109314441d7e809aeab09a7e0b",
+          "url": "https://github.com/inputfalken/Dynatello/commit/a7d294f36662a0b5c76f463f796366e991389afb"
+        },
+        "date": 1798570011779,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Delete",
+            "value": 110.29412441934858,
+            "unit": "ns",
+            "range": "± 3.6428309244965966"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.HandWritten_Delete",
+            "value": 98.9526276787122,
+            "unit": "ns",
+            "range": "± 1.814949616905755"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Get",
+            "value": 103.43309364159902,
+            "unit": "ns",
+            "range": "± 5.312825670519849"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.HandWritten_Get",
+            "value": 102.24346695407745,
+            "unit": "ns",
+            "range": "± 3.199490742586086"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Put",
+            "value": 865.6821564265659,
+            "unit": "ns",
+            "range": "± 9.100253065705644"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.HandWritten_Put",
+            "value": 837.3080863952637,
+            "unit": "ns",
+            "range": "± 9.99013785392824"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Query",
+            "value": 276.8463013853346,
+            "unit": "ns",
+            "range": "± 1.8356195136055478"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.HandWritten_Query",
+            "value": 234.57901027569403,
+            "unit": "ns",
+            "range": "± 0.7333306240349807"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Update",
+            "value": 312.9626569747925,
+            "unit": "ns",
+            "range": "± 1.4439364090490507"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Update_FromArgument",
+            "value": 670.4414560454233,
+            "unit": "ns",
+            "range": "± 2.210981566898965"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.HandWritten_Update",
+            "value": 249.21071694691975,
+            "unit": "ns",
+            "range": "± 4.207138537415226"
           }
         ]
       }
