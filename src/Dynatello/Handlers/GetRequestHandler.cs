@@ -36,12 +36,8 @@ public sealed record GetRequestHandler<T, TArg> : IDynamoRequestHandler<TArg, T?
     /// <param name="configure">A function that returns the changed settings.</param>
     /// <returns>A new handler with the changed settings.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="configure"/> is <see langword="null"/>.</exception>
-    public GetRequestHandler<T, TArg> Configure(Func<GetSettings, GetSettings> configure)
-    {
-        ArgumentNullException.ThrowIfNull(configure);
-
-        return this with { Settings = Settings.Configure(configure) };
-    }
+    public GetRequestHandler<T, TArg> Configure(Func<GetSettings, GetSettings> configure) =>
+        this with { Settings = Settings.Configure(configure) };
 
     /// <summary>
     /// Changes optional settings based on the argument, for example <c>(x, arg) => x with { ConsistentRead = arg.MustBeLatest }</c>. Other settings are kept.
@@ -52,12 +48,8 @@ public sealed record GetRequestHandler<T, TArg> : IDynamoRequestHandler<TArg, T?
     /// <param name="configure">A function that returns the changed settings from the earlier settings and the argument.</param>
     /// <returns>A new handler with the changed settings.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="configure"/> is <see langword="null"/>.</exception>
-    public GetRequestHandler<T, TArg> Configure(Func<GetSettings, TArg, GetSettings> configure)
-    {
-        ArgumentNullException.ThrowIfNull(configure);
-
-        return this with { Settings = Settings.Configure(configure) };
-    }
+    public GetRequestHandler<T, TArg> Configure(Func<GetSettings, TArg, GetSettings> configure) =>
+        this with { Settings = Settings.Configure(configure) };
 
     /// <summary>
     /// Builds the request without sending it.
