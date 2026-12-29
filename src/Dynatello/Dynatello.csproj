@@ -12,7 +12,7 @@
         <Title>Dynatello</Title>
         <Authors>Robert Andersson</Authors>
         <Description>Get, query, put, update and delete Amazon DynamoDB items through typed request handlers. Write key conditions, filters and update expressions with your own types, read query results as a stream or page by page, and add pipelines for logging. The mapping code is generated at compile time, without reflection, and works with Native AOT.</Description>
-        <PackageReleaseNotes>See https://github.com/inputfalken/Dynatello/releases for the changes in each version. Upgrading from 0.15 or earlier? Call sites change, .NET 10 is required, and DynamoDBGenerator 3 can change how items are stored, so read the upgrade guide first: https://github.com/inputfalken/Dynatello/wiki/Upgrade-from-0.15</PackageReleaseNotes>
+        <PackageReleaseNotes>See https://github.com/inputfalken/Dynatello/releases for the changes in each version. Upgrading from 0.15? This changes call sites and can change how items are saved and read, so read the upgrade guide first: https://github.com/inputfalken/Dynatello/wiki/Upgrade-from-0.15</PackageReleaseNotes>
         <Copyright>Robert Andersson</Copyright>
         <PackageProjectUrl>https://github.com/inputfalken/Dynatello</PackageProjectUrl>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
