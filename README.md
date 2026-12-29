@@ -10,9 +10,22 @@ optional steps, and send it with your own types:
 
 ```mermaid
 flowchart LR
-    table["DynamoTable"] --> operation["Get, Query, Put,<br>Update or Delete"]
-    operation --> steps["Steps such as Filter,<br>Condition, OnIndex,<br>MustExist, Take and Count"]
-    steps --> use["SendAsync, StreamAsync,<br>SendPageAsync or Build"]
+    DynamoTable --> operation --> steps --> use
+
+    subgraph operation["Operation"]
+        direction TB
+        Get ~~~ Query ~~~ Put ~~~ Update ~~~ Delete
+    end
+
+    subgraph steps["Optional steps, such as"]
+        direction TB
+        Filter ~~~ OnIndex ~~~ Take ~~~ Count ~~~ Condition ~~~ MustExist
+    end
+
+    subgraph use["Send or build"]
+        direction TB
+        SendAsync ~~~ StreamAsync ~~~ SendPageAsync ~~~ Build
+    end
 ```
 
 Dynatello is built on [DynamoDBGenerator](https://github.com/inputfalken/DynamoDB.SourceGenerator), which writes the
