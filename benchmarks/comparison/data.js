@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798493489633,
+  "lastUpdate": 1798555515475,
   "repoUrl": "https://github.com/inputfalken/Dynatello",
   "entries": {
     "Comparison": [
@@ -1056,6 +1056,102 @@ window.BENCHMARK_DATA = {
             "value": 21435.678606305803,
             "unit": "ns",
             "range": "± 71.83978662753088"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "inputfalken@gmail.com",
+            "name": "Robert Andersson",
+            "username": "inputfalken"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "3a1d0e4ceab71a200dafe9f8581f76a8716d1315",
+          "message": "Add a step to only save new items and find a forgotten range key early (#79)\n\n* Add a step to only save new items\n\nPut replaces an existing item without an error, so callers had to write the condition themselves. The generator now gives the partition key of every type, and MustExist uses it too.\n\n* Refuse a forgotten range key when the handler is created\n\nDynamoDB only refused it at the first request, with an unclear message.\n\n* Name both keys in the sample\n\nTwo keys in the wrong order give no error.\n\n* Test updates that DynamoDB accepts\n\nThe tests changed an attribute of the key, which DynamoDB always refuses.",
+          "timestamp": "2026-12-29T15:42:58+01:00",
+          "tree_id": "cbdd15c5f64b3c9df30312bdcf283876dc27a070",
+          "url": "https://github.com/inputfalken/Dynatello/commit/3a1d0e4ceab71a200dafe9f8581f76a8716d1315"
+        },
+        "date": 1798555514713,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Delete",
+            "value": 8810.615073067802,
+            "unit": "ns",
+            "range": "± 27.74114245538797"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Delete",
+            "value": 8872.276409442607,
+            "unit": "ns",
+            "range": "± 72.06469766507243"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Delete",
+            "value": 9671.10956280048,
+            "unit": "ns",
+            "range": "± 63.11761652103195"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Get",
+            "value": 13635.548366001674,
+            "unit": "ns",
+            "range": "± 37.61092237498734"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Get",
+            "value": 13872.259256998697,
+            "unit": "ns",
+            "range": "± 12.418714384678266"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Get",
+            "value": 20521.635131835938,
+            "unit": "ns",
+            "range": "± 171.9163917046672"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Query",
+            "value": 112421.81184895833,
+            "unit": "ns",
+            "range": "± 765.7685285021935"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Query",
+            "value": 113796.93938337054,
+            "unit": "ns",
+            "range": "± 108.53101567597193"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Query",
+            "value": 221610.2498372396,
+            "unit": "ns",
+            "range": "± 510.96617809402323"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Save",
+            "value": 11197.702532087054,
+            "unit": "ns",
+            "range": "± 41.277194867192534"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Save",
+            "value": 10977.429584209736,
+            "unit": "ns",
+            "range": "± 27.635758690107938"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Save",
+            "value": 21391.869733537947,
+            "unit": "ns",
+            "range": "± 132.5768500192867"
           }
         ]
       }
