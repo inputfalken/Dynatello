@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798569768777,
+  "lastUpdate": 1798579476440,
   "repoUrl": "https://github.com/inputfalken/Dynatello",
   "entries": {
     "Sending a Request Memory": [
@@ -887,6 +887,60 @@ window.BENCHMARK_DATA = {
           "url": "https://github.com/inputfalken/Dynatello/commit/a7d294f36662a0b5c76f463f796366e991389afb"
         },
         "date": 1798569768504,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Get_NoPipeline",
+            "value": 1104,
+            "unit": "B"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Get_OnePipeline",
+            "value": 1280,
+            "unit": "B"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Get_ThreePipelines",
+            "value": 1280,
+            "unit": "B"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Query_Send",
+            "value": 38648,
+            "unit": "B"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Query_Stream",
+            "value": 36456,
+            "unit": "B"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.SendBenchmarks.Query_SendPage",
+            "value": 9296,
+            "unit": "B"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "inputfalken@gmail.com",
+            "name": "Robert Andersson",
+            "username": "inputfalken"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "9c542b9c592236035485c9f23afa0673519da032",
+          "message": "Fail the build when a change breaks the API of 1.0.0 (#84)",
+          "timestamp": "2026-12-29T22:22:06+01:00",
+          "tree_id": "3c82a7fe909f45d1787588aec75df717ddcbe35a",
+          "url": "https://github.com/inputfalken/Dynatello/commit/9c542b9c592236035485c9f23afa0673519da032"
+        },
+        "date": 1798579476219,
         "tool": "customSmallerIsBetter",
         "benches": [
           {
