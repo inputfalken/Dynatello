@@ -25,6 +25,16 @@ public class HandlerBehaviourTests
         }
     }
 
+    private sealed class Pipeline(
+        Func<RequestContext, Func<RequestContext, Task<AmazonWebServiceResponse>>, Task<AmazonWebServiceResponse>> invoke
+    ) : IRequestPipeline
+    {
+        public Task<AmazonWebServiceResponse> InvokeAsync(
+            RequestContext requestContext,
+            Func<RequestContext, Task<AmazonWebServiceResponse>> continuation
+        ) => invoke(requestContext, continuation);
+    }
+
     private static QueryRequestHandler<Cat, (Guid Id, double MinimumCuteness), Cat.CatNames, Cat.GuidIddoubleMinimumCutenessValues> Query(HandlerOptions options) =>
         new DynamoTable("TABLE", options).Query(Cat.QueryWithCuteness, (db, arg) => $"{db.Id} = {arg.Id}");
 
@@ -430,24 +440,17 @@ public class HandlerBehaviourTests
         Assert.Null(page.NextKey);
     }
 
-    private sealed class TablePrefixer : IRequestPipeline
-    {
-        public Task<AmazonWebServiceResponse> InvokeAsync(
-            RequestContext requestContext,
-            Func<RequestContext, Task<AmazonWebServiceResponse>> continuation
-        )
-        {
-            var request = (QueryRequest)requestContext.Request;
-            request.TableName = $"DEV_{request.TableName}";
-            return continuation(requestContext);
-        }
-    }
-
     [Fact]
     public async Task Pipeline_ChangesQueryRequest_ChangesEveryPageOnce()
     {
         var client = new FakeClient(Cat.Fixture.CreateMany<Cat>(3).Chunk(1));
-        var query = Query(new() { AmazonDynamoDB = client, RequestPipelines = [new TablePrefixer()] });
+        var pipeline = new Pipeline((x, next) =>
+        {
+            var request = (QueryRequest)x.Request;
+            request.TableName = $"DEV_{request.TableName}";
+            return next(x);
+        });
+        var query = Query(new() { AmazonDynamoDB = client, RequestPipelines = [pipeline] });
 
         await query.SendAsync(QueryArgument, CancellationToken.None);
         await query.Take(3).SendAsync(QueryArgument, CancellationToken.None);
@@ -455,18 +458,6 @@ public class HandlerBehaviourTests
 
         Assert.Equal(Enumerable.Repeat("DEV_TABLE", 9), client.Requests.Cast<QueryRequest>().Select(x => x.TableName));
         Assert.Distinct(client.Requests.Cast<QueryRequest>().Select(x => x.ExpressionAttributeNames));
-    }
-
-    private sealed class Delayer : IRequestPipeline
-    {
-        public async Task<AmazonWebServiceResponse> InvokeAsync(
-            RequestContext requestContext,
-            Func<RequestContext, Task<AmazonWebServiceResponse>> continuation
-        )
-        {
-            await Task.Delay(1).ConfigureAwait(false);
-            return await continuation(requestContext).ConfigureAwait(false);
-        }
     }
 
     private sealed class PostCounter : SynchronizationContext
@@ -486,7 +477,12 @@ public class HandlerBehaviourTests
         var original = SynchronizationContext.Current;
         var context = new PostCounter();
         var client = new FakeClient(Cat.Fixture.CreateMany<Cat>(3).Chunk(1));
-        var handler = Query(new() { AmazonDynamoDB = client, RequestPipelines = [new Delayer()] });
+        var pipeline = new Pipeline(async (x, next) =>
+        {
+            await Task.Delay(1).ConfigureAwait(false);
+            return await next(x).ConfigureAwait(false);
+        });
+        var handler = Query(new() { AmazonDynamoDB = client, RequestPipelines = [pipeline] });
 
         SynchronizationContext.SetSynchronizationContext(context);
         var send = handler.SendAsync(QueryArgument, CancellationToken.None);
@@ -496,31 +492,16 @@ public class HandlerBehaviourTests
         Assert.Equal(0, context.Posts);
     }
 
-    private sealed class Canceller : IRequestPipeline
-    {
-        public Task<AmazonWebServiceResponse> InvokeAsync(
-            RequestContext requestContext,
-            Func<RequestContext, Task<AmazonWebServiceResponse>> continuation
-        ) => continuation(requestContext with { CancellationToken = new CancellationToken(canceled: true) });
-    }
-
     [Fact]
     public async Task Pipeline_ReplacesToken_SendsWithTheNewToken()
     {
         var client = new FakeClient([[Cat.Fixture.Create<Cat>()]]);
-        var handler = Query(new() { AmazonDynamoDB = client, RequestPipelines = [new Canceller()] });
+        var pipeline = new Pipeline((x, next) => next(x with { CancellationToken = new(canceled: true) }));
+        var handler = Query(new() { AmazonDynamoDB = client, RequestPipelines = [pipeline] });
 
         await Assert.ThrowsAsync<OperationCanceledException>(() => handler.SendAsync(QueryArgument, CancellationToken.None));
 
         Assert.Empty(client.Requests);
-    }
-
-    private sealed class Replacer(AmazonDynamoDBRequest request) : IRequestPipeline
-    {
-        public Task<AmazonWebServiceResponse> InvokeAsync(
-            RequestContext requestContext,
-            Func<RequestContext, Task<AmazonWebServiceResponse>> continuation
-        ) => continuation(requestContext with { Request = request });
     }
 
     [Fact]
@@ -528,33 +509,26 @@ public class HandlerBehaviourTests
     {
         var client = new FakeClient();
         var replacement = new GetItemRequest();
+        var pipeline = new Pipeline((x, next) => next(x with { Request = replacement }));
 
-        await new DynamoTable("TABLE", new() { AmazonDynamoDB = client, RequestPipelines = [new Replacer(replacement)] })
+        await new DynamoTable("TABLE", new() { AmazonDynamoDB = client, RequestPipelines = [pipeline] })
             .Get(Cat.GetById, x => x)
             .SendAsync(Guid.Empty, CancellationToken.None);
 
         Assert.Same(replacement, Assert.Single(client.Requests));
     }
 
-    private sealed class ResponseReplacer(AmazonWebServiceResponse response) : IRequestPipeline
-    {
-        public async Task<AmazonWebServiceResponse> InvokeAsync(
-            RequestContext requestContext,
-            Func<RequestContext, Task<AmazonWebServiceResponse>> continuation
-        )
-        {
-            await continuation(requestContext);
-            return response;
-        }
-    }
-
     [Fact]
     public async Task Pipeline_ReplacesResponse_ReturnsTheNewItem()
     {
         var cat = Cat.Fixture.Create<Cat>();
-        var replacement = new GetItemResponse { Item = Cat.Put.Marshall(cat) };
+        var pipeline = new Pipeline(async (x, next) =>
+        {
+            await next(x);
+            return new GetItemResponse { Item = Cat.Put.Marshall(cat) };
+        });
 
-        var actual = await new DynamoTable("TABLE", new() { AmazonDynamoDB = new FakeClient(), RequestPipelines = [new ResponseReplacer(replacement)] })
+        var actual = await new DynamoTable("TABLE", new() { AmazonDynamoDB = new FakeClient(), RequestPipelines = [pipeline] })
             .Get(Cat.GetById, x => x)
             .SendAsync(cat.Id, CancellationToken.None);
 
