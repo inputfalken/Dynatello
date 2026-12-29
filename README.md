@@ -10,17 +10,19 @@ optional steps, and send it with your own types:
 
 ```mermaid
 ---
+title: Steps of each operation
 config:
   elk:
     layeringStrategy: LONGEST_PATH_SOURCE
 ---
 flowchart LR
-    DynamoTable --> Get & Delete & Put & Update & Query
-    Get & Delete & Put & Update --> every
-    Update --> ReturnNew --> every
+    DynamoTable --> Query & Get & Delete & Put & Update
+    Query --> only
     Query --> last --> every
     Query --> every
-    Query --> only
+    Get & Delete & Put & Update --> every
+    Update --> ReturnNew --> every
+    last ~~~ only
 
     subgraph Delete
         d1["Condition"]
