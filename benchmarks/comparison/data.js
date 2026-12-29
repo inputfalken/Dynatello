@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798569733348,
+  "lastUpdate": 1798579443648,
   "repoUrl": "https://github.com/inputfalken/Dynatello",
   "entries": {
     "Comparison": [
@@ -1440,6 +1440,102 @@ window.BENCHMARK_DATA = {
             "value": 20974.36465018136,
             "unit": "ns",
             "range": "± 95.89773574081296"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "inputfalken@gmail.com",
+            "name": "Robert Andersson",
+            "username": "inputfalken"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "9c542b9c592236035485c9f23afa0673519da032",
+          "message": "Fail the build when a change breaks the API of 1.0.0 (#84)",
+          "timestamp": "2026-12-29T22:22:06+01:00",
+          "tree_id": "3c82a7fe909f45d1787588aec75df717ddcbe35a",
+          "url": "https://github.com/inputfalken/Dynatello/commit/9c542b9c592236035485c9f23afa0673519da032"
+        },
+        "date": 1798579442923,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Delete",
+            "value": 10778.167311448316,
+            "unit": "ns",
+            "range": "± 77.30252880778148"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Delete",
+            "value": 10723.703786214193,
+            "unit": "ns",
+            "range": "± 41.05019805997446"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Delete",
+            "value": 11713.971520057092,
+            "unit": "ns",
+            "range": "± 49.138381494101175"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Get",
+            "value": 16315.098002115885,
+            "unit": "ns",
+            "range": "± 55.76226766441141"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Get",
+            "value": 15733.703709193638,
+            "unit": "ns",
+            "range": "± 247.910181918881"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Get",
+            "value": 26316.093973795574,
+            "unit": "ns",
+            "range": "± 115.44728798159689"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Query",
+            "value": 125342.25458233173,
+            "unit": "ns",
+            "range": "± 408.4637146904447"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Query",
+            "value": 127771.154296875,
+            "unit": "ns",
+            "range": "± 1317.435866370341"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Query",
+            "value": 264612.5,
+            "unit": "ns",
+            "range": "± 1373.9160082918474"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Save",
+            "value": 12998.04625592913,
+            "unit": "ns",
+            "range": "± 124.27440584082801"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Save",
+            "value": 12839.475594656808,
+            "unit": "ns",
+            "range": "± 25.44401007871527"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Save",
+            "value": 26095.34748186384,
+            "unit": "ns",
+            "range": "± 218.82936509935615"
           }
         ]
       }
