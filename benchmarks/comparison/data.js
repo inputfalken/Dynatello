@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798568191971,
+  "lastUpdate": 1798569733348,
   "repoUrl": "https://github.com/inputfalken/Dynatello",
   "entries": {
     "Comparison": [
@@ -1344,6 +1344,102 @@ window.BENCHMARK_DATA = {
             "value": 21212.421036783853,
             "unit": "ns",
             "range": "± 203.99190847842416"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "inputfalken@gmail.com",
+            "name": "Robert Andersson",
+            "username": "inputfalken"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "a7d294f36662a0b5c76f463f796366e991389afb",
+          "message": "Refuse empty expressions before a request is sent (#83)\n\nDynamoDB refused every such request, sometimes with an unclear message.",
+          "timestamp": "2026-12-29T19:40:05+01:00",
+          "tree_id": "bdf1b88c21ac88109314441d7e809aeab09a7e0b",
+          "url": "https://github.com/inputfalken/Dynatello/commit/a7d294f36662a0b5c76f463f796366e991389afb"
+        },
+        "date": 1798569731858,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Delete",
+            "value": 8765.571145193917,
+            "unit": "ns",
+            "range": "± 68.18508146212923"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Delete",
+            "value": 8668.122205461774,
+            "unit": "ns",
+            "range": "± 32.30657644075327"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Delete",
+            "value": 9696.200524902344,
+            "unit": "ns",
+            "range": "± 25.807936485142804"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Get",
+            "value": 13708.804896763393,
+            "unit": "ns",
+            "range": "± 71.70360152356768"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Get",
+            "value": 13772.067523662861,
+            "unit": "ns",
+            "range": "± 92.34292191951798"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Get",
+            "value": 20480.886848958333,
+            "unit": "ns",
+            "range": "± 341.75402102938574"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Query",
+            "value": 108657.70514787946,
+            "unit": "ns",
+            "range": "± 539.7757053669299"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Query",
+            "value": 112044.68388097426,
+            "unit": "ns",
+            "range": "± 2178.058175751116"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Query",
+            "value": 217024.27357700892,
+            "unit": "ns",
+            "range": "± 2586.8282023155616"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Save",
+            "value": 10979.690791829427,
+            "unit": "ns",
+            "range": "± 27.595847574277023"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Save",
+            "value": 11007.100668770927,
+            "unit": "ns",
+            "range": "± 85.16035366556233"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Save",
+            "value": 20974.36465018136,
+            "unit": "ns",
+            "range": "± 95.89773574081296"
           }
         ]
       }
