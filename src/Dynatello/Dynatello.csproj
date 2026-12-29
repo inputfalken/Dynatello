@@ -20,6 +20,11 @@
         <PackageReadmeFile>PACKAGE.md</PackageReadmeFile>
         <PackageTags>dynamodb;aws;query;source-generator;request-handler;aot</PackageTags>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <EnablePackageValidation>true</EnablePackageValidation>
+        <PackageValidationBaselineVersion>1.0.0</PackageValidationBaselineVersion>
+        <ApiCompatEnableRuleCannotChangeParameterName>true</ApiCompatEnableRuleCannotChangeParameterName>
+        <!-- The version of builds without a release tag is lower than the baseline. -->
+        <NoWarn Condition="'$(PackageVersion)' == '0.0.0'">$(NoWarn);CP0003</NoWarn>
     </PropertyGroup>
 
     <ItemGroup>
