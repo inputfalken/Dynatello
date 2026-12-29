@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798555762928,
+  "lastUpdate": 1798568191971,
   "repoUrl": "https://github.com/inputfalken/Dynatello",
   "entries": {
     "Comparison": [
@@ -1248,6 +1248,102 @@ window.BENCHMARK_DATA = {
             "value": 24479.387015206474,
             "unit": "ns",
             "range": "± 390.8967089398287"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "inputfalken@gmail.com",
+            "name": "Robert Andersson",
+            "username": "inputfalken"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "53cbd3c436319ef9c26341a87cd03ee6e7163603",
+          "message": "Make the release notes of the package true for every version (#82)\n\n* Make the release notes of the package true for every version\n\n* Match the release notes of the package with the upgrade guide",
+          "timestamp": "2026-12-29T19:14:10+01:00",
+          "tree_id": "a5f78cd900b439dd93eb3f7fbefc587d10d73abc",
+          "url": "https://github.com/inputfalken/Dynatello/commit/53cbd3c436319ef9c26341a87cd03ee6e7163603"
+        },
+        "date": 1798568190735,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Delete",
+            "value": 8651.175006573018,
+            "unit": "ns",
+            "range": "± 78.54339104157602"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Delete",
+            "value": 8241.358252892127,
+            "unit": "ns",
+            "range": "± 21.512974060020174"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Delete",
+            "value": 9664.359071928879,
+            "unit": "ns",
+            "range": "± 282.31279805890466"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Get",
+            "value": 13766.529325045072,
+            "unit": "ns",
+            "range": "± 29.36289507673641"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Get",
+            "value": 13473.864971454326,
+            "unit": "ns",
+            "range": "± 34.07710291089142"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Get",
+            "value": 20232.896484375,
+            "unit": "ns",
+            "range": "± 179.72519359342286"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Query",
+            "value": 108465.74934895833,
+            "unit": "ns",
+            "range": "± 278.38072978367313"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Query",
+            "value": 113211.76360212054,
+            "unit": "ns",
+            "range": "± 527.7196713645777"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Query",
+            "value": 218681.96809895834,
+            "unit": "ns",
+            "range": "± 1849.8959473696273"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Save",
+            "value": 11015.248131385217,
+            "unit": "ns",
+            "range": "± 38.81716000132432"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Save",
+            "value": 10885.706333705357,
+            "unit": "ns",
+            "range": "± 26.76562914309891"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Save",
+            "value": 21212.421036783853,
+            "unit": "ns",
+            "range": "± 203.99190847842416"
           }
         ]
       }
