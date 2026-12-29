@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798555999741,
+  "lastUpdate": 1798568364169,
   "repoUrl": "https://github.com/inputfalken/Dynatello",
   "entries": {
     "Creating a Request Memory": [
@@ -1084,6 +1084,85 @@ window.BENCHMARK_DATA = {
           "url": "https://github.com/inputfalken/Dynatello/commit/b8920a88732e08e90bdd837ec3e1ea1285a8c4a8"
         },
         "date": 1798555999343,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Delete",
+            "value": 640,
+            "unit": "B"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.HandWritten_Delete",
+            "value": 640,
+            "unit": "B"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Get",
+            "value": 608,
+            "unit": "B"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.HandWritten_Get",
+            "value": 608,
+            "unit": "B"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Put",
+            "value": 3520,
+            "unit": "B"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.HandWritten_Put",
+            "value": 3416,
+            "unit": "B"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Query",
+            "value": 1152,
+            "unit": "B"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.HandWritten_Query",
+            "value": 1016,
+            "unit": "B"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Update",
+            "value": 1400,
+            "unit": "B"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Update_FromArgument",
+            "value": 2080,
+            "unit": "B"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.HandWritten_Update",
+            "value": 1264,
+            "unit": "B"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "inputfalken@gmail.com",
+            "name": "Robert Andersson",
+            "username": "inputfalken"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "53cbd3c436319ef9c26341a87cd03ee6e7163603",
+          "message": "Make the release notes of the package true for every version (#82)\n\n* Make the release notes of the package true for every version\n\n* Match the release notes of the package with the upgrade guide",
+          "timestamp": "2026-12-29T19:14:10+01:00",
+          "tree_id": "a5f78cd900b439dd93eb3f7fbefc587d10d73abc",
+          "url": "https://github.com/inputfalken/Dynatello/commit/53cbd3c436319ef9c26341a87cd03ee6e7163603"
+        },
+        "date": 1798568363808,
         "tool": "customSmallerIsBetter",
         "benches": [
           {
