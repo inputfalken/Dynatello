@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798555636627,
+  "lastUpdate": 1798555997928,
   "repoUrl": "https://github.com/inputfalken/Dynatello",
   "entries": {
     "Creating a Request": [
@@ -1206,6 +1206,96 @@ window.BENCHMARK_DATA = {
             "value": 276.4532463709513,
             "unit": "ns",
             "range": "± 4.713514524039702"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "inputfalken@gmail.com",
+            "name": "Robert Andersson",
+            "username": "inputfalken"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "b8920a88732e08e90bdd837ec3e1ea1285a8c4a8",
+          "message": "Remove repeated code from Configure and the pipeline tests (#80)\n\n* Check the function of Configure in one place\n\n* Replace five pipeline classes in the tests with one\n\nEach was used by one test and repeated the same signature.",
+          "timestamp": "2026-12-29T15:43:09+01:00",
+          "tree_id": "45b6756313b92ab5f4fdb3039f73e0d28c4a2af7",
+          "url": "https://github.com/inputfalken/Dynatello/commit/b8920a88732e08e90bdd837ec3e1ea1285a8c4a8"
+        },
+        "date": 1798555997269,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Delete",
+            "value": 88.623396076262,
+            "unit": "ns",
+            "range": "± 1.4673926314937606"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.HandWritten_Delete",
+            "value": 83.58343539635341,
+            "unit": "ns",
+            "range": "± 0.6575439938274552"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Get",
+            "value": 87.29648224626268,
+            "unit": "ns",
+            "range": "± 2.938273463688997"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.HandWritten_Get",
+            "value": 82.10727664402553,
+            "unit": "ns",
+            "range": "± 0.4745585286633361"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Put",
+            "value": 731.8144494570219,
+            "unit": "ns",
+            "range": "± 10.683718929539268"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.HandWritten_Put",
+            "value": 665.6619985444205,
+            "unit": "ns",
+            "range": "± 11.119945289188555"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Query",
+            "value": 224.67612119154498,
+            "unit": "ns",
+            "range": "± 5.55919223426519"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.HandWritten_Query",
+            "value": 186.9907008772311,
+            "unit": "ns",
+            "range": "± 4.769392471213799"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Update",
+            "value": 252.42374675924128,
+            "unit": "ns",
+            "range": "± 5.9940402056104345"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.Update_FromArgument",
+            "value": 612.217994639748,
+            "unit": "ns",
+            "range": "± 13.512525272728062"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.RequestBenchmarks.HandWritten_Update",
+            "value": 200.6625535984834,
+            "unit": "ns",
+            "range": "± 5.1551629116766815"
           }
         ]
       }
