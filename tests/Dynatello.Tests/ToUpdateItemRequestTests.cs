@@ -22,8 +22,7 @@ public partial class ToUpdateItemRequestTests
             .Update(
                 UpdateEmail,
                 (x, y) => $"SET {x.Email} = {y.UserEmail}, {x.Metadata.ModifiedAt} = {y.TimeStamp}",
-                y => y.UserId,
-                y => y.UserEmail
+                y => y.UserId
             );
 
         var conditionFirst = update
@@ -78,10 +77,6 @@ public partial class ToUpdateItemRequestTests
                                 nameof(User.Id),
                                 new AttributeValue { S = updateUserEmail.UserId }
                             },
-                            {
-                                nameof(User.Email),
-                                new AttributeValue { S = updateUserEmail.UserEmail }
-                            },
                         },
                         ReturnValues = ReturnValue.ALL_NEW,
                         TableName = "TABLE",
@@ -97,8 +92,7 @@ public partial class ToUpdateItemRequestTests
             .Update(
                 UpdateEmail,
                 (x, y) => $"SET {x.Email} = {y.UserEmail}, {x.Metadata.ModifiedAt} = {y.TimeStamp}",
-                y => y.UserId,
-                y => y.UserEmail
+                y => y.UserId
             );
 
         _fixture
@@ -136,10 +130,6 @@ public partial class ToUpdateItemRequestTests
                                 {
                                     nameof(User.Id),
                                     new AttributeValue { S = updateUserEmail.UserId }
-                                },
-                                {
-                                    nameof(User.Email),
-                                    new AttributeValue { S = updateUserEmail.UserEmail }
                                 },
                             },
                             TableName = "TABLE",

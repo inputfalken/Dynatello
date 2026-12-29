@@ -138,7 +138,6 @@ public class User
     [DynamoDBHashKey]
     public string Id { get; set; } = null!;
 
-    [DynamoDBRangeKey]
     public string Email { get; set; } = null!;
 
     public string Lastname { get; set; } = null!;

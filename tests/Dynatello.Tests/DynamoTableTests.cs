@@ -286,14 +286,14 @@ public class DynamoTableTests
     }
 
     [Fact]
-    public void Update_WithTheArgument_SetsBothKeys()
+    public void Update_TypeWithRangeKey_SetsBothKeys()
     {
+        var table = TestTable.Create();
         var arg = (Id: Guid.NewGuid(), HomeId: Guid.NewGuid());
+        var key = new Dictionary<string, AttributeValue> { ["Id"] = new() { S = $"{arg.Id}" }, ["HomeId"] = new() { S = $"{arg.HomeId}" } };
 
-        TestTable.Create().Update(Dog.GetByCompositeKey, (x, _, _) => $"REMOVE {x.Name}", y => y.Id, y => y.HomeId).Build(arg)
-            .Key.Should().BeEquivalentTo(
-                new Dictionary<string, AttributeValue> { ["Id"] = new() { S = $"{arg.Id}" }, ["HomeId"] = new() { S = $"{arg.HomeId}" } }
-            );
+        table.Update(Dog.GetByCompositeKey, (x, _) => $"REMOVE {x.Name}", y => y.Id, y => y.HomeId).Build(arg).Key.Should().BeEquivalentTo(key);
+        table.Update(Dog.GetByCompositeKey, (x, _, _) => $"REMOVE {x.Name}", y => y.Id, y => y.HomeId).Build(arg).Key.Should().BeEquivalentTo(key);
     }
 
     [Fact]
