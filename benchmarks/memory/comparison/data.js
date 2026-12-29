@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798493491528,
+  "lastUpdate": 1798555517279,
   "repoUrl": "https://github.com/inputfalken/Dynatello",
   "entries": {
     "Comparison Memory": [
@@ -863,6 +863,90 @@ window.BENCHMARK_DATA = {
           "url": "https://github.com/inputfalken/Dynatello/commit/5951250b1e0b016be131564f687c1c19a8460ccc"
         },
         "date": 1798493491126,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Delete",
+            "value": 11912,
+            "unit": "B"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Delete",
+            "value": 11912,
+            "unit": "B"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Delete",
+            "value": 13584,
+            "unit": "B"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Get",
+            "value": 16752,
+            "unit": "B"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Get",
+            "value": 16752,
+            "unit": "B"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Get",
+            "value": 26410,
+            "unit": "B"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Query",
+            "value": 126114,
+            "unit": "B"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Query",
+            "value": 125898,
+            "unit": "B"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Query",
+            "value": 315839,
+            "unit": "B"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Save",
+            "value": 14504,
+            "unit": "B"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.HandWritten_Save",
+            "value": 14504,
+            "unit": "B"
+          },
+          {
+            "name": "Dynatello.Benchmarks.Benchmarks.ComparisonBenchmarks.Amazon_Save",
+            "value": 27394,
+            "unit": "B"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "inputfalken@gmail.com",
+            "name": "Robert Andersson",
+            "username": "inputfalken"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "3a1d0e4ceab71a200dafe9f8581f76a8716d1315",
+          "message": "Add a step to only save new items and find a forgotten range key early (#79)\n\n* Add a step to only save new items\n\nPut replaces an existing item without an error, so callers had to write the condition themselves. The generator now gives the partition key of every type, and MustExist uses it too.\n\n* Refuse a forgotten range key when the handler is created\n\nDynamoDB only refused it at the first request, with an unclear message.\n\n* Name both keys in the sample\n\nTwo keys in the wrong order give no error.\n\n* Test updates that DynamoDB accepts\n\nThe tests changed an attribute of the key, which DynamoDB always refuses.",
+          "timestamp": "2026-12-29T15:42:58+01:00",
+          "tree_id": "cbdd15c5f64b3c9df30312bdcf283876dc27a070",
+          "url": "https://github.com/inputfalken/Dynatello/commit/3a1d0e4ceab71a200dafe9f8581f76a8716d1315"
+        },
+        "date": 1798555516842,
         "tool": "customSmallerIsBetter",
         "benches": [
           {
