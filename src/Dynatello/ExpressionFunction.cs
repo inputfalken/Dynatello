@@ -33,13 +33,14 @@ internal sealed class ExpressionFunction<TArg, TReferences, TArgumentReferences>
 
     private string Format(FormattableString? expression, TReferences names, Dictionary<string, string> usedNames)
     {
-        if (expression is null)
-            throw new ArgumentException("The function must return an expression.", _paramName);
-
         // The tracker only knows what is used after the function has run.
         foreach (var (placeholder, name) in names.AccessedNames())
             usedNames[placeholder] = name;
 
-        return expression.Checked(usedNames, _paramName);
+        var text = expression?.Checked(usedNames, _paramName);
+        if (string.IsNullOrWhiteSpace(text))
+            throw new ArgumentException("The function must return an expression that is not empty.", _paramName);
+
+        return text;
     }
 }

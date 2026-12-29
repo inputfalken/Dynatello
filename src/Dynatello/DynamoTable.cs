@@ -66,7 +66,7 @@ public sealed class DynamoTable(string tableName, HandlerOptions options)
     /// <param name="keyCondition">A function that builds the key condition from the attribute names and the values of the argument.</param>
     /// <returns>The new handler.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="marshaller"/> or <paramref name="keyCondition"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentException">The function returns <see langword="null"/>, or its braces contain anything other than names, values and <see cref="FormattableString"/> parts.</exception>
+    /// <exception cref="ArgumentException">The function returns <see langword="null"/> or an empty expression, or its braces contain anything other than names, values and <see cref="FormattableString"/> parts.</exception>
     /// <example>
     /// <code>
     /// // FindByCustomer has ArgumentType = typeof((string CustomerId, decimal MinTotal))
@@ -219,7 +219,7 @@ public sealed class DynamoTable(string tableName, HandlerOptions options)
     /// <param name="rangeKey">A function that selects the range key from the argument, with the same type as in <typeparamref name="T"/>. Required when <typeparamref name="T"/> has a range key, and not allowed otherwise.</param>
     /// <returns>The new handler.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="marshaller"/>, <paramref name="update"/> or <paramref name="partitionKey"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentException">The function returns <see langword="null"/>, or its braces contain anything other than names, values and <see cref="FormattableString"/> parts.</exception>
+    /// <exception cref="ArgumentException">The function returns <see langword="null"/> or an empty expression, or its braces contain anything other than names, values and <see cref="FormattableString"/> parts.</exception>
     /// <exception cref="ArgumentException"><typeparamref name="T"/> has a range key, but <paramref name="rangeKey"/> is left out, or the other way around.</exception>
     /// <exception cref="InvalidOperationException"><typeparamref name="T"/> has no partition key.</exception>
     /// <example>

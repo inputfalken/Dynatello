@@ -48,7 +48,7 @@ public sealed record PutRequestHandler<T, TArg, TReferences, TArgumentReferences
     /// <param name="condition">A function that builds the condition from the attribute names and the values of the argument.</param>
     /// <returns>A new handler with the condition.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="condition"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentException">The function returns <see langword="null"/>, or its braces contain anything other than names, values and <see cref="FormattableString"/> parts.</exception>
+    /// <exception cref="ArgumentException">The function returns <see langword="null"/> or an empty expression, or its braces contain anything other than names, values and <see cref="FormattableString"/> parts.</exception>
     public PutRequestHandler<T, TArg, TReferences, TArgumentReferences> Condition(
         Func<TReferences, TArgumentReferences, FormattableString> condition
     ) => With(new(condition, nameof(condition)));
@@ -108,7 +108,7 @@ public sealed record PutRequestHandler<T, TArg, TReferences, TArgumentReferences
     /// <param name="arg">The argument that the request is built from.</param>
     /// <returns>The request, before any pipeline runs.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="arg"/> or its item is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentException">A function that gets the argument itself returns <see langword="null"/> instead of an expression, puts anything other than names, values and <see cref="FormattableString"/> parts in braces, or returns a setting that is not allowed.</exception>
+    /// <exception cref="ArgumentException">A function that gets the argument itself returns <see langword="null"/> or an empty expression, puts anything other than names, values and <see cref="FormattableString"/> parts in braces, or returns a setting that is not allowed.</exception>
     /// <exception cref="DynamoDBGenerator.Exceptions.DynamoDBMarshallingException">The argument cannot be converted.</exception>
     public PutItemRequest Build(TArg arg)
     {

@@ -548,19 +548,22 @@ public class DynamoTableTests
         Assert.Throws<ArgumentException>("condition", () => table.Put(Cat.Put).Condition((x, _) => $"{x.Id} = {value}"));
     }
 
-    [Fact]
-    public void Create_FunctionReturnsNull_Throws()
+    public static TheoryData<FormattableString> NoExpression => [null!, $"", $" ", $"{(FormattableString)$""}"];
+
+    [Theory]
+    [MemberData(nameof(NoExpression))]
+    public void Create_FunctionReturnsNoExpression_Throws(FormattableString expression)
     {
         var table = TestTable.Create();
         var query = table.Query(Cat.GetById, (x, y) => $"{x.Id} = {y}");
         var update = table.Update(Cat.GetById, (x, y) => $"SET {x.HomeId} = {y}", x => x);
 
-        Assert.Throws<ArgumentException>("keyCondition", () => table.Query(Cat.GetById, (_, _) => null!));
-        Assert.Throws<ArgumentException>("filter", () => query.Filter((_, _) => null!));
-        Assert.Throws<ArgumentException>("update", () => table.Update(Cat.GetById, (_, _) => null!, x => x));
-        Assert.Throws<ArgumentException>("condition", () => update.Condition((_, _) => null!));
-        Assert.Throws<ArgumentException>("condition", () => table.Delete(Cat.GetById, x => x).Condition((_, _) => null!));
-        Assert.Throws<ArgumentException>("condition", () => table.Put(Cat.Put).Condition((_, _) => null!));
+        Assert.Throws<ArgumentException>("keyCondition", () => table.Query(Cat.GetById, (_, _) => expression));
+        Assert.Throws<ArgumentException>("filter", () => query.Filter((_, _) => expression));
+        Assert.Throws<ArgumentException>("update", () => table.Update(Cat.GetById, (_, _) => expression, x => x));
+        Assert.Throws<ArgumentException>("condition", () => update.Condition((_, _) => expression));
+        Assert.Throws<ArgumentException>("condition", () => table.Delete(Cat.GetById, x => x).Condition((_, _) => expression));
+        Assert.Throws<ArgumentException>("condition", () => table.Put(Cat.Put).Condition((_, _) => expression));
     }
 
     [Fact]
@@ -570,6 +573,7 @@ public class DynamoTableTests
 
         query.Filter((x, y) => $"{IsCute(x, y)} AND attribute_exists({x.Name})").Build(Argument).FilterExpression
             .Should().Be("#Cuteness > :p2 AND attribute_exists(#Name)");
+        query.Filter((x, y) => $"{IsCute(x, y)}{(FormattableString)$""}").Build(Argument).FilterExpression.Should().Be("#Cuteness > :p2");
         query.Filter((x, y) => $"{Not(IsCute(x, y))}").Build(Argument).FilterExpression.Should().Be("NOT #Cuteness > :p2");
         Assert.Throws<ArgumentException>("filter", () => query.Filter((x, _) => $"{IsNamed(x, "Misty")} AND attribute_exists({x.Id})"));
         Assert.Throws<ArgumentException>("filter", () => query.Filter((x, _) => $"{Not(IsNamed(x, "Misty"))}"));
@@ -834,10 +838,11 @@ public class DynamoTableTests
         Assert.Throws<ArgumentException>("condition", () => put.Build(Cat.Fixture.Create<Cat>()));
     }
 
-    [Fact]
-    public void Build_FunctionWithTheArgumentReturnsNull_Throws()
+    [Theory]
+    [MemberData(nameof(NoExpression))]
+    public void Build_FunctionWithTheArgumentReturnsNoExpression_Throws(FormattableString expression)
     {
-        var delete = TestTable.Create().Delete(Cat.GetById, x => x).Condition((_, _, _) => null!);
+        var delete = TestTable.Create().Delete(Cat.GetById, x => x).Condition((_, _, _) => expression);
 
         Assert.Throws<ArgumentException>("condition", () => delete.Build(Guid.Empty));
     }
